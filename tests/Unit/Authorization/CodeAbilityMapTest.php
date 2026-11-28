@@ -79,6 +79,15 @@ class CodeAbilityMapTest extends TestCase
     }
 
     #[Test]
+    public function every_ability_appears_in_exactly_one_group(): void
+    {
+        $grouped = collect(Ability::groups())->flatten(1);
+
+        $this->assertCount(count(Ability::cases()), $grouped);
+        $this->assertEqualsCanonicalizing(Ability::cases(), $grouped->unique(fn (Ability $ability) => $ability->value)->all());
+    }
+
+    #[Test]
     public function the_gate_answers_every_ability_from_the_map(): void
     {
         $map = $this->app->make(AbilityMap::class);
