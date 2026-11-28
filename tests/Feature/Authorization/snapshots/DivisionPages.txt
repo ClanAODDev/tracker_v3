@@ -5,7 +5,7 @@ division A show          | division.canDeleteApplications           | admin     
 division A show          | division.canManageUnassigned             | admin                    | true
 division A show          | division.canRecruit                      | admin                    | true
 division A show          | organize.canOrganize                     | admin                    | true
-division A show          | pendingActions                           | admin                    | [expiring-leaves, overdue-leaves, pending-leaves, unassigned-members, unassigned-to-squad]
+division A show          | pendingActions                           | admin                    | [expiring-leaves, inactive-members, overdue-leaves, pending-leaves, unassigned-members, unassigned-to-squad, voice-issues]
 division A show          | (status)                                 | developer                | 200
 division A show          | canViewAllActivity                       | developer                | false
 division A show          | division.canCreatePlatoon                | developer                | false

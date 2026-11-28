@@ -56,7 +56,7 @@ class CodeAbilityMap implements AbilityMap
 
             Ability::SeeDivisionHealthAlerts,
             Ability::ApproveDivisionRankActions,
-            Ability::RequestDivisionRankActions => [$senior],
+            Ability::RequestDivisionRankActions => [$admin, $senior],
 
             Ability::PromoteMembers => [$admin, $officer],
 
