@@ -81,12 +81,14 @@ class GrantedAbilitiesRelationManager extends RelationManager
         $granted  = $user->grantedAbilities()->pluck('ability')->all();
         $fromRole = $user->getRole() ? app(PermissionManager::class)->abilitiesFor($user->getRole()) : [];
 
-        return collect(Ability::cases())
-            ->reject(fn (Ability $ability) => in_array($ability->value, $granted, true))
-            ->groupBy(fn (Ability $ability) => $ability->area())
-            ->map(fn ($abilities) => $abilities->mapWithKeys(fn (Ability $ability) => [
-                $ability->value => $ability->label() . (in_array($ability, $fromRole, true) ? ' (role already has it)' : ''),
-            ])->all())
+        return collect(Ability::groups())
+            ->map(fn (array $abilities) => collect($abilities)
+                ->reject(fn (Ability $ability) => in_array($ability->value, $granted, true))
+                ->mapWithKeys(fn (Ability $ability) => [
+                    $ability->value => $ability->label() . (in_array($ability, $fromRole, true) ? ' (role already has it)' : ''),
+                ])
+                ->all())
+            ->filter()
             ->all();
     }
 }

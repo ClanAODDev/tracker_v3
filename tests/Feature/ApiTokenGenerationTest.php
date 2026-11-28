@@ -60,9 +60,19 @@ final class ApiTokenGenerationTest extends TestCase
     }
 
     #[Test]
-    public function a_senior_leader_developer_is_offered_advanced_scopes(): void
+    public function a_senior_leader_token_manager_is_not_offered_advanced_scopes_by_default(): void
     {
-        $user = $this->apiDeveloper(Role::SENIOR_LEADER);
+        $this->actingAs($this->apiDeveloper(Role::SENIOR_LEADER))
+            ->get(route('developer'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('availableScopes', fn ($scopes) => collect($scopes)->pluck('value')->all() === ['clan:read', 'division:read']));
+    }
+
+    #[Test]
+    public function a_token_manager_granted_advanced_scopes_is_offered_them(): void
+    {
+        $user = $this->apiDeveloper(Role::SENIOR_LEADER, advanced: true);
 
         $this->actingAs($user)
             ->get(route('developer'))
@@ -92,7 +102,7 @@ final class ApiTokenGenerationTest extends TestCase
     #[Test]
     public function a_developer_can_generate_a_token_with_an_allowed_scope(): void
     {
-        $user = $this->apiDeveloper(Role::SENIOR_LEADER);
+        $user = $this->apiDeveloper(Role::SENIOR_LEADER, advanced: true);
 
         $this->actingAs($user)
             ->post(route('developer.token.store'), [
@@ -108,7 +118,7 @@ final class ApiTokenGenerationTest extends TestCase
     #[Test]
     public function a_developer_can_update_an_existing_tokens_scopes(): void
     {
-        $user  = $this->apiDeveloper(Role::SENIOR_LEADER);
+        $user  = $this->apiDeveloper(Role::SENIOR_LEADER, advanced: true);
         $token = $user->createToken('existing', ['division:read']);
 
         $this->actingAs($user)
@@ -140,8 +150,8 @@ final class ApiTokenGenerationTest extends TestCase
     #[Test]
     public function a_developer_cannot_update_another_users_token_scopes(): void
     {
-        $owner = $this->apiDeveloper(Role::SENIOR_LEADER);
-        $other = $this->apiDeveloper(Role::SENIOR_LEADER);
+        $owner = $this->apiDeveloper(Role::SENIOR_LEADER, advanced: true);
+        $other = $this->apiDeveloper(Role::SENIOR_LEADER, advanced: true);
         $token = $owner->createToken('existing', ['division:read']);
 
         $this->actingAs($other)
@@ -216,10 +226,14 @@ final class ApiTokenGenerationTest extends TestCase
         $this->assertCount(0, $admin->refresh()->tokens);
     }
 
-    private function apiDeveloper(Role $role = Role::MEMBER): User
+    private function apiDeveloper(Role $role = Role::MEMBER, bool $advanced = false): User
     {
         $user = User::factory()->create(['role' => $role]);
         UserAbility::create(['user_id' => $user->id, 'ability' => Ability::ManageApiTokens->value, 'reason' => 'test']);
+
+        if ($advanced) {
+            UserAbility::create(['user_id' => $user->id, 'ability' => Ability::UseAdvancedApiScopes->value, 'reason' => 'test']);
+        }
 
         return $user;
     }

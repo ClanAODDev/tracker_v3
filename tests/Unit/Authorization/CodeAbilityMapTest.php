@@ -79,6 +79,15 @@ class CodeAbilityMapTest extends TestCase
     }
 
     #[Test]
+    public function every_ability_appears_in_exactly_one_group(): void
+    {
+        $grouped = collect(Ability::groups())->flatten(1);
+
+        $this->assertCount(count(Ability::cases()), $grouped);
+        $this->assertEqualsCanonicalizing(Ability::cases(), $grouped->unique(fn (Ability $ability) => $ability->value)->all());
+    }
+
+    #[Test]
     public function the_gate_answers_every_ability_from_the_map(): void
     {
         $map = $this->app->make(AbilityMap::class);
@@ -148,7 +157,7 @@ class CodeAbilityMapTest extends TestCase
             Ability::ImpersonateUsers->value            => [$is('admin'), null],
             Ability::ManageUsers->value                 => [$is('admin'), null],
             Ability::ManageApiTokens->value             => [$is('admin'), null],
-            Ability::UseAdvancedApiScopes->value        => [$is(['sr_ldr', 'admin']), null],
+            Ability::UseAdvancedApiScopes->value        => [$is('admin'), null],
             Ability::ManageDivisions->value             => [$is('admin'), null],
             Ability::ViewDivisionSettings->value        => [$is('sr_ldr'), $admin],
             Ability::SeeDivisionHealthAlerts->value     => [$is('sr_ldr'), null],

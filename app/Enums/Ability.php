@@ -88,80 +88,118 @@ enum Ability: string
         return str_replace('Api ', 'API ', Str::headline($this->name));
     }
 
+    /**
+     * @return array<string, list<self>>
+     */
+    public static function groups(): array
+    {
+        return [
+            'Access' => [
+                self::UseHelpDesk,
+                self::ViewRecruitingGuide,
+                self::PreviewApplicationForm,
+                self::UseBulkMode,
+                self::AccessModPanel,
+                self::ViewAdminPages,
+                self::AccessAdminPanel,
+                self::ViewLogs,
+            ],
+            'Accounts and API' => [
+                self::ManageApiTokens,
+                self::UseAdvancedApiScopes,
+                self::ImpersonateRoles,
+                self::ImpersonateUsers,
+                self::ManageUsers,
+            ],
+            'Divisions and units' => [
+                self::ViewUnits,
+                self::ViewDivisionSettings,
+                self::SeeDivisionHealthAlerts,
+                self::ManageUnits,
+                self::ManageAllUnits,
+                self::ActAcrossDivisions,
+                self::ManageDivisions,
+                self::DeleteDivisions,
+            ],
+            'Members' => [
+                self::ViewMemberHistory,
+                self::ViewDivisionActivity,
+                self::ViewAllActivity,
+                self::ManageDivisionMembers,
+                self::ManagePartTimers,
+                self::ManageUnassignedMembers,
+                self::RemindInactiveMembers,
+                self::ClearActivityReminders,
+                self::ConductTraining,
+                self::PromoteMembers,
+                self::ManageMembers,
+                self::SeparateMembers,
+                self::ManageAllMembers,
+                self::ImportHistory,
+            ],
+            'Recruiting and applications' => [
+                self::Recruit,
+                self::DeleteApplications,
+            ],
+            'Transfers and member requests' => [
+                self::ViewTransfers,
+                self::TransferMembers,
+                self::ManageAllTransfers,
+                self::ManageMemberRequests,
+                self::ManageAllMemberRequests,
+            ],
+            'Leaves and notes' => [
+                self::ViewLeaves,
+                self::CreateLeaves,
+                self::EditLeaves,
+                self::ViewNotes,
+                self::CreateNotes,
+                self::EditAnyNote,
+                self::UseSeniorLeaderNotes,
+                self::UseMasterSergeantNotes,
+                self::ManageAllNotes,
+            ],
+            'Rank actions' => [
+                self::ViewRankActions,
+                self::RequestDivisionRankActions,
+                self::DemoteMembers,
+                self::ApproveDivisionRankActions,
+                self::AutoApproveJuniorPromotions,
+                self::OverrideRankActionRules,
+                self::ManageAllRankActions,
+            ],
+            'Awards' => [
+                self::RequestAwards,
+                self::ApproveAwards,
+                self::ManageMemberAwards,
+                self::GrantClanWideAwards,
+                self::DeleteAwards,
+            ],
+            'Tags' => [
+                self::AssignTags,
+                self::UseOfficerTags,
+                self::UseSeniorLeaderTags,
+                self::ManageDivisionTags,
+                self::ManageGlobalTags,
+            ],
+            'Tickets' => [
+                self::ManageAllTickets,
+            ],
+            'Permissions' => [
+                self::ManagePermissions,
+            ],
+        ];
+    }
+
     public function area(): string
     {
-        return match ($this) {
-            self::AccessModPanel              => 'Access',
-            self::AccessAdminPanel            => 'Access',
-            self::ViewAdminPages              => 'Access',
-            self::ViewLogs                    => 'Access',
-            self::UseHelpDesk                 => 'Access',
-            self::ViewRecruitingGuide         => 'Access',
-            self::PreviewApplicationForm      => 'Access',
-            self::UseBulkMode                 => 'Access',
-            self::ImpersonateRoles            => 'Access',
-            self::ImpersonateUsers            => 'Access',
-            self::ManageUsers                 => 'Access',
-            self::ManageApiTokens             => 'Access',
-            self::UseAdvancedApiScopes        => 'Access',
-            self::ManageDivisions             => 'Divisions and units',
-            self::DeleteDivisions             => 'Divisions and units',
-            self::ViewDivisionSettings        => 'Divisions and units',
-            self::SeeDivisionHealthAlerts     => 'Divisions and units',
-            self::ActAcrossDivisions          => 'Divisions and units',
-            self::ManageAllUnits              => 'Divisions and units',
-            self::ViewUnits                   => 'Divisions and units',
-            self::ManageUnits                 => 'Divisions and units',
-            self::ManageAllMembers            => 'Members',
-            self::Recruit                     => 'Members',
-            self::ManageMembers               => 'Members',
-            self::ManageDivisionMembers       => 'Members',
-            self::RemindInactiveMembers       => 'Members',
-            self::ManagePartTimers            => 'Members',
-            self::ClearActivityReminders      => 'Members',
-            self::SeparateMembers             => 'Members',
-            self::PromoteMembers              => 'Members',
-            self::ViewMemberHistory           => 'Members',
-            self::ViewDivisionActivity        => 'Members',
-            self::ViewAllActivity             => 'Members',
-            self::ManageUnassignedMembers     => 'Members',
-            self::ConductTraining             => 'Members',
-            self::ManageAllTransfers          => 'Members',
-            self::ViewTransfers               => 'Members',
-            self::TransferMembers             => 'Members',
-            self::ImportHistory               => 'Members',
-            self::ManageAllMemberRequests     => 'Members',
-            self::ManageMemberRequests        => 'Members',
-            self::DeleteApplications          => 'Members',
-            self::ViewLeaves                  => 'Leaves and notes',
-            self::CreateLeaves                => 'Leaves and notes',
-            self::EditLeaves                  => 'Leaves and notes',
-            self::ManageAllNotes              => 'Leaves and notes',
-            self::ViewNotes                   => 'Leaves and notes',
-            self::CreateNotes                 => 'Leaves and notes',
-            self::EditAnyNote                 => 'Leaves and notes',
-            self::UseSeniorLeaderNotes        => 'Leaves and notes',
-            self::UseMasterSergeantNotes      => 'Leaves and notes',
-            self::ViewRankActions             => 'Rank actions and awards',
-            self::ManageAllRankActions        => 'Rank actions and awards',
-            self::OverrideRankActionRules     => 'Rank actions and awards',
-            self::ApproveDivisionRankActions  => 'Rank actions and awards',
-            self::RequestDivisionRankActions  => 'Rank actions and awards',
-            self::DemoteMembers               => 'Rank actions and awards',
-            self::AutoApproveJuniorPromotions => 'Rank actions and awards',
-            self::ManageMemberAwards          => 'Rank actions and awards',
-            self::ApproveAwards               => 'Rank actions and awards',
-            self::GrantClanWideAwards         => 'Rank actions and awards',
-            self::DeleteAwards                => 'Rank actions and awards',
-            self::RequestAwards               => 'Rank actions and awards',
-            self::ManageGlobalTags            => 'Tags and tickets',
-            self::ManageDivisionTags          => 'Tags and tickets',
-            self::AssignTags                  => 'Tags and tickets',
-            self::UseSeniorLeaderTags         => 'Tags and tickets',
-            self::UseOfficerTags              => 'Tags and tickets',
-            self::ManageAllTickets            => 'Tags and tickets',
-            self::ManagePermissions           => 'Permissions',
-        };
+        foreach (self::groups() as $area => $abilities) {
+            if (in_array($this, $abilities, true)) {
+                return $area;
+            }
+        }
+
+        return 'Other';
     }
 
     public function description(): string
