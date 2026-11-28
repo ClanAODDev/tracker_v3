@@ -157,7 +157,7 @@ class CodeAbilityMapTest extends TestCase
             Ability::ImpersonateUsers->value            => [$is('admin'), null],
             Ability::ManageUsers->value                 => [$is('admin'), null],
             Ability::ManageApiTokens->value             => [$is('admin'), null],
-            Ability::UseAdvancedApiScopes->value        => [$is(['sr_ldr', 'admin']), null],
+            Ability::UseAdvancedApiScopes->value        => [$is('admin'), null],
             Ability::ManageDivisions->value             => [$is('admin'), null],
             Ability::ViewDivisionSettings->value        => [$is('sr_ldr'), $admin],
             Ability::SeeDivisionHealthAlerts->value     => [$is('sr_ldr'), null],

@@ -31,6 +31,7 @@ class CodeAbilityMap implements AbilityMap
             Ability::ImpersonateUsers,
             Ability::ManageUsers,
             Ability::ManageApiTokens,
+            Ability::UseAdvancedApiScopes,
             Ability::ManageDivisions,
             Ability::ActAcrossDivisions,
             Ability::ManageAllUnits,
@@ -59,7 +60,6 @@ class CodeAbilityMap implements AbilityMap
 
             Ability::PromoteMembers => [$admin, $officer],
 
-            Ability::UseAdvancedApiScopes,
             Ability::ViewDivisionSettings,
             Ability::ManageUnits,
             Ability::ManageMembers,
