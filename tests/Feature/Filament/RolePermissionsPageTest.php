@@ -138,4 +138,21 @@ class RolePermissionsPageTest extends TestCase
         $this->assertTrue(RoleAbility::where('role', Role::ADMIN)->where('ability', Ability::ManagePermissions->value)->exists());
         $this->assertFalse(RoleAbility::where('role', Role::ADMIN)->where('ability', Ability::ViewAdminPages->value)->exists());
     }
+
+    #[Test]
+    public function the_save_dialog_summarises_the_changes_by_role(): void
+    {
+        $this->actingAs($this->admin);
+
+        $page = Livewire::test(RolePermissions::class)
+            ->set($this->cell(Role::OFFICER, Ability::Recruit), false)
+            ->set($this->cell(Role::SENIOR_LEADER, Ability::DemoteMembers), true);
+
+        $this->assertSame([
+            'Senior Leader' => ['granted' => ['Demote Members'], 'removed' => []],
+            'Officer'       => ['granted' => [], 'removed' => ['Recruit']],
+        ], $page->instance()->changeSummary());
+
+        $page->mountAction('save')->assertActionMounted('save');
+    }
 }

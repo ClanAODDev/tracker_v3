@@ -90,6 +90,38 @@ class RolePermissions extends Page
         return $count;
     }
 
+    /**
+     * @return array<string, array{granted: list<string>, removed: list<string>}>
+     */
+    public function changeSummary(): array
+    {
+        $summary = [];
+
+        foreach (self::roles() as $role) {
+            $granted = [];
+            $removed = [];
+
+            foreach (Ability::groups() as $abilities) {
+                foreach ($abilities as $ability) {
+                    $now    = (bool) ($this->grants[$role->value][$ability->value] ?? false);
+                    $before = (bool) ($this->saved[$role->value][$ability->value] ?? false);
+
+                    if ($now && ! $before) {
+                        $granted[] = $ability->label();
+                    } elseif ($before && ! $now) {
+                        $removed[] = $ability->label();
+                    }
+                }
+            }
+
+            if ($granted !== [] || $removed !== []) {
+                $summary[$role->getLabel()] = ['granted' => $granted, 'removed' => $removed];
+            }
+        }
+
+        return $summary;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -119,7 +151,9 @@ class RolePermissions extends Page
                 ->label(fn () => 'Save changes' . ($this->unsavedChanges() > 0 ? " ({$this->unsavedChanges()})" : ''))
                 ->disabled(fn () => $this->unsavedChanges() === 0)
                 ->modalHeading('Save permission changes')
-                ->modalDescription('Every change is recorded in the permissions audit log.')
+                ->modalDescription('Review the changes below. Every change is recorded in the permissions audit log.')
+                ->modalContent(fn () => view('filament.admin.pages.role-permissions-summary', ['summary' => $this->changeSummary()]))
+                ->modalSubmitActionLabel('Save these changes')
                 ->schema([Textarea::make('reason')->required()->maxLength(255)])
                 ->action(function (array $data) {
                     $manager = app(PermissionManager::class);
