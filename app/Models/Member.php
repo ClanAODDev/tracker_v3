@@ -460,7 +460,7 @@ class Member extends Model
             $query->where('name', 'like', "%{$search}%");
         }
 
-        if ($user->can(Ability::RequestDivisionRankActions)) {
+        if ($user->can(Ability::RequestDivisionRankActions) && ! $user->can(Ability::ActAcrossDivisions)) {
             return $query
                 ->where('id', '<>', $currentMember->id)
                 ->where('division_id', $currentMember->division_id)
