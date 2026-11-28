@@ -35,70 +35,107 @@ class RolePermissionsPageTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => Role::SENIOR_LEADER]))->get(RolePermissions::getUrl())->assertForbidden();
     }
 
+    private function cell(Role $role, Ability $ability): string
+    {
+        return "grants.{$role->value}.{$ability->value}";
+    }
+
     #[Test]
-    public function it_loads_the_selected_roles_current_abilities(): void
+    public function it_shows_every_roles_current_abilities_side_by_side(): void
     {
         $this->actingAs($this->admin);
 
         Livewire::test(RolePermissions::class)
-            ->assertSet('data.role', Role::OFFICER->value)
-            ->assertSet('data.abilities.access', fn (array $values) => in_array(Ability::AccessModPanel->value, $values, true)
-                && ! in_array(Ability::AccessAdminPanel->value, $values, true))
-            ->fillForm(['role' => Role::ADMIN->value])
-            ->assertSet('data.abilities.access', fn (array $values) => in_array(Ability::AccessAdminPanel->value, $values, true));
+            ->assertSet($this->cell(Role::OFFICER, Ability::AccessModPanel), true)
+            ->assertSet($this->cell(Role::OFFICER, Ability::AccessAdminPanel), false)
+            ->assertSet($this->cell(Role::ADMIN, Ability::AccessAdminPanel), true)
+            ->assertSet($this->cell(Role::MEMBER, Ability::AccessModPanel), false)
+            ->assertSee('Senior Leader')
+            ->assertSee('Transfers and member requests');
     }
 
     #[Test]
-    public function saving_requires_a_reason_and_records_the_changes(): void
+    public function saving_requires_a_reason_and_records_changes_across_roles(): void
     {
         $this->actingAs($this->admin);
 
-        $page    = Livewire::test(RolePermissions::class);
-        $members = $page->get('data.abilities.members');
-        $members = array_values(array_diff($members, [Ability::Recruit->value]));
-
-        $page->fillForm(['abilities.members' => $members])
+        Livewire::test(RolePermissions::class)
+            ->set($this->cell(Role::OFFICER, Ability::Recruit), false)
+            ->set($this->cell(Role::SENIOR_LEADER, Ability::DemoteMembers), true)
             ->callAction('save', data: ['reason' => ''])
             ->assertHasActionErrors(['reason' => 'required']);
 
         $this->assertTrue(RoleAbility::where('role', Role::OFFICER)->where('ability', Ability::Recruit->value)->exists());
 
-        Livewire::test(RolePermissions::class)
-            ->fillForm(['abilities.members' => $members])
-            ->callAction('save', data: ['reason' => 'Recruiting moves to senior leaders'])
-            ->assertHasNoActionErrors();
+        $page = Livewire::test(RolePermissions::class)
+            ->set($this->cell(Role::OFFICER, Ability::Recruit), false)
+            ->set($this->cell(Role::SENIOR_LEADER, Ability::DemoteMembers), true)
+            ->callAction('save', data: ['reason' => 'Demotions move to senior leaders'])
+            ->assertHasNoActionErrors()
+            ->assertNotified('Saved 2 changes');
 
+        $this->assertSame(0, $page->instance()->unsavedChanges());
         $this->assertFalse(RoleAbility::where('role', Role::OFFICER)->where('ability', Ability::Recruit->value)->exists());
-        $this->assertSame(1, AbilityAudit::where('reason', 'Recruiting moves to senior leaders')->count());
+        $this->assertTrue(RoleAbility::where('role', Role::SENIOR_LEADER)->where('ability', Ability::DemoteMembers->value)->exists());
+        $this->assertSame(2, AbilityAudit::where('reason', 'Demotions move to senior leaders')->count());
     }
 
     #[Test]
-    public function resetting_restores_the_role_defaults(): void
+    public function a_single_cell_can_be_reset_to_its_default(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(RolePermissions::class)
+            ->set($this->cell(Role::OFFICER, Ability::Recruit), false)
+            ->call('resetCell', Role::OFFICER->value, Ability::Recruit->value)
+            ->assertSet($this->cell(Role::OFFICER, Ability::Recruit), true)
+            ->set($this->cell(Role::MEMBER, Ability::ManageUsers), true)
+            ->call('resetCell', Role::MEMBER->value, Ability::ManageUsers->value)
+            ->assertSet($this->cell(Role::MEMBER, Ability::ManageUsers), false);
+    }
+
+    #[Test]
+    public function unsaved_changes_can_be_discarded(): void
+    {
+        $this->actingAs($this->admin);
+
+        $page = Livewire::test(RolePermissions::class)
+            ->set($this->cell(Role::OFFICER, Ability::Recruit), false);
+
+        $this->assertSame(1, $page->instance()->unsavedChanges());
+
+        $page->callAction('discard')->assertSet($this->cell(Role::OFFICER, Ability::Recruit), true);
+        $this->assertSame(0, $page->instance()->unsavedChanges());
+    }
+
+    #[Test]
+    public function resetting_a_role_restores_its_defaults(): void
     {
         $this->actingAs($this->admin);
         RoleAbility::where('role', Role::OFFICER)->delete();
 
         Livewire::test(RolePermissions::class)
-            ->callAction('reset', data: ['reason' => 'Undo experiment'])
+            ->assertSet($this->cell(Role::OFFICER, Ability::AccessModPanel), false)
+            ->callAction('resetRole', data: ['role' => Role::OFFICER->value, 'reason' => 'Undo experiment'])
             ->assertHasNoActionErrors()
-            ->assertSet('data.abilities.access', fn (array $values) => in_array(Ability::AccessModPanel->value, $values, true));
+            ->assertSet($this->cell(Role::OFFICER, Ability::AccessModPanel), true);
 
         $this->assertTrue(RoleAbility::where('role', Role::OFFICER)->where('ability', Ability::AccessModPanel->value)->exists());
     }
 
     #[Test]
-    public function the_administrator_role_can_be_saved_with_its_locked_permission(): void
+    public function administrators_always_keep_manage_permissions(): void
     {
         $this->actingAs($this->admin);
 
         Livewire::test(RolePermissions::class)
-            ->set('data.role', Role::ADMIN->value)
-            ->set('data.abilities.access', [Ability::AccessModPanel->value, Ability::AccessAdminPanel->value])
+            ->assertSet($this->cell(Role::ADMIN, Ability::ManagePermissions), true)
+            ->set($this->cell(Role::ADMIN, Ability::ManagePermissions), false)
+            ->set($this->cell(Role::ADMIN, Ability::ViewAdminPages), false)
             ->callAction('save', data: ['reason' => 'Trim admin access'])
-            ->assertHasNoFormErrors()
-            ->assertNotified();
+            ->assertHasNoActionErrors();
 
+        $this->assertTrue(RoleAbility::where('role', Role::ADMIN)->where('ability', Ability::ManagePermissions->value)->exists());
         $this->assertFalse(RoleAbility::where('role', Role::ADMIN)->where('ability', Ability::ViewAdminPages->value)->exists());
-        $this->assertTrue(RoleAbility::where('role', Role::ADMIN)->where('ability', Ability::AccessAdminPanel->value)->exists());
     }
 }

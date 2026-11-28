@@ -7,17 +7,11 @@ use App\Enums\Ability;
 use App\Enums\Role;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Actions;
-use Filament\Schemas\Components\EmbeddedSchema;
-use Filament\Schemas\Components\Form;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -31,121 +25,151 @@ class RolePermissions extends Page
 
     protected static ?string $title = 'Role permissions';
 
-    public ?array $data = [];
+    protected string $view = 'filament.admin.pages.role-permissions';
+
+    protected Width|string|null $maxContentWidth = Width::Full;
+
+    /** @var array<int, array<string, bool>> */
+    public array $grants = [];
+
+    /** @var array<int, array<string, bool>> */
+    public array $saved = [];
 
     public static function canAccess(): bool
     {
         return auth()->user()?->can(Ability::ManagePermissions) ?? false;
     }
 
+    /**
+     * @return list<Role>
+     */
+    public static function roles(): array
+    {
+        return [Role::ADMIN, Role::SENIOR_LEADER, Role::OFFICER, Role::MEMBER];
+    }
+
+    public static function isLocked(Role $role, Ability $ability): bool
+    {
+        return $role === Role::ADMIN && $ability === Ability::ManagePermissions;
+    }
+
     public function mount(): void
     {
-        $this->loadRole(Role::OFFICER);
+        $this->load();
     }
 
-    public function form(Schema $schema): Schema
+    public function resetCell(int $role, string $ability): void
     {
-        return $schema
-            ->components([
-                Select::make('role')
-                    ->options(collect(Role::cases())->mapWithKeys(fn (Role $role) => [$role->value => $role->getLabel()]))
-                    ->selectablePlaceholder(false)
-                    ->helperText('Switching roles discards unsaved changes.')
-                    ->live()
-                    ->afterStateUpdated(fn ($state) => $this->loadRole(Role::from((int) $state))),
-                ...collect(self::areas())->map(fn (array $abilities, string $area) => Section::make($area)
-                    ->schema([
-                        CheckboxList::make('abilities.' . Str::slug($area))
-                            ->hiddenLabel()
-                            ->options(collect($abilities)->mapWithKeys(fn (Ability $ability) => [$ability->value => $ability->label()]))
-                            ->descriptions(fn (Get $get) => $this->descriptionsFor($abilities, Role::from((int) $get('role'))))
-                            ->disableOptionWhen(fn (Get $get, string $value) => (int) $get('role') === Role::ADMIN->value && $value === Ability::ManagePermissions->value)
-                            ->mutateStateForValidationUsing(fn (?array $state) => array_values(array_diff($state ?? [], [Ability::ManagePermissions->value])))
-                            ->bulkToggleable()
-                            ->columns(2),
-                    ]))
-                    ->values()
-                    ->all(),
-            ])
-            ->statePath('data');
+        $roleEnum    = Role::from($role);
+        $abilityEnum = Ability::from($ability);
+
+        if (self::isLocked($roleEnum, $abilityEnum)) {
+            return;
+        }
+
+        $this->grants[$role][$ability] = in_array($abilityEnum, app(PermissionManager::class)->defaultsFor($roleEnum), true);
     }
 
-    public function content(Schema $schema): Schema
+    public function discardChanges(): void
     {
-        return $schema->components([
-            Form::make([EmbeddedSchema::make('form')])
-                ->id('form')
-                ->footer([Actions::make([$this->saveAction()])]),
-        ]);
+        $this->grants = $this->saved;
+    }
+
+    public function unsavedChanges(): int
+    {
+        $count = 0;
+
+        foreach ($this->grants as $role => $abilities) {
+            foreach ($abilities as $ability => $granted) {
+                if ((bool) $granted !== (bool) ($this->saved[$role][$ability] ?? false)) {
+                    $count++;
+                }
+            }
+        }
+
+        return $count;
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('reset')
-                ->label('Reset to defaults')
+            Action::make('discard')
+                ->label('Discard changes')
                 ->color('gray')
-                ->requiresConfirmation()
-                ->modalDescription(fn () => 'Restore the default permissions for ' . $this->currentRole()->getLabel() . '.')
+                ->disabled(fn () => $this->unsavedChanges() === 0)
+                ->action(fn () => $this->discardChanges()),
+            Action::make('resetRole')
+                ->label('Reset a role to defaults')
+                ->color('gray')
+                ->modalDescription('Restores every permission for the chosen role to its default. Unsaved changes for that role are discarded.')
+                ->schema([
+                    Select::make('role')
+                        ->options(collect(self::roles())->mapWithKeys(fn (Role $role) => [$role->value => $role->getLabel()]))
+                        ->required(),
+                    Textarea::make('reason')->required()->maxLength(255),
+                ])
+                ->action(function (array $data) {
+                    $role    = Role::from((int) $data['role']);
+                    $changes = app(PermissionManager::class)->resetRole($role, auth()->user(), $data['reason']);
+                    $this->load();
+
+                    Notification::make()->success()->title("{$role->getLabel()} reset to defaults ({$changes} " . Str::plural('change', $changes) . ')')->send();
+                }),
+            Action::make('save')
+                ->label(fn () => 'Save changes' . ($this->unsavedChanges() > 0 ? " ({$this->unsavedChanges()})" : ''))
+                ->disabled(fn () => $this->unsavedChanges() === 0)
+                ->modalHeading('Save permission changes')
+                ->modalDescription('Every change is recorded in the permissions audit log.')
                 ->schema([Textarea::make('reason')->required()->maxLength(255)])
                 ->action(function (array $data) {
-                    $role    = $this->currentRole();
-                    $changes = app(PermissionManager::class)->resetRole($role, auth()->user(), $data['reason']);
-                    $this->loadRole($role);
+                    $manager = app(PermissionManager::class);
+                    $changes = 0;
 
-                    Notification::make()->success()->title("{$role->getLabel()} reset to defaults ({$changes} changes)")->send();
+                    foreach (self::roles() as $role) {
+                        $abilities = collect($this->grants[$role->value] ?? [])
+                            ->filter()
+                            ->keys()
+                            ->map(fn (string $value) => Ability::tryFrom($value))
+                            ->filter()
+                            ->values()
+                            ->all();
+
+                        $changes += $manager->setRoleAbilities($role, $abilities, auth()->user(), $data['reason']);
+                    }
+
+                    $this->load();
+
+                    Notification::make()->success()->title("Saved {$changes} " . Str::plural('change', $changes))->send();
                 }),
         ];
     }
 
-    public function saveAction(): Action
+    protected function getViewData(): array
     {
-        return Action::make('save')
-            ->label('Save changes')
-            ->modalHeading('Save permission changes')
-            ->modalDescription('Every change is recorded in the permissions audit log.')
-            ->schema([Textarea::make('reason')->required()->maxLength(255)])
-            ->action(function (array $data) {
-                $state     = $this->form->getState();
-                $role      = Role::from((int) $state['role']);
-                $abilities = collect($state['abilities'] ?? [])->flatten()->map(fn ($value) => Ability::tryFrom($value))->filter()->all();
-                $changes   = app(PermissionManager::class)->setRoleAbilities($role, $abilities, auth()->user(), $data['reason']);
-                $this->loadRole($role);
-
-                Notification::make()->success()->title("Saved {$changes} " . Str::plural('change', $changes) . " for {$role->getLabel()}")->send();
-            });
-    }
-
-    private function loadRole(Role $role): void
-    {
-        $current = collect(app(PermissionManager::class)->abilitiesFor($role));
-
-        $this->form->fill([
-            'role'      => $role->value,
-            'abilities' => collect(self::areas())
-                ->mapWithKeys(fn (array $abilities, string $area) => [
-                    Str::slug($area) => collect($abilities)->filter(fn (Ability $ability) => $current->contains($ability))->map->value->values()->all(),
-                ])
-                ->all(),
-        ]);
-    }
-
-    private function currentRole(): Role
-    {
-        return Role::from((int) ($this->data['role'] ?? Role::OFFICER->value));
-    }
-
-    private function descriptionsFor(array $abilities, Role $role): array
-    {
-        $defaults = app(PermissionManager::class)->defaultsFor($role);
-
-        return collect($abilities)->mapWithKeys(fn (Ability $ability) => [
-            $ability->value => $ability->description() . ' · Default: ' . (in_array($ability, $defaults, true) ? 'on' : 'off'),
+        $manager  = app(PermissionManager::class);
+        $defaults = collect(self::roles())->mapWithKeys(fn (Role $role) => [
+            $role->value => collect($manager->defaultsFor($role))->map->value->all(),
         ])->all();
+
+        return [
+            'roles'    => self::roles(),
+            'groups'   => Ability::groups(),
+            'defaults' => $defaults,
+        ];
     }
 
-    private static function areas(): array
+    private function load(): void
     {
-        return collect(Ability::cases())->groupBy(fn (Ability $ability) => $ability->area())->map->all()->all();
+        $manager = app(PermissionManager::class);
+
+        $this->grants = collect(self::roles())->mapWithKeys(function (Role $role) use ($manager) {
+            $current = collect($manager->abilitiesFor($role))->map->value->all();
+
+            return [$role->value => collect(Ability::cases())->mapWithKeys(fn (Ability $ability) => [
+                $ability->value => in_array($ability->value, $current, true) || self::isLocked($role, $ability),
+            ])->all()];
+        })->all();
+
+        $this->saved = $this->grants;
     }
 }
