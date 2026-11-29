@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Ability;
 use App\Enums\Position;
 use App\Enums\Rank;
 use App\Filament\Mod\Resources\RankActionResource\Pages\CreateRankAction;
@@ -86,6 +87,17 @@ class SeniorLeaderRankActionRequestsTest extends TestCase
         $this->assertFalse($eligible->contains($other->id));
         $this->assertFalse($eligible->contains($outranking->id));
         $this->assertFalse($eligible->contains($this->seniorLeader->member_id));
+    }
+
+    #[Test]
+    public function admins_who_also_hold_division_requests_still_pick_from_every_division(): void
+    {
+        $admin = $this->createAdmin(['rank' => Rank::SERGEANT_MAJOR]);
+        $this->assertTrue($admin->can(Ability::RequestDivisionRankActions));
+
+        $elsewhere = $this->createMember(['division_id' => $this->createActiveDivision()->id, 'rank' => Rank::STAFF_SERGEANT]);
+
+        $this->assertContains($elsewhere->id, Member::eligibleForRankAction($admin)->pluck('id'));
     }
 
     #[Test]
