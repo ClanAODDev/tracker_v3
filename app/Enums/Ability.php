@@ -209,7 +209,7 @@ enum Ability: string
             self::AccessAdminPanel            => 'Open the admin panel',
             self::ViewAdminPages              => 'See admin-only tracker pages (division turnover, contributor docs)',
             self::ViewLogs                    => 'Open the application log viewer',
-            self::UseHelpDesk                 => 'See the Get Help link in the navigation',
+            self::UseHelpDesk                 => 'See the Support link in the navigation',
             self::ViewRecruitingGuide         => 'See the recruiting documentation',
             self::PreviewApplicationForm      => 'Preview a division\'s Discord application form',
             self::UseBulkMode                 => 'Use bulk selection on member tables',
