@@ -26,7 +26,7 @@ class Navigation
                 : null,
 
             $user->can(Ability::UseHelpDesk)
-                ? ['label' => 'Get Help', 'route' => 'help.tickets.widget', 'match' => ['help/tickets', 'help/tickets/*'], 'icon' => 'life-buoy']
+                ? ['label' => 'Support', 'route' => 'help.tickets.widget', 'match' => ['help/tickets', 'help/tickets/*'], 'icon' => 'life-buoy']
                 : null,
 
             [
