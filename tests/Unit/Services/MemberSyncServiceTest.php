@@ -577,6 +577,25 @@ class MemberSyncServiceTest extends TestCase
     }
 
     #[Test]
+    public function html_escaped_forum_division_names_still_match(): void
+    {
+        $division = Division::factory()->create(['name' => 'War & Soul']);
+        $member   = Member::factory()->create([
+            'clan_id'             => 77778,
+            'division_id'         => $division->id,
+            'last_voice_activity' => now()->subDays(10),
+        ]);
+
+        $service = new MemberSyncService($this->forumInfo(77778, 'War &amp; Soul'));
+        $service->sync();
+
+        $member->refresh();
+        $this->assertSame($division->id, $member->division_id);
+        $this->assertTrue($member->last_voice_activity->gt(now()->subDay()));
+        $this->assertSame(0, $service->getStats()['errors']);
+    }
+
+    #[Test]
     public function a_forum_division_change_resets_platoon_and_squad(): void
     {
         [$from, $to] = [Division::factory()->create(), Division::factory()->create()];

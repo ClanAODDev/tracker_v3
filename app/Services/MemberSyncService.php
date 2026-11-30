@@ -131,7 +131,9 @@ class MemberSyncService
         try {
             $info = $this->divisionInfo ?? new GetDivisionInfo;
 
-            return collect($info->data ?? []);
+            return collect($info->data ?? [])->map(fn (array $row) => isset($row['aoddivision'])
+                ? [...$row, 'aoddivision' => html_entity_decode($row['aoddivision'], ENT_QUOTES | ENT_HTML5, 'UTF-8')]
+                : $row);
         } catch (Exception $exception) {
             $this->lastError = $exception->getMessage();
 
