@@ -2,10 +2,30 @@
 
 use App\Http\Controllers\Auth\DiscordController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\HasPrimaryDivision;
+use App\Http\Middleware\IsBanned;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Inertia\Inertia;
 
-require 'extra/requests.php';
-require 'extra/awards.php';
+Route::withoutMiddleware([
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+    HasPrimaryDivision::class,
+    IsBanned::class,
+    HandleInertiaRequests::class,
+])->group(function () {
+    require 'extra/requests.php';
+    require 'extra/awards.php';
+});
 
 Route::get('unauthorized', fn () => Inertia::render('errors/show', ['status' => 403])->toResponse(request())->setStatusCode(403))
     ->name('errors.unauthorized');
