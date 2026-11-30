@@ -74,7 +74,7 @@ class EditMemberRequest extends EditRecord
                 ->visible(function (): bool {
                     $rec        = $this->getRecord();
                     $onHold     = $rec->newQuery()->onHold()->whereKey($rec)->exists();
-                    $isApproved = (bool) ($rec->approved_at && is_null($rec->processed_at));
+                    $isApproved = (bool) $rec->approved_at;
 
                     return ! $onHold && ! $isApproved;
                 })
@@ -136,7 +136,7 @@ class EditMemberRequest extends EditRecord
                 ->visible(function (): bool {
                     $rec        = $this->getRecord();
                     $onHold     = $rec->newQuery()->onHold()->whereKey($rec)->exists();
-                    $isApproved = ($rec->approved_at && is_null($rec->processed_at));
+                    $isApproved = (bool) $rec->approved_at;
 
                     return ! $onHold && ! $isApproved;
                 })

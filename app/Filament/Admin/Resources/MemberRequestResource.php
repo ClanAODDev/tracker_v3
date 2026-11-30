@@ -44,15 +44,10 @@ class MemberRequestResource extends Resource
                     ->numeric()
                     ->default(null),
                 DateTimePicker::make('approved_at'),
-                DateTimePicker::make('cancelled_at'),
-                TextInput::make('canceller_id')
-                    ->numeric()
-                    ->default(null),
                 Textarea::make('notes')
                     ->maxLength(255)
                     ->default(null),
                 DateTimePicker::make('hold_placed_at'),
-                DateTimePicker::make('processed_at'),
             ]);
     }
 
@@ -67,18 +62,9 @@ class MemberRequestResource extends Resource
                 TextColumn::make('approved_at')
                     ->dateTime()
                     ->sortable(),
-                TextColumn::make('cancelled_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('canceller_id')
-                    ->numeric()
-                    ->sortable(),
                 TextColumn::make('notes')
                     ->searchable(),
                 TextColumn::make('hold_placed_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('processed_at')
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
