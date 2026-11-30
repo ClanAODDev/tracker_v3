@@ -413,7 +413,7 @@ export function MemberTable({ rows, division, assignmentDepth, bulk, tagFilter, 
                     size="sm"
                     onClick={() => setStriped((s) => !s)}
                     title={striped ? 'Alternating rows: on' : 'Alternating rows: off'}
-                    aria-label="Toggle alternating row colours"
+                    aria-label="Toggle alternating row colors"
                     aria-pressed={striped}
                 >
                     <Rows4 />
