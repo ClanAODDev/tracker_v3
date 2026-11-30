@@ -4,6 +4,13 @@
  *                              .tron-glow, .tron-hairline) */
 
 @layer utilities {
+    .table-striped > tbody > tr:nth-child(even) {
+        background-image: linear-gradient(
+            color-mix(in srgb, var(--foreground) 4%, transparent),
+            color-mix(in srgb, var(--foreground) 4%, transparent)
+        );
+    }
+
     /* --- Typography ------------------------------------------------------- */
 
     /* Tabular monospaced figures for stats, IDs, counts. */
