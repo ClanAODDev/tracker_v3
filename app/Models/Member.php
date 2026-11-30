@@ -88,9 +88,10 @@ class Member extends Model
 
         'discord_id' => 'string',
 
-        'position'          => Position::class,
-        'rank'              => Rank::class,
-        'last_voice_status' => DiscordStatus::class,
+        'position'                     => Position::class,
+        'rank'                         => Rank::class,
+        'last_voice_status'            => DiscordStatus::class,
+        'forum_division_missing_since' => 'datetime',
 
         'groups' => 'array',
     ];
@@ -316,6 +317,18 @@ class Member extends Model
             Position::EXECUTIVE_OFFICER,
             Position::COMMANDING_OFFICER,
         ], true);
+    }
+
+    #[Scope]
+    protected function missingForumDivision(Builder $query): void
+    {
+        $query->whereNotNull('forum_division_missing_since');
+    }
+
+    #[Scope]
+    protected function voiceIssues(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->misconfiguredDiscord()->orWhere->missingForumDivision());
     }
 
     #[Scope]

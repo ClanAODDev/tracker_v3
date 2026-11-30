@@ -7,6 +7,7 @@ use App\Models\Division;
 use App\Models\Member;
 use App\Models\MemberRequest;
 use App\Notifications\Channel\NotifyDivisionMemberRemoved;
+use App\Notifications\Channel\NotifyDivisionMissingForumDivision;
 use Carbon\Carbon;
 use Closure;
 use Exception;
@@ -44,13 +45,17 @@ class MemberSyncService
     protected ?Closure $onRemove = null;
 
     protected array $stats = [
-        'added'   => 0,
-        'updated' => 0,
-        'removed' => 0,
-        'errors'  => 0,
+        'added'                => 0,
+        'updated'              => 0,
+        'removed'              => 0,
+        'errors'               => 0,
+        'missingForumDivision' => 0,
     ];
 
     protected ?string $lastError = null;
+
+    /** @var list<Member> */
+    protected array $newlyMissingForumDivision = [];
 
     public function __construct(
         protected ?GetDivisionInfo $divisionInfo = null
@@ -91,6 +96,22 @@ class MemberSyncService
 
         $this->syncExistingMembers($forumMemberMap);
         $this->addNewMembers($forumMemberMap);
+
+        if ($this->stats['missingForumDivision'] > 0) {
+            Log::warning('Members have no division on the forum, so their forum data is not syncing', [
+                'count' => $this->stats['missingForumDivision'],
+            ]);
+        }
+
+        collect($this->newlyMissingForumDivision)
+            ->filter(fn (Member $member) => $member->division)
+            ->groupBy('division_id')
+            ->each(fn (Collection $members) => $members->first()->division->notify(
+                new NotifyDivisionMissingForumDivision($members->map(fn (Member $member) => [
+                    'name' => $member->name,
+                    'url'  => route('member', $member->getUrlParams()),
+                ])->values()->all())
+            ));
 
         return true;
     }
@@ -193,7 +214,18 @@ class MemberSyncService
     protected function updateMemberIfChanged(Member $member, object $forumData): void
     {
         if ($forumData->aoddivision === 'None') {
+            $this->stats['missingForumDivision']++;
+
+            if (! $member->forum_division_missing_since) {
+                Member::whereKey($member->getKey())->update(['forum_division_missing_since' => now()]);
+                $this->newlyMissingForumDivision[] = $member;
+            }
+
             return;
+        }
+
+        if ($member->forum_division_missing_since) {
+            Member::whereKey($member->getKey())->update(['forum_division_missing_since' => null]);
         }
 
         try {

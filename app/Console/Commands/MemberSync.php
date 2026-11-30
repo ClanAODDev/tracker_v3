@@ -52,8 +52,16 @@ class MemberSync extends BaseCommand
             $stats['removed']
         );
 
+        $missingForumDivision = $stats['missingForumDivision'] ?? 0;
+
+        if ($missingForumDivision > 0) {
+            $message .= sprintf(', No forum division: %d', $missingForumDivision);
+        }
+
         if ($stats['errors'] > 0) {
             $message .= sprintf(', Errors: %d', $stats['errors']);
+            $this->warn($message);
+        } elseif ($missingForumDivision > 0) {
             $this->warn($message);
         } else {
             $this->info($message);
