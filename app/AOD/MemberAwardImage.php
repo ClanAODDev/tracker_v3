@@ -102,27 +102,36 @@ class MemberAwardImage
         return $this->generateSvg($awards);
     }
 
+    /**
+     * @return array{award_count?: int, font_size?: int}
+     */
+    public static function requestedOptions(): array
+    {
+        return array_filter([
+            'award_count' => self::clampOrNull(request('award_count'), 1, self::MAX_AWARDS),
+            'font_size'   => self::clampOrNull(request('font_size'), 8, 14),
+        ], fn (?int $value) => $value !== null);
+    }
+
+    private static function clampOrNull(mixed $value, int $min, int $max): ?int
+    {
+        $int = filter_var($value, FILTER_VALIDATE_INT);
+
+        return $int !== false ? max($min, min($max, $int)) : null;
+    }
+
     private function parseOptions(int $availableCount): array
     {
-        $requestedCount = (int) request('award_count', $availableCount);
-        $count          = min(max($requestedCount, 1), self::MAX_AWARDS, $availableCount);
-
-        $defaultFontSize = $count >= 4 ? 10 : 11;
+        $requested = self::requestedOptions();
+        $count     = min($requested['award_count'] ?? $availableCount, self::MAX_AWARDS, $availableCount);
 
         return [
             'count'       => $count,
             'textOffset'  => 25,
             'imageOffset' => 20,
-            'fontSize'    => $this->clampInt(request('font_size'), 8, 14, $defaultFontSize),
+            'fontSize'    => $requested['font_size'] ?? ($count >= 4 ? 10 : 11),
             'maxLines'    => $count >= 4 ? 2 : 3,
         ];
-    }
-
-    private function clampInt($value, int $min, int $max, int $default): int
-    {
-        $int = filter_var($value, FILTER_VALIDATE_INT);
-
-        return $int !== false ? max($min, min($max, $int)) : $default;
     }
 
     private function fetchAwardsData(Member $member): array

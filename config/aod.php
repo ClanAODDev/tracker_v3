@@ -45,7 +45,7 @@ return [
     ],
 
     'awards' => [
-        'cache_minutes' => env('AWARDS_CACHE_MINUTES', 60),
+        'cache_minutes' => env('AWARDS_CACHE_MINUTES', 1440),
         'rarity'        => [
             'unclaimed' => [
                 'min'   => 0,
