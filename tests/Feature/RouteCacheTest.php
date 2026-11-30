@@ -27,6 +27,5 @@ class RouteCacheTest extends TestCase
         $this->assertStringContainsString('members/{identifier}/my-awards-transparent.png', $cached);
         $this->assertStringContainsString('members/{identifier}/my-awards.png', $cached);
         $this->assertStringContainsString('members/{identifier}/my-awards-cluster.png', $cached);
-        $this->assertStringContainsString('requests-count.png', $cached);
     }
 }

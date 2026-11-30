@@ -134,15 +134,13 @@ class AwardImageRoutesTest extends TestCase
     }
 
     #[Test]
-    public function image_routes_set_no_cookies()
+    public function award_images_set_no_cookies()
     {
         $this->countRenders();
         $member = $this->createMember();
 
         $award = $this->get("/members/{$member->clan_id}/my-awards-transparent.png")->assertOk();
-        $count = $this->get('/requests-count.png')->assertOk()->assertHeader('Content-Type', 'image/png');
 
         $this->assertSame([], $award->headers->getCookies());
-        $this->assertSame([], $count->headers->getCookies());
     }
 }
