@@ -8,6 +8,8 @@ use Illuminate\Support\Collection;
 
 class DivisionVoiceReportData
 {
+    private const string NO_FORUM_DIVISION = 'no_forum_division';
+
     private Collection $discordIssues;
 
     private array $stats;
@@ -15,20 +17,27 @@ class DivisionVoiceReportData
     public function __construct(private Division $division)
     {
         $this->discordIssues = $division->members()
-            ->misconfiguredDiscord()
+            ->voiceIssues()
             ->with('unit.parent')
+            ->orderByRaw('forum_division_missing_since is null')
             ->orderBy('last_voice_status')
             ->orderBy('name')
             ->get();
 
-        $groupedByStatus = $this->discordIssues->groupBy(fn ($m) => $m->last_voice_status->value);
+        $groupedByStatus = $this->discordIssues->groupBy(fn (Member $member) => self::status($member));
 
         $this->stats = [
             'total'           => $this->discordIssues->count(),
+            'noForumDivision' => $groupedByStatus->get(self::NO_FORUM_DIVISION)?->count() ?? 0,
             'disconnected'    => $groupedByStatus->get('disconnected')?->count() ?? 0,
             'neverConnected'  => $groupedByStatus->get('never_connected')?->count() ?? 0,
             'neverConfigured' => $groupedByStatus->get('never_configured')?->count() ?? 0,
         ];
+    }
+
+    private static function status(Member $member): string
+    {
+        return $member->forum_division_missing_since ? self::NO_FORUM_DIVISION : $member->last_voice_status->value;
     }
 
     public static function for(Division $division): self
@@ -48,8 +57,8 @@ class DivisionVoiceReportData
             'stats'   => $this->stats,
             'members' => $this->discordIssues->map(fn (Member $member) => [
                 'rankName'    => $member->present()->rankName,
-                'status'      => $member->last_voice_status->value,
-                'statusLabel' => $member->last_voice_status->getLabel(),
+                'status'      => self::status($member),
+                'statusLabel' => $member->forum_division_missing_since ? 'No forum division' : $member->last_voice_status->getLabel(),
                 'platoon'     => $member->platoonUnit()?->name,
                 'discord'     => $member->discord,
                 'lastActive'  => $member->present()->lastActive('last_voice_activity'),

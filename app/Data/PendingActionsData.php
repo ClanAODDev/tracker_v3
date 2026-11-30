@@ -168,7 +168,7 @@ readonly class PendingActionsData
         if ($user->can(Ability::SeeDivisionHealthAlerts)) {
             self::pushAction(
                 $actions,
-                $division->members()->misconfiguredDiscord()->count(),
+                $division->members()->voiceIssues()->count(),
                 key: 'voice-issues',
                 url: route('division.voice-report', $division->slug),
                 icon: 'fa-headset',

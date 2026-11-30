@@ -69,6 +69,26 @@ class DivisionReportControllerTest extends TestCase
     }
 
     #[Test]
+    public function the_voice_report_lists_members_with_no_forum_division_first(): void
+    {
+        $division = $this->createActiveDivision();
+        $officer  = $this->createOfficer($division);
+        $this->createMember(['division_id' => $division->id, 'name' => 'Disconnected', 'last_voice_status' => DiscordStatus::DISCONNECTED]);
+        $this->createMember(['division_id' => $division->id, 'name' => 'Orphaned', 'last_voice_status' => DiscordStatus::CONNECTED, 'forum_division_missing_since' => now()]);
+        $this->createMember(['division_id' => $division->id, 'name' => 'Fine', 'last_voice_status' => DiscordStatus::CONNECTED]);
+
+        $this->actingAs($officer)
+            ->get(route('division.voice-report', $division->slug))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('stats.total', 2)
+                ->where('stats.noForumDivision', 1)
+                ->where('stats.disconnected', 1)
+                ->where('members.0.status', 'no_forum_division')
+                ->where('members.0.statusLabel', 'No forum division')
+                ->where('members.1.status', 'disconnected'));
+    }
+
+    #[Test]
     public function voice_report_requires_authentication()
     {
         $division = $this->createActiveDivision();

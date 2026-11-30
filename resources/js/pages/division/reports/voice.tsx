@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 interface VoiceProps {
     division: { name: string; slug: string; topLevelLabel: string; hasUnits: boolean };
-    stats: { total: number; disconnected: number; neverConnected: number; neverConfigured: number };
+    stats: { total: number; noForumDivision: number; disconnected: number; neverConnected: number; neverConfigured: number };
     members: Array<{
         rankName: string;
         status: string;
@@ -22,6 +22,7 @@ interface VoiceProps {
 }
 
 const STATUS_TONE: Record<string, string> = {
+    no_forum_division: 'text-destructive',
     disconnected: 'text-destructive',
     never_connected: 'text-muted-foreground',
     never_configured: 'text-warning',
@@ -35,11 +36,19 @@ export default function VoiceReport({ division, stats, members }: VoiceProps) {
             <StatTiles
                 stats={[
                     { value: stats.total, label: 'Total issues', tone: 'primary' },
+                    ...(stats.noForumDivision > 0 ? [{ value: stats.noForumDivision, label: 'No forum division', tone: 'danger' as const }] : []),
                     { value: stats.disconnected, label: 'Disconnected', tone: 'danger' },
                     { value: stats.neverConnected, label: 'Never connected', tone: 'muted' },
                     { value: stats.neverConfigured, label: 'Never configured', tone: 'warning' },
                 ]}
             />
+
+            {stats.noForumDivision > 0 && (
+                <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
+                    The forum lists {stats.noForumDivision === 1 ? '1 member' : `${stats.noForumDivision} members`} below in no division, so their voice
+                    activity and other forum details stop updating here. Ask a forum administrator to set their division.
+                </p>
+            )}
 
             {members.length === 0 ? (
                 <p className="rounded-md border border-border bg-card p-6 text-center text-sm text-muted-foreground">

@@ -9,9 +9,11 @@ use App\Models\Member;
 use App\Models\MemberRequest;
 use App\Models\Unit;
 use App\Notifications\Channel\NotifyDivisionMemberRemoved;
+use App\Notifications\Channel\NotifyDivisionMissingForumDivision;
 use App\Services\MemberSyncService;
 use App\Services\Units\UnitAssignment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
@@ -534,6 +536,44 @@ class MemberSyncServiceTest extends TestCase
             'last_activity'       => null,
             'last_voice_activity' => null,
         ]);
+    }
+
+    #[Test]
+    public function members_the_forum_lists_in_no_division_are_flagged_until_it_lists_one_again(): void
+    {
+        $division = Division::factory()->create();
+        $member   = Member::factory()->create([
+            'clan_id'             => 77777,
+            'division_id'         => $division->id,
+            'last_voice_activity' => now()->subDays(10),
+        ]);
+
+        Log::spy();
+        Notification::fake();
+        $service = new MemberSyncService($this->forumInfo(77777, 'None'));
+        $service->sync();
+
+        Notification::assertSentTo($division, NotifyDivisionMissingForumDivision::class);
+        Notification::assertSentTimes(NotifyDivisionMissingForumDivision::class, 1);
+
+        $member->refresh();
+        $this->assertNotNull($member->forum_division_missing_since);
+        $this->assertSame($division->id, $member->division_id);
+        $this->assertTrue($member->last_voice_activity->lt(now()->subDays(9)));
+        $this->assertSame(1, $service->getStats()['missingForumDivision']);
+        Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context) => $context === ['count' => 1])->once();
+
+        $flaggedAt = $member->forum_division_missing_since;
+        $this->travel(2)->hours();
+        (new MemberSyncService($this->forumInfo(77777, 'None')))->sync();
+        $this->assertTrue($flaggedAt->equalTo($member->fresh()->forum_division_missing_since));
+        Notification::assertSentTimes(NotifyDivisionMissingForumDivision::class, 1);
+
+        (new MemberSyncService($this->forumInfo(77777, $division->name)))->sync();
+
+        $member->refresh();
+        $this->assertNull($member->forum_division_missing_since);
+        $this->assertTrue($member->last_voice_activity->gt(now()->subDay()));
     }
 
     #[Test]
