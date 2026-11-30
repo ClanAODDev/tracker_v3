@@ -23,7 +23,6 @@ Route::withoutMiddleware([
     IsBanned::class,
     HandleInertiaRequests::class,
 ])->group(function () {
-    require 'extra/requests.php';
     require 'extra/awards.php';
 });
 
