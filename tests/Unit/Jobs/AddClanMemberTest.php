@@ -30,6 +30,7 @@ class AddClanMemberTest extends TestCase
         $this->procedureService = Mockery::mock(ForumProcedureService::class);
         $this->procedureService->shouldReceive('getUser')->byDefault()->andReturn(null);
         $this->procedureService->shouldReceive('setDiscordInfo')->byDefault()->andReturn((object) ['rows_matched' => 1, 'rows_affected' => 1]);
+        $this->procedureService->shouldReceive('setUserDivision')->byDefault()->andReturn(null);
     }
 
     #[Test]
@@ -64,6 +65,37 @@ class AddClanMemberTest extends TestCase
                 && str_contains($url, "u={$member->clan_id}")
                 && str_contains($url, 'do=addaod');
         });
+    }
+
+    #[Test]
+    public function job_resends_the_division_by_name_after_adding_the_member(): void
+    {
+        Http::fake(['*' => Http::response('saved_user_x_successfully', 200)]);
+        Bus::fake([SyncDiscordMember::class]);
+
+        $division = $this->createActiveDivision(['name' => 'War & Soul']);
+        $member   = $this->createMember(['division_id' => $division->id]);
+
+        $this->procedureService->shouldReceive('setUserDivision')
+            ->once()
+            ->with($member->clan_id, 'War & Soul')
+            ->andReturn(null);
+
+        (new AddClanMember($member, 12345))->handle($this->procedureService);
+    }
+
+    #[Test]
+    public function job_does_not_resend_the_division_when_the_add_fails(): void
+    {
+        Http::fake(['*' => Http::response('Error: no permission', 403)]);
+
+        $division = $this->createActiveDivision();
+        $member   = $this->createMember(['division_id' => $division->id]);
+
+        $this->procedureService->shouldNotReceive('setUserDivision');
+
+        $this->expectException(\RuntimeException::class);
+        (new AddClanMember($member, 12345))->handle($this->procedureService);
     }
 
     #[Test]

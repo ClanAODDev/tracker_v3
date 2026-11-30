@@ -63,6 +63,8 @@ class AddClanMember implements ShouldQueue
             );
         }
 
+        $procedureService->setUserDivision($this->member->clan_id, $this->member->division->name);
+
         SyncDiscordMember::dispatch($this->member);
     }
 
