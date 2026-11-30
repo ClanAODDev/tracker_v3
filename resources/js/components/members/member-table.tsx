@@ -8,7 +8,7 @@ import {
     getSortedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronsUpDown, CircleDot, Clock, Columns3, Rows3, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronsUpDown, CircleDot, Clock, Columns3, Rows3, Rows4, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { BulkBar } from '@/components/members/bulk-bar';
@@ -75,6 +75,16 @@ const mobileColumnClass = (id: string) => (MOBILE_COLUMNS.has(id) ? undefined : 
 // Row tint per voice-activity bucket — same hues as the Discord activity graph.
 const ROW_TINT = ['bg-success/[0.05]', 'bg-warning/[0.08]', 'bg-destructive/[0.08]', 'bg-muted-foreground/[0.06]'] as const;
 
+const STRIPED_KEY = 'member-table:striped';
+
+function loadStriped(): boolean {
+    try {
+        return localStorage.getItem(STRIPED_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
 function loadState(key: string): Partial<PersistedState> {
     try {
         return JSON.parse(localStorage.getItem(key) ?? '{}');
@@ -115,6 +125,15 @@ export function MemberTable({ rows, division, assignmentDepth, bulk, tagFilter, 
     const [selectedFieldValues, setSelectedFieldValues] = useState<Record<string, Set<string>>>({});
     const [reminded, setReminded] = useState<Record<string, string>>({});
     const [activityStyle, setActivityStyle] = useState<ActivityStyle>(persisted.activityStyle ?? 'row');
+    const [striped, setStriped] = useState(loadStriped);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(STRIPED_KEY, striped ? '1' : '0');
+        } catch {
+            return;
+        }
+    }, [striped]);
 
     useEffect(() => {
         try {
@@ -389,6 +408,17 @@ export function MemberTable({ rows, division, assignmentDepth, bulk, tagFilter, 
                     {activityStyle === 'row' ? <Rows3 /> : <CircleDot />}
                 </Button>
 
+                <Button
+                    variant={striped ? 'secondary' : 'outline'}
+                    size="sm"
+                    onClick={() => setStriped((s) => !s)}
+                    title={striped ? 'Alternating rows: on' : 'Alternating rows: off'}
+                    aria-label="Toggle alternating row colours"
+                    aria-pressed={striped}
+                >
+                    <Rows4 />
+                </Button>
+
                 {bulk.enabled && (
                     <Button variant={bulkMode ? 'default' : 'outline'} size="sm" onClick={() => setBulkMode((v) => !v)}>
                         {bulkMode ? 'Exit bulk mode' : 'Bulk mode'}
@@ -401,7 +431,7 @@ export function MemberTable({ rows, division, assignmentDepth, bulk, tagFilter, 
             </div>
 
             <div className="overflow-x-auto rounded-md border border-border">
-                <Table>
+                <Table className={cn(striped && 'table-striped')}>
                     <TableHeader>
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id} className="bg-card/40">
