@@ -4,8 +4,8 @@ use App\Http\Controllers\Auth\DiscordController;
 use App\Http\Controllers\Auth\LoginController;
 use Inertia\Inertia;
 
-include_once 'extra/requests.php';
-include_once 'extra/awards.php';
+require 'extra/requests.php';
+require 'extra/awards.php';
 
 Route::get('unauthorized', fn () => Inertia::render('errors/show', ['status' => 403])->toResponse(request())->setStatusCode(403))
     ->name('errors.unauthorized');
