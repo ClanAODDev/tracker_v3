@@ -185,7 +185,7 @@ class BotChannelMessage
                     'description' => self::limit((string) ($this->message ?? ''), self::MAX_DESCRIPTION),
                     'author'      => [
                         'name'     => self::limit((string) $this->title, self::MAX_TITLE),
-                        'icon_url' => asset('images/logo_v2.png'),
+                        'icon_url' => asset('images/logo-tron.png'),
                         'url'      => $this->url ?? config('app.url'),
                     ],
                     'fields' => array_map(fn (array $field) => [

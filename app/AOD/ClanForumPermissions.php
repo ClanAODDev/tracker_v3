@@ -38,6 +38,15 @@ class ClanForumPermissions
         $user = auth()->user();
         $user->member?->update(['groups' => $groupIds]);
 
+        $newRole = $this->roleForGroups($groupIds);
+
+        if ($user->role !== $newRole) {
+            $this->assignRole($newRole);
+        }
+    }
+
+    public function roleForGroups(array $groupIds): Role
+    {
         $officerRoleIds = DB::table('divisions')
             ->select('officer_role_id')
             ->where('active', true)
@@ -46,17 +55,30 @@ class ClanForumPermissions
             ->pluck('officer_role_id')
             ->toArray();
 
-        $newRole = match (true) {
+        return match (true) {
             $this->inGroup($groupIds, [ForumGroup::BANNED->value])      => Role::BANNED,
             $this->inGroup($groupIds, [ForumGroup::ADMIN->value])       => Role::ADMIN,
             $this->inGroup($groupIds, ForumGroup::seniorLeaderGroups()) => Role::SENIOR_LEADER,
             $this->inGroup($groupIds, $officerRoleIds)                  => Role::OFFICER,
             default                                                     => Role::MEMBER,
         };
+    }
 
-        if ($user->role !== $newRole) {
-            $this->assignRole($newRole);
+    /**
+     * @return list<int>|null
+     */
+    public function groupsFor(int $clanForumId): ?array
+    {
+        $data = $this->procedureService->getUser($clanForumId);
+
+        if (! $data) {
+            return null;
         }
+
+        return array_values(array_map('intval', array_filter(
+            array_merge([$data->usergroupid], explode(',', (string) $data->membergroupids)),
+            fn ($id) => $id !== '' && $id !== null,
+        )));
     }
 
     private function inGroup(array $userGroups, array $targetGroups): bool

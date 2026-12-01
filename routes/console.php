@@ -12,6 +12,7 @@ use App\Jobs\PurgeDepartedPendingRegistrations;
 use App\Jobs\PurgePendingDiscordRegistrations;
 use App\Jobs\ResetOrphanedUnitAssignments;
 use App\Jobs\SyncDivisionDns;
+use App\Jobs\SyncRolesFromForum;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command(MemberSync::class)->hourly()
@@ -59,6 +60,11 @@ Schedule::job(new PurgePendingDiscordRegistrations)->daily()
     ->monitorName('purge-pending-discord-registrations')
     ->description('Delete pending Discord registrations older than 60 days')
     ->when(fn () => scheduledTaskEnabled('purge-pending-discord-registrations'));
+
+Schedule::job(new SyncRolesFromForum)->dailyAt('05:00')
+    ->monitorName('sync-roles-from-forum')
+    ->description('Re-check officer, senior leader and admin roles against forum groups')
+    ->when(fn () => scheduledTaskEnabled('sync-roles-from-forum'));
 
 Schedule::job(new PurgeDepartedPendingRegistrations)->dailyAt('06:00')
     ->monitorName('purge-departed-pending-registrations')
