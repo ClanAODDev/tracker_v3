@@ -19,7 +19,7 @@ class PendingDiscordUserTransformer extends Transformer
             'avatar_url'           => $item->getDiscordAvatarUrl(),
             'created_at'           => $item->created_at->diffForHumans(),
             'application'          => $this->transformApplication($item),
-            'application_division' => $item->divisionApplication?->division?->name,
+            'application_division' => $item->divisionApplication?->division?->name ?? $item->pendingDivision?->name,
             'application_handle'   => $item->divisionApplication?->handleSummary(),
         ];
     }

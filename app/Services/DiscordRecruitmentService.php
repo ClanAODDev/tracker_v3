@@ -106,13 +106,14 @@ class DiscordRecruitmentService
 
         if (! $allPending) {
             $query->where(function ($q) use ($division) {
-                $q->whereHas('divisionApplication', fn ($a) => $a->where('division_id', $division->id))
-                    ->orWhereDoesntHave('divisionApplication');
+                $q->where('pending_division_id', $division->id)
+                    ->orWhereHas('divisionApplication', fn ($a) => $a->where('division_id', $division->id))
+                    ->orWhere(fn ($unknown) => $unknown->whereNull('pending_division_id')->whereDoesntHave('divisionApplication'));
             });
         }
 
         $pendingUsers = $query
-            ->with(['divisionApplication.division', 'divisionApplication.handle'])
+            ->with(['pendingDivision', 'divisionApplication.division', 'divisionApplication.handle'])
             ->orderBy('created_at', 'desc')
             ->get();
 

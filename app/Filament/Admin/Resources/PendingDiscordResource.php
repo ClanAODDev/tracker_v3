@@ -48,6 +48,10 @@ class PendingDiscordResource extends Resource
                 TextColumn::make('email')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('pendingDivision.name')
+                    ->label('Division')
+                    ->placeholder('Unknown')
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Registered')
                     ->dateTime()
