@@ -25,21 +25,9 @@ function getSnowSetting()
     return false;
 }
 
-function getThemedLogoPath()
+function defaultLogoPath()
 {
-    $theme = 'traditional';
-
-    if (auth()->check()) {
-        $theme = auth()->user()->settings['theme'] ?? 'traditional';
-    }
-
-    $logos = [
-        'traditional' => 'images/logo_v2.svg',
-        'shattrath'   => 'images/logo-shattrath.svg',
-        'aod'         => 'images/logo-aod.svg',
-    ];
-
-    return asset($logos[$theme] ?? $logos['traditional']);
+    return asset('images/logo-tron.png');
 }
 
 function sanitize_filter_attribute($attribute)

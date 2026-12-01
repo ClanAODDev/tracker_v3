@@ -3,7 +3,7 @@
 use App\Enums\Rank;
 
 return [
-    'logo' => env('LOGO', 'images/logo_v2.svg'),
+    'logo' => env('LOGO', 'images/logo-tron.png'),
 
     'discord_webhook'          => env('DISCORD_WEBHOOK'),
     'exception_alerts_webhook' => env('EXCEPTION_ALERTS_WEBHOOK'),

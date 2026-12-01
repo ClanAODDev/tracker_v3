@@ -318,7 +318,7 @@ class Division extends Model
             return asset(Storage::url($this->logo));
         }
 
-        return getThemedLogoPath();
+        return defaultLogoPath();
     }
 
     public function transfers(): HasMany
