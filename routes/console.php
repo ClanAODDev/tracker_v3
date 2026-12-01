@@ -8,6 +8,7 @@ use App\Console\Commands\NotifyExpiringLeaves;
 use App\Jobs\CleanupTenureAwards;
 use App\Jobs\CleanupUnassignedLeaders;
 use App\Jobs\PartTimeMemberCleanup;
+use App\Jobs\PurgeDepartedPendingRegistrations;
 use App\Jobs\PurgePendingDiscordRegistrations;
 use App\Jobs\ResetOrphanedUnitAssignments;
 use App\Jobs\SyncDivisionDns;
@@ -58,6 +59,11 @@ Schedule::job(new PurgePendingDiscordRegistrations)->daily()
     ->monitorName('purge-pending-discord-registrations')
     ->description('Delete pending Discord registrations older than 60 days')
     ->when(fn () => scheduledTaskEnabled('purge-pending-discord-registrations'));
+
+Schedule::job(new PurgeDepartedPendingRegistrations)->dailyAt('06:00')
+    ->monitorName('purge-departed-pending-registrations')
+    ->description('Delete pending Discord registrations for users who have left the Discord server')
+    ->when(fn () => scheduledTaskEnabled('purge-departed-pending-registrations'));
 
 Schedule::job(new SyncDivisionDns)->daily()
     ->monitorName('sync-division-dns')
