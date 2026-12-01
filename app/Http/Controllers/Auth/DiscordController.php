@@ -92,12 +92,9 @@ class DiscordController extends Controller
             return redirect('/');
         }
 
-        $division = null;
-
-        if ($user->date_of_birth && ! $user->divisionApplication) {
-            $divisionId = session('pending_division_id');
-            $division   = $divisionId ? Division::find($divisionId) : null;
-        }
+        $division = $user->date_of_birth && ! $user->divisionApplication
+            ? $this->chosenDivision($user)
+            : null;
 
         $errors        = session('errors');
         $hasFormErrors = $errors && $errors->getBag('default')
@@ -165,14 +162,12 @@ class DiscordController extends Controller
 
     public function submitApplication(Request $request, #[CurrentUser] User $user): RedirectResponse
     {
-        $divisionId = session('pending_division_id');
+        $division = $this->chosenDivision($user);
 
-        if (! $user->isPendingRegistration() || ! $divisionId) {
+        if (! $user->isPendingRegistration() || ! $division) {
             return redirect()->route('auth.discord.pending');
         }
-
-        $division = Division::findOrFail($divisionId);
-        $fields   = $division->applicationFields;
+        $fields = $division->applicationFields;
 
         $rules = [];
         foreach ($fields as $field) {
@@ -238,11 +233,18 @@ class DiscordController extends Controller
             'responses'      => $responses,
         ]);
 
-        session()->forget('pending_division_id');
-
         $division->notify(new NotifyDivisionPendingDiscordRegistration($user, application: $application));
 
         return redirect()->route('auth.discord.pending');
+    }
+
+    private function chosenDivision(User $user): ?Division
+    {
+        if (! $user->pending_division_id && ($sessionDivisionId = session()->pull('pending_division_id'))) {
+            $user->update(['pending_division_id' => $sessionDivisionId]);
+        }
+
+        return $user->pendingDivision;
     }
 
     protected function loginExistingUser(User $user, ?string $avatarHash): RedirectResponse

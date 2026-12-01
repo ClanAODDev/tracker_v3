@@ -775,6 +775,69 @@ class DiscordAuthTest extends TestCase
     }
 
     #[Test]
+    public function the_chosen_division_survives_a_new_session(): void
+    {
+        $user = User::factory()->pending()->create([
+            'discord_id'     => '123456780',
+            'date_of_birth'  => null,
+            'forum_password' => null,
+        ]);
+
+        $division = Division::factory()->create(['active' => true]);
+        $division->settings()->set('application_required', true);
+        $division->save();
+        Member::factory()->create([
+            'division_id' => $division->id,
+            'position'    => Position::COMMANDING_OFFICER,
+        ]);
+
+        $forumServiceMock = Mockery::mock(AODForumService::class);
+        $forumServiceMock->shouldReceive('userExists')->andReturn(false);
+        $forumServiceMock->shouldReceive('getUserByEmail')->andReturn((object) ['userid' => 99998]);
+        $this->app->instance(AODForumService::class, $forumServiceMock);
+
+        $this->actingAs($user)
+            ->post(route('auth.discord.register'), [
+                'username'              => 'ReturningUser',
+                'date_of_birth'         => '1995-06-15',
+                'password'              => 'password123',
+                'password_confirmation' => 'password123',
+                'division_id'           => $division->id,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($division->id, $user->fresh()->pending_division_id);
+
+        $this->flushSession();
+
+        $this->actingAs($user->fresh())
+            ->get(route('auth.discord.pending'))
+            ->assertInertia(fn ($page) => $page
+                ->where('needsRegistration', false)
+                ->has('applicationFields', $division->applicationFields->count()));
+
+        $this->actingAs($user->fresh())
+            ->post(route('auth.discord.application'), $this->buildApplicationPayload($division))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($division->id, DivisionApplication::where('user_id', $user->id)->value('division_id'));
+    }
+
+    #[Test]
+    public function a_division_chosen_before_the_upgrade_is_copied_from_the_session(): void
+    {
+        $division = Division::factory()->create(['active' => true]);
+        $user     = User::factory()->pending()->create(['discord_id' => '123456781', 'pending_division_id' => null]);
+
+        $this->actingAs($user)
+            ->withSession(['pending_division_id' => $division->id])
+            ->get(route('auth.discord.pending'))
+            ->assertOk();
+
+        $this->assertSame($division->id, $user->fresh()->pending_division_id);
+    }
+
+    #[Test]
     public function discord_registration_rejects_invalid_date_format(): void
     {
         $user = User::factory()->pending()->create([

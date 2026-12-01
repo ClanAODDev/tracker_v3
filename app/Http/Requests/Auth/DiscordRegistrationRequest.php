@@ -91,7 +91,7 @@ class DiscordRegistrationRequest extends FormRequest
 
         $this->handleForumAccount($user, $division, $isFirstSubmission);
 
-        session(['pending_division_id' => $division->id]);
+        $user->update(['pending_division_id' => $division->id]);
 
         if ($isFirstSubmission && ! $division->settings()->get('application_required', false)) {
             $division->notify(new NotifyDivisionPendingDiscordRegistration($user));

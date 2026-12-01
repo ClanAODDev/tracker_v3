@@ -385,6 +385,31 @@ class RecruitingControllerTest extends TestCase
     }
 
     #[Test]
+    public function the_pending_list_shows_people_who_chose_this_division_or_whose_choice_is_unknown(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $this->createActiveDivision();
+        $other    = $this->createActiveDivision();
+
+        User::factory()->pending()->create(['discord_username' => 'ChoseThis', 'pending_division_id' => $division->id]);
+        User::factory()->pending()->create(['discord_username' => 'ChoseOther', 'pending_division_id' => $other->id]);
+        User::factory()->pending()->create(['discord_username' => 'Unknown', 'pending_division_id' => null]);
+
+        $this->actingAs($officer)
+            ->getJson(route('recruiting.divisionData', $division->slug))
+            ->assertOk()
+            ->assertJsonCount(2, 'pending_discord')
+            ->assertJsonFragment(['discord_username' => 'ChoseThis', 'application_division' => $division->name])
+            ->assertJsonFragment(['discord_username' => 'Unknown', 'application_division' => null])
+            ->assertJsonMissing(['discord_username' => 'ChoseOther']);
+
+        $this->actingAs($officer)
+            ->getJson(route('recruiting.divisionData', $division->slug) . '?all_pending=1')
+            ->assertJsonCount(3, 'pending_discord')
+            ->assertJsonFragment(['discord_username' => 'ChoseOther', 'application_division' => $other->name]);
+    }
+
+    #[Test]
     public function submit_discord_recruitment_creates_member(): void
     {
         $this->mockForumUserLookup(12345);

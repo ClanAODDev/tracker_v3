@@ -39,6 +39,7 @@ use Laravel\Sanctum\HasApiTokens;
     'settings',
     'developer',
     'member_id',
+    'pending_division_id',
     'discord_id',
     'discord_username',
     'discord_avatar',
@@ -100,6 +101,11 @@ class User extends Authenticatable implements Commenter, FilamentUser, HasAvatar
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
+    }
+
+    public function pendingDivision(): BelongsTo
+    {
+        return $this->belongsTo(Division::class, 'pending_division_id');
     }
 
     public function divisionApplication(): HasOne
