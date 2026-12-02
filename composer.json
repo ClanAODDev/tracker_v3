@@ -89,7 +89,9 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
-        ]
+        ],
+        "rector": "rector process --dry-run",
+        "rector:fix": "rector process"
     },
     "config": {
         "preferred-install": "dist",
