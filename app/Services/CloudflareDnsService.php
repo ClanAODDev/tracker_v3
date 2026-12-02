@@ -49,7 +49,7 @@ class CloudflareDnsService
     public function previewSync(): HtmlString
     {
         try {
-            $result   = (new SyncDivisionDns(dryRun: true))->handle($this);
+            $result   = new SyncDivisionDns(dryRun: true)->handle($this);
             $toCreate = collect($result['created']);
             $toDelete = collect($result['deleted']);
 

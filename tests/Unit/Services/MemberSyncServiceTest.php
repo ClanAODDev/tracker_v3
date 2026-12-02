@@ -209,7 +209,7 @@ class MemberSyncServiceTest extends TestCase
             $info                       = $this->forumInfoFor($member, $division, $bad);
             $info->data[0]['postcount'] = 99;
 
-            (new MemberSyncService($info))->sync();
+            new MemberSyncService($info)->sync();
 
             $this->assertSame('2019-03-01', $member->fresh()->join_date->toDateString());
             $this->assertSame(99, $member->fresh()->posts);
@@ -422,7 +422,7 @@ class MemberSyncServiceTest extends TestCase
             'approved_at'  => now()->subHour(),
         ]);
 
-        (new MemberSyncService($this->forumInfo(55556, $division->name)))->sync();
+        new MemberSyncService($this->forumInfo(55556, $division->name))->sync();
 
         $this->assertSame('Mover55556', $member->fresh()->name);
     }
@@ -493,7 +493,7 @@ class MemberSyncServiceTest extends TestCase
             'allow_export' => 'yes', 'tsid' => 'x', 'lastdiscord_status' => 'connected', 'lastactivity' => time(), 'lastdiscord_connect' => time(),
         ]];
 
-        (new MemberSyncService($mockInfo))->sync();
+        new MemberSyncService($mockInfo)->sync();
 
         Notification::assertSentTo($division, NotifyDivisionMemberRemoved::class, function (NotifyDivisionMemberRemoved $notification) use ($division) {
             $fields = $notification->toBot($division)['body']['embeds'][0]['fields'];
@@ -565,11 +565,11 @@ class MemberSyncServiceTest extends TestCase
 
         $flaggedAt = $member->forum_division_missing_since;
         $this->travel(2)->hours();
-        (new MemberSyncService($this->forumInfo(77777, 'None')))->sync();
+        new MemberSyncService($this->forumInfo(77777, 'None'))->sync();
         $this->assertTrue($flaggedAt->equalTo($member->fresh()->forum_division_missing_since));
         Notification::assertSentTimes(NotifyDivisionMissingForumDivision::class, 1);
 
-        (new MemberSyncService($this->forumInfo(77777, $division->name)))->sync();
+        new MemberSyncService($this->forumInfo(77777, $division->name))->sync();
 
         $member->refresh();
         $this->assertNull($member->forum_division_missing_since);
@@ -608,7 +608,7 @@ class MemberSyncServiceTest extends TestCase
             'position'    => Position::MEMBER,
         ]);
 
-        (new MemberSyncService($this->forumInfo(66666, $to->name)))->sync();
+        new MemberSyncService($this->forumInfo(66666, $to->name))->sync();
 
         $member->refresh();
         $this->assertSame($to->id, $member->division_id);
@@ -629,7 +629,7 @@ class MemberSyncServiceTest extends TestCase
         $units = app(UnitAssignment::class);
         $units->setLeader($platoon, $member->id);
 
-        (new MemberSyncService($this->forumInfo(77777, $to->name)))->sync();
+        new MemberSyncService($this->forumInfo(77777, $to->name))->sync();
 
         $this->assertSame(Position::MEMBER, $member->fresh()->position);
         $this->assertNull($platoon->fresh()->leader_member_id);
@@ -648,7 +648,7 @@ class MemberSyncServiceTest extends TestCase
             'posts'       => 1,
         ]);
 
-        (new MemberSyncService($this->forumInfo(88888, $division->name)))->sync();
+        new MemberSyncService($this->forumInfo(88888, $division->name))->sync();
 
         $member->refresh();
         $this->assertSame($squad->id, $member->unit_id);

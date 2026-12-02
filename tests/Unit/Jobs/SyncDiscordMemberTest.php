@@ -121,7 +121,7 @@ class SyncDiscordMemberTest extends TestCase
             ]]),
         ]);
 
-        (new SyncDiscordMember($member))->handle();
+        new SyncDiscordMember($member)->handle();
 
         $this->assertEquals($member->id, $pendingUser->fresh()->member_id);
     }
@@ -144,7 +144,7 @@ class SyncDiscordMemberTest extends TestCase
             ]]),
         ]);
 
-        (new SyncDiscordMember($member))->handle();
+        new SyncDiscordMember($member)->handle();
 
         $this->assertNull($pendingUser->fresh()->member_id);
     }

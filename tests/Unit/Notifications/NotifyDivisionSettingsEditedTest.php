@@ -20,7 +20,7 @@ class NotifyDivisionSettingsEditedTest extends TestCase
     {
         $division = $this->divisionWithChatAlerts(['division_edited' => null]);
 
-        $this->assertFalse((new NotifyDivisionSettingsEdited(User::factory()->make()))->shouldSend($division));
+        $this->assertFalse(new NotifyDivisionSettingsEdited(User::factory()->make())->shouldSend($division));
     }
 
     #[Test]
@@ -28,7 +28,7 @@ class NotifyDivisionSettingsEditedTest extends TestCase
     {
         $division = $this->divisionWithChatAlerts(['division_edited' => 'officers']);
 
-        $this->assertTrue((new NotifyDivisionSettingsEdited(User::factory()->make()))->shouldSend($division));
+        $this->assertTrue(new NotifyDivisionSettingsEdited(User::factory()->make())->shouldSend($division));
     }
 
     private function divisionWithChatAlerts(array $chatAlerts): Division

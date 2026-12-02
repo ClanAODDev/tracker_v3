@@ -47,7 +47,7 @@ class DivisionLeaderPowersController extends Controller
     {
         return [
             'title' => $title,
-            'abbr'  => (new DivisionUnitLevel(['leader_title' => $title]))->leaderAbbreviation(),
+            'abbr'  => new DivisionUnitLevel(['leader_title' => $title])->leaderAbbreviation(),
         ];
     }
 

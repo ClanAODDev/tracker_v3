@@ -102,7 +102,7 @@ class SyncDivisionDnsTest extends TestCase
         $service->shouldReceive('createCname')->never();
         $service->shouldReceive('deleteCname')->never();
 
-        (new SyncDivisionDns(dryRun: true))->handle($service);
+        new SyncDivisionDns(dryRun: true)->handle($service);
     }
 
     #[Test]

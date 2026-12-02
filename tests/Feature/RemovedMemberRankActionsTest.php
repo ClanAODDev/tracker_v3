@@ -74,7 +74,7 @@ class RemovedMemberRankActionsTest extends TestCase
             'allow_export' => 'yes', 'tsid' => 'x', 'lastdiscord_status' => 'connected', 'lastactivity' => time(), 'lastdiscord_connect' => time(),
         ]];
 
-        (new MemberSyncService($info))->sync();
+        new MemberSyncService($info)->sync();
 
         $this->assertSame(0, $member->fresh()->division_id);
         $this->assertModelMissing($pending);

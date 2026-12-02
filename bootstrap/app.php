@@ -79,7 +79,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->context(fn (Throwable $e) => $e instanceof QueryException ? [
             'sql'      => $e->getSql(),
-            'bindings' => (new QueryBindingRedactor(config('logging.redacted_query_columns', [])))
+            'bindings' => new QueryBindingRedactor(config('logging.redacted_query_columns', []))
                 ->redact($e->getSql(), $e->getBindings()),
         ] : []);
 

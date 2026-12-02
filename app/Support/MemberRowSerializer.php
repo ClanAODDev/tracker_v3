@@ -21,7 +21,7 @@ class MemberRowSerializer
 
     public function collection(Collection $members): array
     {
-        (new EloquentCollection($members->all()))->load('ledUnit');
+        new EloquentCollection($members->all())->load('ledUnit');
 
         return $members->map(fn (Member $member) => $this->row($member))->values()->all();
     }

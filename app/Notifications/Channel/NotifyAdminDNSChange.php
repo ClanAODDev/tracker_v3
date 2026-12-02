@@ -38,7 +38,7 @@ class NotifyAdminDNSChange extends Notification implements ShouldQueue
             $lines[] = "**Deleted:** {$fqdns}";
         }
 
-        return (new BotChannelMessage($notifiable))
+        return new BotChannelMessage($notifiable)
             ->title('DNS Sync')
             ->target('it_team')
             ->message(implode("\n", $lines))

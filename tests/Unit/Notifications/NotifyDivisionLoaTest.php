@@ -30,7 +30,7 @@ class NotifyDivisionLoaTest extends TestCase
     {
         $division = $this->divisionWithChatAlerts(['member_removed' => 'officers']);
 
-        $this->assertFalse((new $class($this->leaves()))->shouldSend($division));
+        $this->assertFalse(new $class($this->leaves())->shouldSend($division));
     }
 
     #[Test]

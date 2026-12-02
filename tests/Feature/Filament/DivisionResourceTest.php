@@ -167,7 +167,7 @@ class DivisionResourceTest extends TestCase
         $units->setLeader($platoon, $member->id);
         $units->setLeader($squad, $member->id);
 
-        (new \ReflectionMethod(EditDivision::class, 'handleXOs'))
+        new \ReflectionMethod(EditDivision::class, 'handleXOs')
             ->invoke($page->instance(), $division->id, ['executive_officers' => [['xo' => $member->id]]]);
 
         $this->assertEquals(Position::EXECUTIVE_OFFICER, $member->fresh()->position);
@@ -266,7 +266,7 @@ class DivisionResourceTest extends TestCase
         $page = Livewire::actingAs($this->createAdmin())
             ->test(EditDivision::class, ['record' => $division->getRouteKey()]);
 
-        (new \ReflectionMethod(EditDivision::class, $method))->invoke($page->instance(), $division->id, $data);
+        new \ReflectionMethod(EditDivision::class, $method)->invoke($page->instance(), $division->id, $data);
     }
 
     #[Test]

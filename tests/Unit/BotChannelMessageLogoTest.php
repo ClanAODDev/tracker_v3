@@ -16,7 +16,7 @@ class BotChannelMessageLogoTest extends TestCase
     #[Test]
     public function discord_messages_use_the_current_tracker_logo(): void
     {
-        $message = (new BotChannelMessage((new AnonymousNotifiable)->route('it_team', '123456789012345678')))
+        $message = new BotChannelMessage((new AnonymousNotifiable)->route('it_team', '123456789012345678'))
             ->title('Test')
             ->target('it_team')
             ->message('Hello')
