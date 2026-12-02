@@ -68,6 +68,7 @@ class Navigation
                     ['label' => 'General', 'route' => 'help', 'match' => ['help/docs']],
                     ['label' => 'Awards Images', 'route' => 'help.member-awards', 'match' => ['help/docs/member-awards']],
                     ['label' => 'Managing Rank', 'route' => 'help.managing-rank', 'match' => ['help/docs/managing-rank']],
+                    ['label' => 'Voice Activity', 'route' => 'help.voice-activity', 'match' => ['help/docs/voice-activity']],
                     $user->can(Ability::ViewRecruitingGuide)
                         ? ['label' => 'Recruiting', 'route' => 'help.recruiting', 'match' => ['help/docs/recruiting']]
                         : null,
