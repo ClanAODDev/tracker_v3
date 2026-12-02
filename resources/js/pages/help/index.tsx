@@ -80,7 +80,7 @@ export default function HelpIndex() {
         >
             <Head title="Documentation" />
 
-            <div className="max-w-3xl space-y-8">
+            <div className="max-w-5xl space-y-8">
                 <section className="space-y-3 text-sm text-muted-foreground">
                     <p>
                         The Tracker complements the AOD forums — it doesn't replace them — helping clan and division leadership do their everyday work

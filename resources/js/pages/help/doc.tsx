@@ -19,7 +19,7 @@ export default function HelpDoc({ title, eyebrow, body }: Props) {
             }}
         >
             <Head title={title} />
-            <div className="tron-corners max-w-3xl rounded-md border border-border bg-card p-6">
+            <div className="tron-corners max-w-5xl rounded-md border border-border bg-card p-6">
                 <Prose html={body} />
             </div>
         </AppLayout>
