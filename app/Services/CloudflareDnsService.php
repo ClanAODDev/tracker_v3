@@ -31,7 +31,7 @@ class CloudflareDnsService
 
     private const string API_BASE = 'https://api.cloudflare.com/client/v4';
 
-    private ?string $zoneId;
+    private readonly ?string $zoneId;
 
     public ?string $zoneDomain;
 

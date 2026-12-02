@@ -72,7 +72,7 @@ class AwardImageRoutesTest extends TestCase
 
         $this->app->instance(MemberAwardImage::class, new class($renders) extends MemberAwardImage
         {
-            public function __construct(private object $renders) {}
+            public function __construct(private readonly object $renders) {}
 
             public function generateAwardsImagePng(Member $member, bool $withBackground = false): string
             {

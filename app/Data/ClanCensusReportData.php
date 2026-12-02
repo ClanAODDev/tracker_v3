@@ -12,21 +12,21 @@ use Illuminate\Support\Facades\DB;
 
 class ClanCensusReportData
 {
-    private string $start;
+    private readonly string $start;
 
-    private string $end;
+    private readonly string $end;
 
-    private bool $hasDateFilter;
+    private readonly bool $hasDateFilter;
 
-    private Collection $chart;
+    private readonly Collection $chart;
 
-    private Collection $censusTable;
+    private readonly Collection $censusTable;
 
-    private Collection $divisions;
+    private readonly Collection $divisions;
 
     private array $stats;
 
-    private Collection $rankDemographic;
+    private readonly Collection $rankDemographic;
 
     public function __construct(Request $request, ClanRepository $clan)
     {

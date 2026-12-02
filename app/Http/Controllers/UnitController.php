@@ -22,8 +22,8 @@ use Inertia\Response;
 class UnitController extends Controller
 {
     public function __construct(
-        private UnitRepository $units,
-        private MemberQueryService $memberQuery,
+        private readonly UnitRepository $units,
+        private readonly MemberQueryService $memberQuery,
     ) {}
 
     public function show(Division $division, Unit $unit): Response

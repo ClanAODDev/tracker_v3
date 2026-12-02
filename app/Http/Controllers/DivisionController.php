@@ -27,9 +27,9 @@ use Inertia\Response;
 class DivisionController extends Controller
 {
     public function __construct(
-        private DivisionRepository $division,
-        private DivisionShowService $divisionShow,
-        private MemberQueryService $memberQuery,
+        private readonly DivisionRepository $division,
+        private readonly DivisionShowService $divisionShow,
+        private readonly MemberQueryService $memberQuery,
     ) {}
 
     public function show(Division $division): Response

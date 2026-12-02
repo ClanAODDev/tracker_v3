@@ -18,7 +18,7 @@ use Inertia\Response;
 #[Middleware('auth')]
 class ReportsController extends Controller
 {
-    public function __construct(private ClanRepository $clan) {}
+    public function __construct(private readonly ClanRepository $clan) {}
 
     public function clanCensusReport(Request $request): Response
     {

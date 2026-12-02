@@ -10,15 +10,15 @@ use Throwable;
 
 class DivisionPromotionsReportData
 {
-    private Collection $promotionPeriods;
+    private readonly Collection $promotionPeriods;
 
-    private ?string $selectedKey;
+    private readonly ?string $selectedKey;
 
-    private string $periodLabel;
+    private readonly string $periodLabel;
 
     private Collection $promotions;
 
-    public function __construct(private Division $division, ?int $month, ?int $year)
+    public function __construct(private readonly Division $division, ?int $month, ?int $year)
     {
         $this->promotionPeriods = $this->promotionPeriodsFromActions($division);
 

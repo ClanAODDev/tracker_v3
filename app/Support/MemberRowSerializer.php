@@ -15,8 +15,8 @@ class MemberRowSerializer
     private ?Collection $divisionUnits = null;
 
     public function __construct(
-        private Division $division,
-        private ?int $directRecruitOf = null,
+        private readonly Division $division,
+        private readonly ?int $directRecruitOf = null,
     ) {}
 
     public function collection(Collection $members): array

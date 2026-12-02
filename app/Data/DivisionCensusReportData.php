@@ -7,11 +7,11 @@ use Illuminate\Support\Collection;
 
 class DivisionCensusReportData
 {
-    private Collection $censuses;
+    private readonly Collection $censuses;
 
     private array $stats;
 
-    public function __construct(private Division $division)
+    public function __construct(private readonly Division $division)
     {
         $this->censuses = $division->census
             ->sortByDesc('created_at')

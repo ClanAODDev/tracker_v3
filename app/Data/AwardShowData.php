@@ -10,13 +10,13 @@ use Illuminate\Support\Carbon;
 
 class AwardShowData
 {
-    private LengthAwarePaginator $recipients;
+    private readonly LengthAwarePaginator $recipients;
 
-    private bool $userHasAward;
+    private readonly bool $userHasAward;
 
-    private ?Member $userMember;
+    private readonly ?Member $userMember;
 
-    public function __construct(private Award $award)
+    public function __construct(private readonly Award $award)
     {
         $award->load(['division']);
         $award->loadCount('recipients');

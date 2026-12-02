@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 
 class RecruitmentService
 {
-    public function __construct(private MemberHandleService $handles = new MemberHandleService) {}
+    public function __construct(private readonly MemberHandleService $handles = new MemberHandleService) {}
 
     /**
      * @throws RecruitmentFailedException

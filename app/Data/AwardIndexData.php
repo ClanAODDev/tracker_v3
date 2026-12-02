@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 class AwardIndexData
 {
-    private Collection $awards;
+    private readonly Collection $awards;
 
     private Collection $clanAwards;
 
@@ -18,14 +18,14 @@ class AwardIndexData
 
     private Collection $legacyAwards;
 
-    private Collection $divisionsWithAwards;
+    private readonly Collection $divisionsWithAwards;
 
-    private Collection $tieredGroups;
+    private readonly Collection $tieredGroups;
 
-    private array $totals;
+    private readonly array $totals;
 
     public function __construct(
-        private ?string $divisionSlug,
+        private readonly ?string $divisionSlug,
         AwardCatalogService $catalog,
     ) {
         $query = Award::active()

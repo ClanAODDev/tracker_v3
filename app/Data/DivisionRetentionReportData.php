@@ -17,19 +17,19 @@ class DivisionRetentionReportData
 {
     private array $range;
 
-    private int $totalRecruitCount;
+    private readonly int $totalRecruitCount;
 
-    private int $totalRemovals;
+    private readonly int $totalRemovals;
 
-    private array $stats;
+    private readonly array $stats;
 
-    private Collection $recruits;
+    private readonly Collection $recruits;
 
     private Collection $removals;
 
-    private Collection $topRecruiters;
+    private readonly Collection $topRecruiters;
 
-    public function __construct(private Division $division, DivisionRepository $repository)
+    public function __construct(private readonly Division $division, DivisionRepository $repository)
     {
         [$start, $end, $this->range] = DateRangeRequest::parse(
             now()->subMonthsNoOverflow(6)->startOfMonth(),
