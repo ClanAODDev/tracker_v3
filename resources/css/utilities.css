@@ -75,6 +75,11 @@
         height: auto;
     }
 
+    :root[data-theme='light'] .prose-tron img[src$='-dark.svg'],
+    :root:not([data-theme='light']) .prose-tron img[src$='-light.svg'] {
+        display: none;
+    }
+
     .prose-tron-zoomable img {
         display: inline-block;
         max-height: 12rem;
