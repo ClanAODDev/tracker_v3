@@ -12,15 +12,15 @@ use RuntimeException;
 
 class AODForumService
 {
-    private const AGENT = 'AOD Division Tracker';
+    private const string AGENT = 'AOD Division Tracker';
 
-    private const DEFAULT_TOKEN_PARAM = 'authcode2';
+    private const string DEFAULT_TOKEN_PARAM = 'authcode2';
 
-    private const INFO_URL = 'https://www.clanaod.net/forums/aodinfo.php';
+    private const string INFO_URL = 'https://www.clanaod.net/forums/aodinfo.php';
 
-    private const MODCP_URL = 'https://www.clanaod.net/forums/modcp/aodmember.php';
+    private const string MODCP_URL = 'https://www.clanaod.net/forums/modcp/aodmember.php';
 
-    private const SUCCESS = 'saved_user_x_successfully';
+    private const string SUCCESS = 'saved_user_x_successfully';
 
     const REMOVE_FROM_AOD = 'remaod';
 

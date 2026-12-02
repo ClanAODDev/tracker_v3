@@ -9,9 +9,9 @@ use Illuminate\Support\Collection;
 
 class LeaderboardSnapshotSeeder extends Seeder
 {
-    private const CATEGORIES = ['voice', 'growth', 'recruits'];
+    private const array CATEGORIES = ['voice', 'growth', 'recruits'];
 
-    private const WEEKS = 12;
+    private const int WEEKS = 12;
 
     public function run(): void
     {

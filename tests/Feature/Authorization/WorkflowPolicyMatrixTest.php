@@ -13,9 +13,9 @@ use PHPUnit\Framework\Attributes\Test;
 
 class WorkflowPolicyMatrixTest extends PermissionMatrixTestCase
 {
-    private const RANK_ACTION_MEMBERS = ['same_squad', 'same_platoon_other_squad', 'other_platoon', 'other_division'];
+    private const array RANK_ACTION_MEMBERS = ['same_squad', 'same_platoon_other_squad', 'other_platoon', 'other_division'];
 
-    private const RANK_ACTION_RANKS = ['private_first_class' => Rank::PRIVATE_FIRST_CLASS, 'specialist' => Rank::SPECIALIST, 'sergeant' => Rank::SERGEANT];
+    private const array RANK_ACTION_RANKS = ['private_first_class' => Rank::PRIVATE_FIRST_CLASS, 'specialist' => Rank::SPECIALIST, 'sergeant' => Rank::SERGEANT];
 
     #[Test]
     public function transfer_policy_matches_the_recorded_matrix(): void

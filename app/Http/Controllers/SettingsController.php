@@ -17,7 +17,7 @@ use Throwable;
 #[Middleware('auth')]
 class SettingsController extends Controller
 {
-    private const EXCLUDED_DIVISIONS = ['Floater', "Bluntz' Reserves"];
+    private const array EXCLUDED_DIVISIONS = ['Floater', "Bluntz' Reserves"];
 
     public function data(Request $request): JsonResponse
     {

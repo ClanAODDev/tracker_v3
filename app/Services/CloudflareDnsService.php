@@ -27,9 +27,9 @@ class CloudflareDnsService
      */
     public const DNS_EXCLUDED_SLUGS = ['floater', 'bluntz-reserves'];
 
-    private const CNAME_TARGET = 'clanaod.net';
+    private const string CNAME_TARGET = 'clanaod.net';
 
-    private const API_BASE = 'https://api.cloudflare.com/client/v4';
+    private const string API_BASE = 'https://api.cloudflare.com/client/v4';
 
     private ?string $zoneId;
 

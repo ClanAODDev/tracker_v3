@@ -21,9 +21,9 @@ use Throwable;
 
 class RankActionAutoApprovalMatrixTest extends PermissionMatrixTestCase
 {
-    private const TARGETS = ['same_squad', 'same_platoon_other_squad', 'other_platoon', 'unassigned', 'other_division'];
+    private const array TARGETS = ['same_squad', 'same_platoon_other_squad', 'other_platoon', 'unassigned', 'other_division'];
 
-    private const RANKS = [Rank::SPECIALIST, Rank::LANCE_CORPORAL, Rank::CORPORAL, Rank::SERGEANT, Rank::STAFF_SERGEANT];
+    private const array RANKS = [Rank::SPECIALIST, Rank::LANCE_CORPORAL, Rank::CORPORAL, Rank::SERGEANT, Rank::STAFF_SERGEANT];
 
     protected function setUp(): void
     {

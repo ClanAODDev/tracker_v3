@@ -22,13 +22,13 @@ use Illuminate\Support\Facades\Storage;
 #[Description('Convert stored Steam handles to SteamID64 and write a CSV report for review')]
 class NormalizeSteamHandles extends BaseCommand
 {
-    private const STATUS_FIXED = 'fixed';
+    private const string STATUS_FIXED = 'fixed';
 
-    private const STATUS_RESOLVED = 'resolved';
+    private const string STATUS_RESOLVED = 'resolved';
 
-    private const STATUS_SKIPPED = 'skipped';
+    private const string STATUS_SKIPPED = 'skipped';
 
-    private const STATUS_UNFIXABLE = 'unfixable';
+    private const string STATUS_UNFIXABLE = 'unfixable';
 
     private bool $apiAvailable = true;
 

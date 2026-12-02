@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 class RoleChecksAreAbilitiesTest extends TestCase
 {
-    private const ALLOWED_ROLE_CHECKS = [
+    private const array ALLOWED_ROLE_CHECKS = [
         'Http/Middleware/IsBanned.php'                                                         => 1,
         'Support/TicketSerializer.php'                                                         => 1,
         'Http/Controllers/API/TicketApiController.php'                                         => 1,

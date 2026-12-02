@@ -9,9 +9,9 @@ use Tests\TestCase;
 
 class UnitLeadershipChecksAreCentralizedTest extends TestCase
 {
-    private const PATTERN = '/isPlatoonLeader\(|isSquadLeader\(|leader(_member)?_id\s*(===|==|!==|!=)|(===|==|!==|!=)\s*\$[a-zA-Z_>()?-]*leader(_member)?_id|Position::(PLATOON_LEADER|SQUAD_LEADER)/';
+    private const string PATTERN = '/isPlatoonLeader\(|isSquadLeader\(|leader(_member)?_id\s*(===|==|!==|!=)|(===|==|!==|!=)\s*\$[a-zA-Z_>()?-]*leader(_member)?_id|Position::(PLATOON_LEADER|SQUAD_LEADER)/';
 
-    private const ALLOWED = [
+    private const array ALLOWED = [
         'Authorization/UnitTreeHierarchy.php'  => 2,
         'Http/Controllers/UnitController.php'  => 4,
         'Models/Member.php'                    => 4,

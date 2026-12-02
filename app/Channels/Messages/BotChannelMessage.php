@@ -9,21 +9,21 @@ class BotChannelMessage
     /**
      * Message color codes - only relevant to embeds
      */
-    private const SUCCESS = 3066993;
+    private const int SUCCESS = 3066993;
 
-    private const ERROR = 15158332;
+    private const int ERROR = 15158332;
 
-    private const INFO = 10181046;
+    private const int INFO = 10181046;
 
-    private const WARNING = 16776960;
+    private const int WARNING = 16776960;
 
-    private const MAX_TITLE = 256;
+    private const int MAX_TITLE = 256;
 
-    private const MAX_DESCRIPTION = 4096;
+    private const int MAX_DESCRIPTION = 4096;
 
-    private const MAX_FIELD_NAME = 256;
+    private const int MAX_FIELD_NAME = 256;
 
-    private const MAX_FIELD_VALUE = 1024;
+    private const int MAX_FIELD_VALUE = 1024;
 
     private array $fields = [];
 

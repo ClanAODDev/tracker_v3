@@ -14,9 +14,9 @@ class RemapUnitActivitySubjectsTest extends TestCase
     use CreatesDivisions;
     use RefreshDatabase;
 
-    private const PLATOON = 'App\Models\Platoon';
+    private const string PLATOON = 'App\Models\Platoon';
 
-    private const SQUAD = 'App\Models\Squad';
+    private const string SQUAD = 'App\Models\Squad';
 
     #[Test]
     public function platoon_and_squad_activity_points_at_their_units_and_back(): void

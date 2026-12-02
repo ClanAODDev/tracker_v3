@@ -24,7 +24,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 class FilamentResourceMatrixTest extends PermissionMatrixTestCase
 {
-    private const RESOURCES = [
+    private const array RESOURCES = [
         'Activity'      => ActivityResource::class,
         'Division'      => DivisionResource::class,
         'DivisionTag'   => DivisionTagResource::class,

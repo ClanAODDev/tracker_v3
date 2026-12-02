@@ -8,9 +8,9 @@ class SteamIdParser
 {
     public const ACCOUNT_BASE = 76561197960265728;
 
-    private const MAX_ACCOUNT_ID = 4294967295;
+    private const int MAX_ACCOUNT_ID = 4294967295;
 
-    private const INVITE_ALPHABET = 'bcdfghjkmnpqrtvw';
+    private const string INVITE_ALPHABET = 'bcdfghjkmnpqrtvw';
 
     public static function parse(string $input): ParsedSteamId
     {

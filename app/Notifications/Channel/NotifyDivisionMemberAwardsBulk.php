@@ -18,7 +18,7 @@ class NotifyDivisionMemberAwardsBulk extends Notification implements ShouldQueue
 
     private string $alertSetting = 'chat_alerts.member_awarded';
 
-    private const MAX_FIELD_LENGTH = 1024;
+    private const int MAX_FIELD_LENGTH = 1024;
 
     /**
      * @param  Collection<int, MemberAward>  $awards  Approved awards for a single division, eager-loaded with member and award.

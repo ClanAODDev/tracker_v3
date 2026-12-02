@@ -9,7 +9,7 @@ use App\Models\Ticket;
 
 class OutstandingTickets implements Report
 {
-    private const MAX_LINES = 30;
+    private const int MAX_LINES = 30;
 
     public function handle(): array
     {

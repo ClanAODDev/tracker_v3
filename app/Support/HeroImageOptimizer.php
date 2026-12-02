@@ -9,13 +9,13 @@ use InvalidArgumentException;
 
 final class HeroImageOptimizer
 {
-    public const MAX_WIDTH = 2560;
+    public const int MAX_WIDTH = 2560;
 
-    public const QUALITY = 80;
+    public const int QUALITY = 80;
 
-    private const BACKGROUND = [12, 12, 12];
+    private const array BACKGROUND = [12, 12, 12];
 
-    private const ROTATIONS = [3 => 180, 6 => -90, 8 => 90];
+    private const array ROTATIONS = [3 => 180, 6 => -90, 8 => 90];
 
     public static function store(string $contents, string $directory, string $disk = 'public'): string
     {

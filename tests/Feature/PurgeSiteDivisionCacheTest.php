@@ -25,7 +25,7 @@ class PurgeSiteDivisionCacheTest extends TestCase
     use CreatesMembers;
     use RefreshDatabase;
 
-    private const URL = 'https://site.test/webhooks/tracker/divisions';
+    private const string URL = 'https://site.test/webhooks/tracker/divisions';
 
     protected function setUp(): void
     {

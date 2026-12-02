@@ -17,7 +17,7 @@ use InvalidArgumentException;
 
 class UnitAssignment
 {
-    private const UNIT_COLUMNS = ['name', 'description', 'logo', 'order', 'gen_pop', 'leader_member_id'];
+    private const array UNIT_COLUMNS = ['name', 'description', 'logo', 'order', 'gen_pop', 'leader_member_id'];
 
     public function create(Division $division, ?Unit $parent, array $attributes): Unit
     {

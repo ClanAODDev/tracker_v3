@@ -13,7 +13,7 @@ use Inertia\Response;
 #[Middleware('auth')]
 class DivisionLeaderPowersController extends Controller
 {
-    private const EXAMPLE_DEPTHS = [1, 2, 4];
+    private const array EXAMPLE_DEPTHS = [1, 2, 4];
 
     public function __invoke(Division $division): Response
     {

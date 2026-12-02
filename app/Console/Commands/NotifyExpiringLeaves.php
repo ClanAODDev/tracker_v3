@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 #[Description('Notify division channels of leaves of absence expiring soon or just expired')]
 class NotifyExpiringLeaves extends BaseCommand
 {
-    private const EXPIRING_LEAD_DAYS = 3;
+    private const int EXPIRING_LEAD_DAYS = 3;
 
     protected array $stats = [
         'divisions_notified' => 0,
