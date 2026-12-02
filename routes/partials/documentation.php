@@ -11,6 +11,7 @@ Route::controller(HelpController::class)->prefix('help/docs')->group(function ()
     Route::get('/', 'index')->name('help');
     Route::get('member-awards', 'memberAwards')->name('help.member-awards');
     Route::get('managing-rank', 'managingRank')->name('help.managing-rank');
+    Route::get('voice-activity', 'voiceActivity')->name('help.voice-activity');
     Route::get('recruiting', 'recruiting')->name('help.recruiting');
 
     Route::middleware('admin')->prefix('admin')->name('help.admin.')->group(function () {

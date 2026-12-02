@@ -30,6 +30,11 @@ class HelpController extends Controller
         return $this->doc('md-partials/recruiting.md', 'Recruiting New Members');
     }
 
+    public function voiceActivity(): Response
+    {
+        return $this->doc('md-partials/voice-activity.md', 'Voice Activity Sync');
+    }
+
     public function adminContributing(): Response
     {
         return $this->doc('admin/partials/contributing.md', 'Contributing Documentation', 'Admin documentation');

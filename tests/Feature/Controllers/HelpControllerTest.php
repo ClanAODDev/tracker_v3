@@ -36,6 +36,18 @@ class HelpControllerTest extends TestCase
     }
 
     #[Test]
+    public function voice_activity_doc_renders()
+    {
+        $this->actingAs($this->createOfficer())
+            ->get(route('help.voice-activity'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('help/doc')
+                ->where('title', 'Voice Activity Sync')
+                ->where('body', fn ($body) => str_contains($body, 'Source of truth')));
+    }
+
+    #[Test]
     public function admin_docs_require_the_admin_role()
     {
         $this->actingAs($this->createOfficer())

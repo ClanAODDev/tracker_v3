@@ -37,6 +37,11 @@ const DOC_LINKS: Array<{ label: string; href: string; blurb: string; adminOnly?:
     { label: 'Awards Images', href: '/help/docs/member-awards', blurb: 'Embedding member award galleries.' },
     { label: 'Managing Rank', href: '/help/docs/managing-rank', blurb: 'Promotion and demotion process and rules.' },
     {
+        label: 'Voice Activity',
+        href: '/help/docs/voice-activity',
+        blurb: 'How voice activity syncs between Discord, the forums and the tracker.',
+    },
+    {
         label: 'Recruiting',
         href: '/help/docs/recruiting',
         blurb: 'How recruitment adds members and syncs the forums.',
