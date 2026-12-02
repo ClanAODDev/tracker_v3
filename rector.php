@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
+use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php85\Rector\Property\AddOverrideAttributeToOverriddenPropertiesRector;
 
 return RectorConfig::configure()
@@ -21,9 +22,8 @@ return RectorConfig::configure()
         __DIR__ . '/storage',
         __DIR__ . '/vendor',
         AddOverrideAttributeToOverriddenPropertiesRector::class,
-        RandomFunctionRector::class => [
-            __DIR__ . '/database',
-        ],
+        ClosureToArrowFunctionRector::class,
+        RandomFunctionRector::class,
     ])
     ->withParallel(timeoutSeconds: 600, maxNumberOfProcess: 4, jobSize: 20)
     ->withPhpSets(php85: true);
