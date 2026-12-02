@@ -75,6 +75,11 @@
         height: auto;
     }
 
+    .prose-tron img[src$='-dark.svg'],
+    .prose-tron img[src$='-light.svg'] {
+        max-width: 37.5rem;
+    }
+
     :root[data-theme='light'] .prose-tron img[src$='-dark.svg'],
     :root:not([data-theme='light']) .prose-tron img[src$='-light.svg'] {
         display: none;
