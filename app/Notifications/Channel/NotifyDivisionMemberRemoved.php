@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Division;
 use App\Models\Member;
 use App\Models\Unit;
@@ -43,10 +42,8 @@ class NotifyDivisionMemberRemoved extends BaseNotification
             ? ['name' => 'Reason', 'value' => $this->removalReason]
             : null;
 
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
-            ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())->fields(array_values(array_filter([
+        return $this->divisionMessage($notifiable)
+            ->target($notifiable->settings()->get($this->alertSetting))->fields(array_values(array_filter([
                 [
                     'name'  => 'Member Removed',
                     'value' => sprintf(

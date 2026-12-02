@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
 use Exception;
@@ -21,10 +20,8 @@ class NotifyDivisionMemberNameChanged extends BaseNotification
      */
     public function toBot($notifiable)
     {
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target('officers')
-            ->thumbnail($notifiable->getLogoPath())
             ->message(addslashes(sprintf(
                 ":tools: **MEMBER STATUS - NAME CHANGE**\n`%s` is now known as `%s`. Please inform the member of this change.",
                 $this->names['oldName'],

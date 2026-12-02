@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
 
@@ -19,10 +18,8 @@ class NotifyDivisionMissingForumDivision extends BaseNotification
     {
         $names = implode("\n", array_map(fn (array $member) => "- [{$member['name']}]({$member['url']})", $this->members));
 
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target('officers')
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name'  => 'Members missing a forum division',

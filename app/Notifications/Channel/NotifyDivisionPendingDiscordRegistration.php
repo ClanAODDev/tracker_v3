@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\DivisionApplication;
 use App\Models\User;
 use App\Notifications\BaseNotification;
@@ -43,10 +42,8 @@ class NotifyDivisionPendingDiscordRegistration extends BaseNotification
             $heading = '**NEW DISCORD REGISTRATION**';
         }
 
-        return new BotChannelMessage($notifiable)
-            ->title("{$notifiable->name} Division")
+        return $this->divisionMessage($notifiable)
             ->target('officers')
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name'  => $heading,

@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
 use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
@@ -55,10 +54,8 @@ class NotifyDivisionBulkMemberTransfer extends BaseNotification
             $names,
         );
 
-        return new BotChannelMessage($notifiable)
-            ->title("{$notifiable->name} Division")
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name'  => '**BULK MEMBER TRANSFER**',

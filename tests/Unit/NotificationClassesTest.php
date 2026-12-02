@@ -3,9 +3,11 @@
 namespace Tests\Unit;
 
 use App\Channels\BotChannel;
+use App\Models\Division;
 use App\Notifications\BaseNotification;
 use App\Notifications\React\TicketReaction;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -13,6 +15,8 @@ use Tests\TestCase;
 
 class NotificationClassesTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * @return list<class-string>
      */
@@ -23,7 +27,7 @@ class NotificationClassesTest extends TestCase
         foreach (glob(app_path('Notifications/*/*.php')) as $file) {
             $class = 'App\\Notifications\\' . basename(dirname($file)) . '\\' . basename($file, '.php');
 
-            if (! (new ReflectionClass($class))->isAbstract()) {
+            if (! new ReflectionClass($class)->isAbstract()) {
                 $classes[] = $class;
             }
         }
@@ -54,5 +58,24 @@ class NotificationClassesTest extends TestCase
         $notification = new class extends BaseNotification {};
 
         $this->assertSame([BotChannel::class], $notification->via(new AnonymousNotifiable));
+    }
+
+    #[Test]
+    public function division_notifications_start_from_the_divisions_title_and_logo(): void
+    {
+        $division = Division::factory()->create(['name' => 'Test Division', 'abbreviation' => 'tst']);
+
+        $notification = new class extends BaseNotification
+        {
+            public function toBot($notifiable): array
+            {
+                return $this->divisionMessage($notifiable)->target('officers')->message('Hello')->send();
+            }
+        };
+
+        $embed = $notification->toBot($division)['body']['embeds'][0];
+
+        $this->assertSame('Test Division Division', $embed['author']['name']);
+        $this->assertSame($division->getLogoPath(), $embed['thumbnail']['url']);
     }
 }

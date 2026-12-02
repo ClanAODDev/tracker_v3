@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\MemberAward;
 use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
@@ -36,10 +35,8 @@ class NotifyDivisionMemberAwardsBulk extends BaseNotification
             ->values()
             ->all();
 
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())
             ->message(sprintf(
                 ':trophy: %d award%s approved!',
                 $this->awards->count(),

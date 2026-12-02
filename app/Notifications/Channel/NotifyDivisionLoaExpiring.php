@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
@@ -29,10 +28,8 @@ class NotifyDivisionLoaExpiring extends BaseNotification
             ->map(fn (array $l) => "• **{$l['name']}** — {$l['reason']}, returns {$l['end_date']}")
             ->join("\n");
 
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())
             ->message(
                 ":calendar: **Leave of Absence Ending Soon**\n\n"
                 . "The following member(s) are scheduled to return from leave in 3 days:\n\n"

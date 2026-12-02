@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
 use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
@@ -113,10 +112,8 @@ class NotifyDivisionMemberTransferRequested extends BaseNotification
             );
         }
 
-        return new BotChannelMessage($notifiable)
-            ->title("{$notifiable->name} Division")
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name'  => $this->autoApproved ? '**MEMBER TRANSFER**' : '**MEMBER TRANSFER REQUEST**',

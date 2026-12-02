@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
 use App\Models\User;
 use App\Notifications\BaseNotification;
@@ -23,10 +22,8 @@ class NotifyDivisionNewExternalRecruit extends BaseNotification
 
     public function toBot($notifiable): array
     {
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name'  => ':crossed_swords: New Member Recruited (External)',

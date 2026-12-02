@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
 use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
@@ -20,10 +19,8 @@ class NotifyDivisionFailedPromotionAcceptance extends BaseNotification
      */
     public function toBot($notifiable)
     {
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target('officers')
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name' => sprintf(

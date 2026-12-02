@@ -2,7 +2,6 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\Messages\BotChannelMessage;
 use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
@@ -28,10 +27,8 @@ class NotifyDivisionMemberPromotion extends BaseNotification
      */
     public function toBot($notifiable)
     {
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->chatAlert('member_promoted'))
-            ->thumbnail($notifiable->getLogoPath())
             ->message(addslashes(
                 $this->fromSync
                     ? ":tools: **PROMOTION**\n{$this->member} rank is now `{$this->rank}` [Forum Sync Change]"
