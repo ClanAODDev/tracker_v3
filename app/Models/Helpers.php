@@ -61,26 +61,18 @@ function bungieMemberType($type)
 
 function ordSuffix($n)
 {
-    $str = "{$n}";
-    $t   = $n > 9 ? substr($str, -2, 1) : 0;
-    $u   = substr($str, -1);
-    if ($t === 1) {
-        return $str . 'th';
+    $n = (int) $n;
+
+    if (in_array($n % 100, [11, 12, 13], true)) {
+        return "{$n}th";
     }
 
-    switch ($u) {
-        case 1:
-            return $str . 'st';
-
-        case 2:
-            return $str . 'nd';
-
-        case 3:
-            return $str . 'rd';
-
-        default:
-            return $str . 'th';
-    }
+    return $n . match ($n % 10) {
+        1       => 'st',
+        2       => 'nd',
+        3       => 'rd',
+        default => 'th',
+    };
 }
 
 /**

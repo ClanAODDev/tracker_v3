@@ -38,24 +38,14 @@ class TagUsageWidget extends BaseWidget
                 TextColumn::make('name')
                     ->label('Tag')
                     ->badge()
-                    ->color(fn (DivisionTag $record) => match ($record->visibility->value) {
-                        'public'         => 'success',
-                        'officers'       => 'warning',
-                        'senior_leaders' => 'danger',
-                        default          => 'gray',
-                    })
+                    ->color(fn (DivisionTag $record) => $record->visibility->color())
                     ->searchable(),
 
                 TextColumn::make('visibility')
                     ->label('Visibility')
                     ->formatStateUsing(fn ($state) => $state->label())
                     ->badge()
-                    ->color(fn ($state) => match ($state->value) {
-                        'public'         => 'success',
-                        'officers'       => 'warning',
-                        'senior_leaders' => 'danger',
-                        default          => 'gray',
-                    }),
+                    ->color(fn (TagVisibility $state) => $state->color()),
 
                 TextColumn::make('members_count')
                     ->label('Members')

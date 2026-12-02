@@ -17,6 +17,15 @@ enum TagVisibility: string
         };
     }
 
+    public function color(): string
+    {
+        return match ($this) {
+            self::PUBLIC         => 'success',
+            self::OFFICERS       => 'warning',
+            self::SENIOR_LEADERS => 'danger',
+        };
+    }
+
     public function description(): string
     {
         return match ($this) {
