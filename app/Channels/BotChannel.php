@@ -15,15 +15,7 @@ use Throwable;
 
 class BotChannel
 {
-    private Client $client;
-
-    private Logger $logger;
-
-    public function __construct(Client $client, Logger $logger)
-    {
-        $this->client = $client;
-        $this->logger = $logger;
-    }
+    public function __construct(private Client $client, private Logger $logger) {}
 
     public function send($notifiable, Notification $notification)
     {

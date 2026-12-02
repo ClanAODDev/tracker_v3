@@ -26,19 +26,13 @@ class NotifyDivisionMemberTransferRequested extends Notification implements Shou
 
     public const TYPE_OUTGOING = 'OUTGOING';
 
-    private readonly Member $member;
-
-    private readonly string $counterpartDivision;
-
     private readonly string $type;
 
-    private readonly bool $autoApproved;
-
     public function __construct(
-        Member $member,
-        string $counterpartDivision,
+        private readonly Member $member,
+        private readonly string $counterpartDivision,
         string $type,
-        bool $autoApproved = false,
+        private readonly bool $autoApproved = false,
     ) {
         $type = strtoupper($type);
 
@@ -50,11 +44,7 @@ class NotifyDivisionMemberTransferRequested extends Notification implements Shou
                 self::TYPE_OUTGOING,
             ));
         }
-
-        $this->member              = $member;
-        $this->counterpartDivision = $counterpartDivision;
-        $this->type                = $type;
-        $this->autoApproved        = $autoApproved;
+        $this->type = $type;
     }
 
     public function isAutoApproved(): bool

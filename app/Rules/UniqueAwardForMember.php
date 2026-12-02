@@ -11,12 +11,7 @@ use Illuminate\Translation\PotentiallyTranslatedString;
 
 class UniqueAwardForMember implements ValidationRule
 {
-    protected $awardId;
-
-    public function __construct($awardId)
-    {
-        $this->awardId = $awardId;
-    }
+    public function __construct(protected $awardId) {}
 
     /**
      * Run the validation rule.

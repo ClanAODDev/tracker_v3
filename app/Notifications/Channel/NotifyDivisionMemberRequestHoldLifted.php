@@ -15,18 +15,10 @@ class NotifyDivisionMemberRequestHoldLifted extends Notification implements Shou
 {
     use Queueable;
 
-    private MemberRequest $request;
-
-    private Member $member;
-
     /**
      * Create a new notification instance.
      */
-    public function __construct(MemberRequest $memberRequest, Member $member)
-    {
-        $this->request = $memberRequest;
-        $this->member  = $member;
-    }
+    public function __construct(private MemberRequest $request, private Member $member) {}
 
     /**
      * Get the notification's delivery channels.
