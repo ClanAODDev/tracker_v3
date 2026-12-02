@@ -14,16 +14,18 @@ adding a new division. Deviations for deleting a Division will also be noted.
 - [Discord](#content-discord)
 - [Tracker](#content-tracker)
   - [Creating divisions in Admin CP](#content-creating-divisions-in-admin-cp)
+  - [Division structure](#content-division-structure)
   - [Ingame handles](#content-ingame-handles)
   - [Additional cosmetic items](#content-additional-cosmetic-items)
-    - [Website](#content-website-pages)
-    - [Division page headers (Website)](#content-division-page-headers)
-    - [Tracker banners](#content-tracker-banner)
+    - [Website page](#content-website-page)
+    - [Division page headers](#content-division-page-headers)
 
 ## DNS Entry
 
-DNS Entries are managed through CloudFlare by Archangel, Guybrush, Kestah, and LiquidSmoke. Please contact one of these
-members to add or remove domains using LiquidSmoke as a last resort.
+Division subdomains are created automatically. A daily job adds a Cloudflare CNAME for every active division that has not
+been shut down, using the division's slug (or its `dns_subdomain` setting if one is set), and removes entries for
+divisions that no longer qualify. Nothing needs to be added by hand. Contact an admin if a subdomain is missing a day
+after the division was created.
 
 ## Forums (vBulletin)
 
@@ -242,29 +244,28 @@ While you can type a custom name, it is highly recommended to use auto complete.
 
 ## Tracker
 
-Rough notes here. Needs some cleaning up.
+Gather these before creating the division:
 
-- Forum officer role (Division Officers)
-- Agreed upon abbreviation (short-hand version of a division name. IE., Battlefield => bf, World of Warcraft => wow
-- Ingame handle (developer or platform specific). There's a good chance it already exists. If not, make a new one (
-  tracker admin cp => Handles)
-- Division icon - this should **come from the official game binary** and can be extracted
+- Forum officers group (see above) and its group ID
+- An agreed upon abbreviation, up to 4 characters (short-hand version of a division name, for example Battlefield => bf, World of Warcraft => wow). It should match the forums
+- An in-game handle type. There's a good chance it already exists. If not, create one first under Handles in the Admin panel
+- Division icon. This should **come from the official game binary** and can be extracted
   using [BeCyIconGrabber](https://jarlpenguin.github.io/BeCyIconGrabberPortable/) (48x48 PNG). If you are unsure how
-  to use this, ask around. Store the division icon
-  at [public/images/game_icons/48x48](https://github.com/ClanAODDev/tracker_v3/tree/main/public/images/game_icons/48x48)
-  using the division abbreviation.
+  to use this, ask around
 
 ### Creating divisions in Admin CP
 
-- Name: Provide the full proper name of the division
-- Slug: Sluggified version of the name. This should be lower-case and hyphenated. No other characters.
-- Abbreviation: should match the forum. **Always lowercase. This is important.**
-- Officer role id: Id of the role/group created in the forums. You can find this under Forum Admin > Usergroups > Id
+- **Logo (48x48):** upload the division icon. Required
+- **Name:** the full proper name of the division
+- **Abbreviation:** up to 4 characters, should match the forums. **Always lowercase. This is important.**
+- **Slug:** generated from the name when the division is saved. It is not entered by hand
+- **Handle:** pick the most appropriate existing handle. More information provided below regarding handles
+- **Settings:** the division's settings editor. Leave the defaults and adjust them later from the division's settings
+- **Officer role id:** ID of the group created in the forums. You can find this under Forum Admin > Usergroups > ID
   listed on the right-hand side in the "Edit" dropdown
-- Handle: Should already exist. Pick the most appropriate one. More information provided below regarding handles.
-- Settings: Leave this blank. It'll be populated later.
-- Created At, Updated At: Currently defaults to blank. Set this to today's date.
-- Active: Self-explanatory
+- **Show on site:** on by default. Turn it off until the division's website content is ready
+- **Division Enabled:** on by default. Disabled divisions are not listed on the tracker or website
+- **Shutdown at:** leave empty unless the division is being shut down
 
 ### Division structure
 
@@ -293,28 +294,16 @@ used in a variety of ways, it's important to make sure the handle is configured 
 
 ### Additional cosmetic items
 
-#### Website pages
+#### Website page
 
-Since divisions automatically appear on the website when they are populated in the tracker, a new problem arises: the
-link to the division leads to a 404. To remedy this, a division page must be created as soon as possible to ensure that
-traffic doesn't get lost, and divisions actually have a way to recruit people (or at least send them to the correct
-form).
+Divisions appear on the website automatically when **Show on site** is on, so the division page should have content as
+soon as possible. Otherwise visitors land on an empty page with no way to recruit.
 
-The website repository is publicly accessible and anyone can contribute changes - even directly through the UI. But
-you'll need a GitHub account to do so.
+Open the division in the Admin panel and edit the **Website** section. Its markdown editor holds the division page
+content, and changes go live on the division page at clanaod.net as soon as you save. Look at several existing
+divisions for examples of what works well.
 
-- Go to the AOD Repo and look at division page
-  content: https://github.com/ClanAODDev/aod_site_v2/tree/main/resources/views/division/content
-- Copy content from an existing division and make a new file. Look at multiple divisions so you can get a sense for
-  what's possible and how to do it correctly. Stick with basic html formatting elements (`p, ul, strong, underline, em,
-  etc`)
-- Update content as necessary. Preserve the html structure (classnames, element ordering).
-- Ask Arch or myself to update the website with changes from the repo. At some point we'll automate this so that PRs
-  automatically get deployed. For now, it's manual.
-
-Templates are structured such that H2 header elements will automatically generate a button at the top of the page,
-providing a table of contents to navigate. The ID can be anything, as long as it's unique, and uses
-the-correct-character-structure.
+H2 headings in the content automatically generate buttons at the top of the page, which act as a table of contents.
 
 #### Division page headers
 
@@ -326,17 +315,7 @@ a `.jpg` and added to the [aod_site_v2/public/images/division-headers](https://g
 folder using the **division abbreviation (LOWERCASE)**.
 
 Only add game artwork underneath the "division content" folder layer. Do not make any other changes to the template, or
-it will break other elements of the site.
-
-#### Tracker banner
-
-This is the image that is displayed at the top of the tracker for members of the division, if one exists. The way this
-image gets created is by taking the same image used on the website into a new photoshop canvas (must be transparent),
-adding the image, and reducing the opacity to 8-10%. You can take an existing tracker banner and remove the content to
-make things easier.
-
-You can see existing headers here: https://github.com/ClanAODDev/tracker_v3/tree/main/public/images/headers
-
-Note the naming convention - use the abbreviation and ensure you export as a transparent PNG.
+it will break other elements of the site. The website repository is publicly accessible and anyone can contribute with a
+GitHub account, but changes only go live when an admin deploys the website.
 
 If there any questions about this process, please don't hesitate to ask.
