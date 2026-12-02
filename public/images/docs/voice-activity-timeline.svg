@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 340" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="t">Voice activity sync timeline</title>
+  <desc id="d">A member joins voice at 8:07. The bot pass at 8:15 records it on the forums as 8:00. The hourly tracker sync at 9:00 copies it, so it shows in the tracker at 9:00.</desc>
+  <rect width="780" height="340" rx="8" fill="#0f1113" stroke="#2a2d31"/>
+  <text x="24" y="34" fill="#e7e9ec" font-size="16" font-weight="600">Example: a member joins voice at 8:07</text>
+  <text x="24" y="54" fill="#868b94" font-size="12">Bot passes run every 15 minutes and the tracker syncs hourly. Exact minutes vary.</text>
+
+  <g stroke="#2a2d31" stroke-width="1">
+    <line x1="100" y1="86" x2="100" y2="262"/>
+    <line x1="250" y1="86" x2="250" y2="262"/>
+    <line x1="400" y1="86" x2="400" y2="262"/>
+    <line x1="550" y1="86" x2="550" y2="262"/>
+    <line x1="700" y1="86" x2="700" y2="262"/>
+  </g>
+  <g fill="#868b94" font-size="12" text-anchor="middle">
+    <text x="100" y="78">8:00</text>
+    <text x="250" y="78">8:15</text>
+    <text x="400" y="78">8:30</text>
+    <text x="550" y="78">8:45</text>
+    <text x="700" y="78">9:00</text>
+  </g>
+
+  <g font-size="13" font-weight="600" fill="#e7e9ec">
+    <text x="24" y="122">Discord</text>
+    <text x="24" y="182">Bot</text>
+    <text x="24" y="242">Tracker</text>
+  </g>
+  <g font-size="11" fill="#868b94">
+    <text x="24" y="138">where it happens</text>
+    <text x="24" y="198">writes to forums</text>
+    <text x="24" y="258">read-only copy</text>
+  </g>
+
+  <g stroke="#3a3e44" stroke-width="2">
+    <line x1="100" y1="114" x2="740" y2="114"/>
+    <line x1="100" y1="174" x2="740" y2="174"/>
+    <line x1="100" y1="234" x2="740" y2="234"/>
+  </g>
+
+  <g fill="#3987e5">
+    <circle cx="100" cy="174" r="4" fill="#868b94"/>
+    <circle cx="400" cy="174" r="4" fill="#868b94"/>
+    <circle cx="550" cy="174" r="4" fill="#868b94"/>
+    <circle cx="700" cy="174" r="4" fill="#868b94"/>
+  </g>
+
+  <circle cx="170" cy="114" r="8" fill="#3987e5"/>
+  <text x="170" y="98" fill="#3987e5" font-size="12" font-weight="600" text-anchor="middle">8:07 joins</text>
+
+  <circle cx="250" cy="174" r="8" fill="#c98500"/>
+  <text x="262" y="160" fill="#c98500" font-size="12" font-weight="600">8:15 pass records it as 8:00</text>
+
+  <circle cx="700" cy="234" r="8" fill="#e11d2e"/>
+  <text x="686" y="224" fill="#e11d2e" font-size="12" font-weight="600" text-anchor="end">9:00 tracker syncs, member shows active</text>
+
+  <path d="M170 124 L170 150 L250 150 L250 164" fill="none" stroke="#868b94" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M250 184 L250 198 L700 198 L700 224" fill="none" stroke="#868b94" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <g font-size="12" fill="#e7e9ec">
+    <text x="24" y="296" font-weight="600">Best case about 15 minutes</text>
+    <text x="24" y="316" fill="#868b94">Worst case about 75 minutes (up to 15 for the bot pass, up to 60 for the tracker sync)</text>
+  </g>
+</svg>

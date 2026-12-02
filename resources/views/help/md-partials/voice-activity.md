@@ -6,6 +6,8 @@ Voice activity shown in the tracker is a copy of data the bot records on the for
 2. **Forums to tracker, every hour.** The tracker copies each member's last voice activity and Discord status from the forums. The tracker never writes voice data back.
 3. **What you see.** The voice report, member lists and activity indicators all read the tracker's copy.
 
+![Timeline showing a member joining voice at 8:07, the bot recording it at the 8:15 pass, and the tracker showing it after the 9:00 sync](/images/docs/voice-activity-timeline.svg)
+
 ### What to expect
 - A member who joins voice usually shows as active within 15 to 75 minutes, about 40 minutes on average.
 - Last voice activity is accurate to roughly 15 minutes.
