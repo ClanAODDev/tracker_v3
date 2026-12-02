@@ -2,6 +2,7 @@
 
 namespace App\Transformers;
 
+use App\Services\AwardCatalogService;
 use Illuminate\Support\Arr;
 
 class DivisionBasicTransformer extends Transformer
@@ -52,6 +53,10 @@ class DivisionBasicTransformer extends Transformer
                     'caption' => $screenshot['caption'] ?? null,
                 ];
             }, $screenshots);
+        }
+
+        if (request()->has('include-awards')) {
+            $data['awards'] = app(AwardCatalogService::class)->forSite($item);
         }
 
         return $data;

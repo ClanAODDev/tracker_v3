@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Ability;
+use App\Jobs\PurgeSiteDivisionCache;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,6 +25,7 @@ class Award extends Model
         'active'        => 'boolean',
         'allow_request' => 'boolean',
         'repeatable'    => 'boolean',
+        'show_on_site'  => 'boolean',
     ];
 
     protected static function booted(): void
@@ -37,6 +39,19 @@ class Award extends Model
         static::deleting(function (self $award) {
             $award->recipients()->delete();
         });
+
+        static::saved(fn (self $award) => $award->purgeSiteCache());
+
+        static::deleted(fn (self $award) => $award->purgeSiteCache());
+    }
+
+    private function purgeSiteCache(): void
+    {
+        $divisionIds = array_filter([$this->division_id, $this->getOriginal('division_id')]);
+
+        Division::whereKey(array_unique($divisionIds))
+            ->pluck('slug')
+            ->each(fn (string $slug) => PurgeSiteDivisionCache::dispatch($slug)->afterCommit());
     }
 
     public function recipients(): HasMany

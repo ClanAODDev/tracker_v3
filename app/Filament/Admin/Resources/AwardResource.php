@@ -115,7 +115,11 @@ class AwardResource extends Resource
                             ->label('Can be earned multiple times')
                             ->default(false)
                             ->required(),
-                    ])->columns(3),
+                        Toggle::make('show_on_site')
+                            ->label('Show on division page')
+                            ->helperText('Show this award on its division page at clanaod.net once someone has earned it')
+                            ->default(true),
+                    ])->columns(2),
             ]);
     }
 
@@ -144,6 +148,8 @@ class AwardResource extends Resource
                 ToggleColumn::make('allow_request'),
                 ToggleColumn::make('repeatable')
                     ->label('Multi'),
+                ToggleColumn::make('show_on_site')
+                    ->label('On site'),
                 TextColumn::make('prerequisite.name')
                     ->label('Prerequisite')
                     ->toggleable(isToggledHiddenByDefault: true),

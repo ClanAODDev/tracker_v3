@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Award;
+use App\Models\Division;
 use App\Models\MemberAward;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -88,6 +89,48 @@ class AwardCatalogService
         }
 
         return $groups;
+    }
+
+    /**
+     * @return list<array{name: string, description: ?string, image: string, rarity: string, rarity_label: string, recipients: int, tiers: ?int}>
+     */
+    public function forSite(Division $division): array
+    {
+        $groups    = collect($this->buildTieredGroups());
+        $tieredIds = $groups->flatMap(fn (array $group) => $group['tiers']->pluck('id'))->all();
+
+        $grouped = $groups
+            ->filter(fn (array $group) => $group['division_id'] === $division->id && $group['tiers']->first()->show_on_site)
+            ->map(fn (array $group) => $this->siteEntry($group['topTier'], $group['recipientCount'], $group['name'], $group['description'], $group['tiers']->count()));
+
+        $singles = Award::active()
+            ->where('division_id', $division->id)
+            ->where('show_on_site', true)
+            ->whereNotIn('id', $tieredIds)
+            ->withCount('recipients')
+            ->get()
+            ->map(fn (Award $award) => $this->siteEntry($award, $award->recipients_count, $award->name, $award->description, null));
+
+        return $grouped->concat($singles)
+            ->filter(fn (array $entry) => $entry['recipients'] > 0)
+            ->sortBy([['recipients', 'asc'], ['name', 'asc']])
+            ->values()
+            ->all();
+    }
+
+    private function siteEntry(Award $award, int $recipients, string $name, ?string $description, ?int $tiers): array
+    {
+        $rarity = $award->getRarity($recipients);
+
+        return [
+            'name'         => $name,
+            'description'  => $description,
+            'image'        => $award->getImagePath(),
+            'rarity'       => $rarity,
+            'rarity_label' => config("aod.awards.rarity.{$rarity}.label"),
+            'recipients'   => $recipients,
+            'tiers'        => $tiers,
+        ];
     }
 
     private function getTieredGroupName(Collection $chain): string
