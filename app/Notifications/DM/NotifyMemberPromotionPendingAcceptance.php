@@ -2,32 +2,16 @@
 
 namespace App\Notifications\DM;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotDMMessage;
 use App\Models\RankAction;
+use App\Notifications\BaseNotification;
 use App\Notifications\Channel\NotifyDivisionFailedPromotionAcceptance;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
 use Log;
 
-class NotifyMemberPromotionPendingAcceptance extends Notification implements ShouldQueue
+class NotifyMemberPromotionPendingAcceptance extends BaseNotification
 {
-    use Queueable;
-
     public function __construct(private readonly RankAction $action) {}
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function via($notifiable)
-    {
-        return [BotChannel::class];
-    }
 
     public function failed(): void
     {

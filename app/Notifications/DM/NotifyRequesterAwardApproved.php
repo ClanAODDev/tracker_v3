@@ -2,27 +2,19 @@
 
 namespace App\Notifications\DM;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotDMMessage;
 use App\Models\MemberAward;
+use App\Notifications\BaseNotification;
 use App\Notifications\Channel\NotifyDivisionFailedAwardApprovalNotice;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyRequesterAwardApproved extends Notification implements ShouldQueue
+class NotifyRequesterAwardApproved extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     public function __construct(
         private readonly MemberAward $memberAward,
     ) {}
-
-    public function via($notifiable)
-    {
-        return [BotChannel::class];
-    }
 
     public function failed(): void
     {

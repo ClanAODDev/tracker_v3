@@ -2,20 +2,17 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
+use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
-class NotifyDivisionBulkMemberTransfer extends Notification implements ShouldQueue
+class NotifyDivisionBulkMemberTransfer extends BaseNotification
 {
-    use DivisionSettableNotification, Queueable, RetryableNotification;
+    use DivisionSettableNotification, RetryableNotification;
 
     private string $alertSetting = 'chat_alerts.member_transferred';
 
@@ -41,11 +38,6 @@ class NotifyDivisionBulkMemberTransfer extends Notification implements ShouldQue
                 self::TYPE_OUTGOING,
             ));
         }
-    }
-
-    public function via(): array
-    {
-        return [BotChannel::class];
     }
 
     public function toBot($notifiable)

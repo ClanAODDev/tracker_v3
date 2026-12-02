@@ -2,34 +2,20 @@
 
 namespace App\Notifications\DM;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotDMMessage;
 use App\Models\RankAction;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyRequesterRankActionDenied extends Notification implements ShouldQueue
+class NotifyRequesterRankActionDenied extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     public function __construct(
         private readonly RankAction $action,
         private readonly string $denialReason,
     ) {}
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function via($notifiable)
-    {
-        return [BotChannel::class];
-    }
 
     /**
      * @return array

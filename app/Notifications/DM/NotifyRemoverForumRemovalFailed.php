@@ -2,27 +2,19 @@
 
 namespace App\Notifications\DM;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotDMMessage;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyRemoverForumRemovalFailed extends Notification implements ShouldQueue
+class NotifyRemoverForumRemovalFailed extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     public function __construct(
         private readonly string $memberName,
         private readonly int $clanId,
         private readonly string $reason,
     ) {}
-
-    public function via($notifiable): array
-    {
-        return [BotChannel::class];
-    }
 
     public function toBot($notifiable): array
     {

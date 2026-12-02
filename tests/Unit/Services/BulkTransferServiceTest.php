@@ -144,8 +144,8 @@ class BulkTransferServiceTest extends TestCase
 
         $this->service->transfer(collect([$memberOne, $memberTwo]), $target);
 
-        Notification::assertSentTo($source, NotifyDivisionBulkMemberTransfer::class, function ($notification) {
-            return $notification->via() === [BotChannel::class];
+        Notification::assertSentTo($source, NotifyDivisionBulkMemberTransfer::class, function ($notification, $channels, $notifiable) {
+            return $notification->via($notifiable) === [BotChannel::class];
         });
         Notification::assertSentTimes(NotifyDivisionBulkMemberTransfer::class, 2);
     }

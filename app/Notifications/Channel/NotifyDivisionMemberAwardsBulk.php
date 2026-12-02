@@ -2,19 +2,16 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotChannelMessage;
 use App\Models\MemberAward;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 
-class NotifyDivisionMemberAwardsBulk extends Notification implements ShouldQueue
+class NotifyDivisionMemberAwardsBulk extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     private string $alertSetting = 'chat_alerts.member_awarded';
 
@@ -24,11 +21,6 @@ class NotifyDivisionMemberAwardsBulk extends Notification implements ShouldQueue
      * @param  Collection<int, MemberAward>  $awards  Approved awards for a single division, eager-loaded with member and award.
      */
     public function __construct(private readonly Collection $awards) {}
-
-    public function via($notifiable): array
-    {
-        return [BotChannel::class];
-    }
 
     /**
      * @throws Exception

@@ -2,20 +2,18 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
+use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use InvalidArgumentException;
 
-class NotifyDivisionMemberTransferRequested extends Notification implements ShouldQueue
+class NotifyDivisionMemberTransferRequested extends BaseNotification
 {
-    use DivisionSettableNotification, Queueable, RetryableNotification;
+    use DivisionSettableNotification, RetryableNotification;
 
     private string $alertSetting = 'chat_alerts.member_transferred';
 
@@ -50,17 +48,6 @@ class NotifyDivisionMemberTransferRequested extends Notification implements Shou
     public function isAutoApproved(): bool
     {
         return $this->autoApproved;
-    }
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function via()
-    {
-        return [BotChannel::class];
     }
 
     /**

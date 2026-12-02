@@ -2,21 +2,13 @@
 
 namespace App\Notifications\DM;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotDMMessage;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyUserTicketCreated extends Notification implements ShouldQueue
+class NotifyUserTicketCreated extends BaseNotification
 {
-    use Queueable, RetryableNotification;
-
-    public function via($notifiable)
-    {
-        return [BotChannel::class];
-    }
+    use RetryableNotification;
 
     public function toBot($ticket)
     {

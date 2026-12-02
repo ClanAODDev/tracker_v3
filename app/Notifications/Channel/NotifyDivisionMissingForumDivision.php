@@ -2,26 +2,18 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotChannelMessage;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyDivisionMissingForumDivision extends Notification implements ShouldQueue
+class NotifyDivisionMissingForumDivision extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     /**
      * @param  list<array{name: string, url: string}>  $members
      */
     public function __construct(private readonly array $members) {}
-
-    public function via($notifiable): array
-    {
-        return [BotChannel::class];
-    }
 
     public function toBot($notifiable): array
     {
