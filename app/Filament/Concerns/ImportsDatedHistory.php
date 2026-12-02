@@ -88,7 +88,7 @@ trait ImportsDatedHistory
                 continue;
             }
 
-            $parts     = str_getcsv($line);
+            $parts     = str_getcsv($line, escape: '');
             $valueText = trim($parts[0] ?? '');
             $dateText  = trim($parts[1] ?? '');
             $value     = $this->matchHistoryValue($valueText);

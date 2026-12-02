@@ -77,7 +77,7 @@ class ForumProcedureService
         return $this->setDiscordInfo($userId, '', '');
     }
 
-    public function checkUser(string $username, string $password): ?object
+    public function checkUser(string $username, #[\SensitiveParameter] string $password): ?object
     {
         return $this->call(self::CHECK_USER, [
             'username' => $username,

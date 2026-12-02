@@ -265,7 +265,7 @@ class NormalizeSteamHandles extends BaseCommand
     {
         $csv = fopen('php://temp', 'r+');
 
-        fputcsv($csv, ['handle_member_id', 'member_id', 'member_name', 'active', 'original', 'format', 'steam_id', 'persona_name', 'status', 'note']);
+        fputcsv($csv, ['handle_member_id', 'member_id', 'member_name', 'active', 'original', 'format', 'steam_id', 'persona_name', 'status', 'note'], escape: '');
 
         $rows->sortBy([['status', 'asc'], ['active', 'desc']])->each(fn (array $row) => fputcsv($csv, [
             $row['id'],
@@ -278,7 +278,7 @@ class NormalizeSteamHandles extends BaseCommand
             $row['persona'],
             $row['status'],
             $row['note'],
-        ]));
+        ], escape: ''));
 
         rewind($csv);
 

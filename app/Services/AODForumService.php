@@ -184,7 +184,7 @@ class AODForumService
         return self::request(self::INFO_URL, $params);
     }
 
-    public function authenticate(string $username, string $password): ?array
+    public function authenticate(string $username, #[\SensitiveParameter] string $password): ?array
     {
         $member = app(ForumProcedureService::class)->checkUser($username, $password);
 
