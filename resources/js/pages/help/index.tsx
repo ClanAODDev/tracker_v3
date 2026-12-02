@@ -9,23 +9,33 @@ const ACCESS_MATRIX: Array<{ role: string; abilities: string[] }> = [
     { role: 'Member', abilities: ['View access only'] },
     {
         role: 'Officer (NCO)',
-        abilities: ['View the division structure', 'Manage part-time members of a division', 'Manage member in-game handles'],
+        abilities: [
+            'Recruit new members',
+            'Use bulk selection on member tables',
+            'View the division structure and manage part-time members',
+            'View rank actions and transfers',
+            'Assign tags and use officer-only tags',
+            'Flag inactive members and send activity reminders',
+            'Request awards for members',
+            'Open the Operations panel',
+        ],
     },
     {
         role: 'Senior Leader (SGT+)',
         abilities: [
-            'Create, delete, and update division units at any level, and members',
+            'Everything an officer can do',
+            'Create, edit, and delete platoons and squads',
             'Request rank actions for any member of their division and approve them up to the division limit',
+            'Manage member records, requests, leaves, notes, and awards in their division',
             'Remove any member (requires SGT+ forum permissions)',
+            'Transfer members between divisions',
             'Change own division settings (must be CO/XO)',
-            'Grant account access up to one role below their own',
-            'Edit the division structure template',
         ],
     },
     {
         role: 'Admin (MSGT+)',
         abilities: [
-            'Inherits all Senior Leader permissions',
+            'Everything a senior leader can do, across every division',
             'Change any division settings',
             'Manage role permissions and individual grants',
             'Access the admin panel',
@@ -86,7 +96,7 @@ export default function HelpIndex() {
                 <section>
                     <h2 className="mb-1 text-sm font-semibold">User access matrix</h2>
                     <p className="mb-3 text-sm text-muted-foreground">
-                        Policies govern every action on the Tracker. This matrix breaks down what each role can do.
+                        Policies govern every action on the Tracker. This is a summary of what each role can do by default. Admins can adjust role permissions, so a division's access may differ.
                     </p>
                     <div className="overflow-x-auto rounded-md border border-border">
                         <Table>
