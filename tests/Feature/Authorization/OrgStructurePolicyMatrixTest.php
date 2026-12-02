@@ -9,9 +9,9 @@ use PHPUnit\Framework\Attributes\Test;
 
 class OrgStructurePolicyMatrixTest extends PermissionMatrixTestCase
 {
-    private const PLATOONS = ['own_platoon' => 'A1', 'other_platoon' => 'A2', 'other_division_platoon' => 'B1'];
+    private const array PLATOONS = ['own_platoon' => 'A1', 'other_platoon' => 'A2', 'other_division_platoon' => 'B1'];
 
-    private const SQUADS = ['own_squad' => 'A1a', 'same_platoon_other_squad' => 'A1b', 'other_platoon_squad' => 'A2a', 'other_division_squad' => 'B1a'];
+    private const array SQUADS = ['own_squad' => 'A1a', 'same_platoon_other_squad' => 'A1b', 'other_platoon_squad' => 'A2a', 'other_division_squad' => 'B1a'];
 
     #[Test]
     public function division_policy_matches_the_recorded_matrix(): void

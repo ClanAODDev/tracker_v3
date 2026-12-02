@@ -6,9 +6,9 @@ class QueryBindingRedactor
 {
     public const REDACTED = '[redacted]';
 
-    private const ENCRYPTED_PAYLOAD_PREFIX = 'eyJpdiI6';
+    private const string ENCRYPTED_PAYLOAD_PREFIX = 'eyJpdiI6';
 
-    private const COLUMN = '`?(\w+)`?\)?';
+    private const string COLUMN = '`?(\w+)`?\)?';
 
     public function __construct(private readonly array $sensitiveColumns) {}
 

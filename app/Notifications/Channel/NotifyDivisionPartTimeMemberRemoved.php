@@ -2,20 +2,18 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotChannelMessage;
 use App\Models\Division;
 use App\Models\Member;
+use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class NotifyDivisionPartTimeMemberRemoved extends Notification implements ShouldQueue
+class NotifyDivisionPartTimeMemberRemoved extends BaseNotification
 {
-    use DivisionSettableNotification, Queueable, RetryableNotification;
+    use DivisionSettableNotification, RetryableNotification;
 
     private Division $primaryDivision;
 
@@ -29,17 +27,6 @@ class NotifyDivisionPartTimeMemberRemoved extends Notification implements Should
     public function __construct(private readonly Member $member, private readonly string $removalReason)
     {
         $this->primaryDivision = $this->member->division;
-    }
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function via()
-    {
-        return [BotChannel::class];
     }
 
     /**

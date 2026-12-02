@@ -26,7 +26,7 @@ class MemberRowSerializerTest extends TestCase
         $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => $squad->id]);
 
         $this->actingAs($officer);
-        $row = (new MemberRowSerializer($division))->collection(collect([$member]))[0];
+        $row = new MemberRowSerializer($division)->collection(collect([$member]))[0];
 
         $this->assertSame([[$platoon->id, 1, 'Alpha'], [$squad->id, 2, 'Untitled']], array_map(
             fn (array $unit) => [$unit['id'], $unit['depth'], $unit['label']],
@@ -45,6 +45,6 @@ class MemberRowSerializerTest extends TestCase
 
         $this->actingAs($officer);
 
-        $this->assertSame([], (new MemberRowSerializer($division))->collection(collect([$parttimer]))[0]['units']);
+        $this->assertSame([], new MemberRowSerializer($division)->collection(collect([$parttimer]))[0]['units']);
     }
 }

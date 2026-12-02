@@ -48,7 +48,7 @@ class NotifyDivisionMemberAwardsBulkTest extends TestCase
             MemberAward::factory()->approved()->create(['member_id' => $carol->id, 'award_id' => $tenYear->id]),
         ])->load('member', 'award');
 
-        $message = (new NotifyDivisionMemberAwardsBulk($awards))->toBot($division);
+        $message = new NotifyDivisionMemberAwardsBulk($awards)->toBot($division);
         $fields  = $message['body']['embeds'][0]['fields'];
 
         $this->assertCount(2, $fields);
@@ -75,7 +75,7 @@ class NotifyDivisionMemberAwardsBulkTest extends TestCase
             MemberAward::factory()->approved()->create(['member_id' => $member->id, 'award_id' => $award->id]),
         ])->load('member', 'award');
 
-        $message = (new NotifyDivisionMemberAwardsBulk($awards))->toBot($division);
+        $message = new NotifyDivisionMemberAwardsBulk($awards)->toBot($division);
 
         $this->assertStringContainsString('channels/', $message['api_uri']);
     }

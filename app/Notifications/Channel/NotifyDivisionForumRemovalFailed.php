@@ -2,16 +2,12 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
-use App\Channels\Messages\BotChannelMessage;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyDivisionForumRemovalFailed extends Notification implements ShouldQueue
+class NotifyDivisionForumRemovalFailed extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     public function __construct(
         private readonly string $memberName,
@@ -20,17 +16,10 @@ class NotifyDivisionForumRemovalFailed extends Notification implements ShouldQue
         private readonly string $reason,
     ) {}
 
-    public function via($notifiable): array
-    {
-        return [BotChannel::class];
-    }
-
     public function toBot($notifiable): array
     {
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target('officers')
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name'  => 'Forum removal needs attention',

@@ -15,7 +15,7 @@ use App\Repositories\DivisionRepository;
 class DivisionShowService
 {
     public function __construct(
-        private DivisionRepository $divisionRepository,
+        private readonly DivisionRepository $divisionRepository,
     ) {}
 
     public function getShowData(Division $division): DivisionShowData

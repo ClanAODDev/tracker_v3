@@ -2,18 +2,14 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
-use App\Channels\Messages\BotChannelMessage;
+use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyDivisionMemberPromotion extends Notification implements ShouldQueue
+class NotifyDivisionMemberPromotion extends BaseNotification
 {
-    use DivisionSettableNotification, Queueable, RetryableNotification;
+    use DivisionSettableNotification, RetryableNotification;
 
     private string $alertSetting = 'chat_alerts.member_promoted';
 
@@ -23,11 +19,6 @@ class NotifyDivisionMemberPromotion extends Notification implements ShouldQueue
         private readonly bool $fromSync = false
     ) {}
 
-    public function via($notifiable)
-    {
-        return [BotChannel::class];
-    }
-
     /**
      * @param  mixed  $notifiable
      * @return array
@@ -36,10 +27,8 @@ class NotifyDivisionMemberPromotion extends Notification implements ShouldQueue
      */
     public function toBot($notifiable)
     {
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->chatAlert('member_promoted'))
-            ->thumbnail($notifiable->getLogoPath())
             ->message(addslashes(
                 $this->fromSync
                     ? ":tools: **PROMOTION**\n{$this->member} rank is now `{$this->rank}` [Forum Sync Change]"

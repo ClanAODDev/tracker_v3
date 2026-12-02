@@ -10,11 +10,11 @@ class DivisionVoiceReportData
 {
     private const string NO_FORUM_DIVISION = 'no_forum_division';
 
-    private Collection $discordIssues;
+    private readonly Collection $discordIssues;
 
-    private array $stats;
+    private readonly array $stats;
 
-    public function __construct(private Division $division)
+    public function __construct(private readonly Division $division)
     {
         $this->discordIssues = $division->members()
             ->voiceIssues()

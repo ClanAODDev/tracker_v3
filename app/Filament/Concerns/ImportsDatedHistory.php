@@ -88,7 +88,7 @@ trait ImportsDatedHistory
                 continue;
             }
 
-            $parts     = str_getcsv($line);
+            $parts     = str_getcsv($line, escape: '');
             $valueText = trim($parts[0] ?? '');
             $dateText  = trim($parts[1] ?? '');
             $value     = $this->matchHistoryValue($valueText);
@@ -162,7 +162,7 @@ trait ImportsDatedHistory
         if ($skipped !== []) {
             Notification::make()
                 ->title(count($skipped) . ' ' . Str::plural('row', count($skipped)) . ' skipped')
-                ->body(new HtmlString(implode('<br>', array_map('e', $skipped))))
+                ->body(new HtmlString(implode('<br>', array_map(e(...), $skipped))))
                 ->warning()
                 ->persistent()
                 ->send();

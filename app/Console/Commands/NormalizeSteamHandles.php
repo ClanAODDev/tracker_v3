@@ -22,13 +22,13 @@ use Illuminate\Support\Facades\Storage;
 #[Description('Convert stored Steam handles to SteamID64 and write a CSV report for review')]
 class NormalizeSteamHandles extends BaseCommand
 {
-    private const STATUS_FIXED = 'fixed';
+    private const string STATUS_FIXED = 'fixed';
 
-    private const STATUS_RESOLVED = 'resolved';
+    private const string STATUS_RESOLVED = 'resolved';
 
-    private const STATUS_SKIPPED = 'skipped';
+    private const string STATUS_SKIPPED = 'skipped';
 
-    private const STATUS_UNFIXABLE = 'unfixable';
+    private const string STATUS_UNFIXABLE = 'unfixable';
 
     private bool $apiAvailable = true;
 
@@ -265,7 +265,7 @@ class NormalizeSteamHandles extends BaseCommand
     {
         $csv = fopen('php://temp', 'r+');
 
-        fputcsv($csv, ['handle_member_id', 'member_id', 'member_name', 'active', 'original', 'format', 'steam_id', 'persona_name', 'status', 'note']);
+        fputcsv($csv, ['handle_member_id', 'member_id', 'member_name', 'active', 'original', 'format', 'steam_id', 'persona_name', 'status', 'note'], escape: '');
 
         $rows->sortBy([['status', 'asc'], ['active', 'desc']])->each(fn (array $row) => fputcsv($csv, [
             $row['id'],
@@ -278,7 +278,7 @@ class NormalizeSteamHandles extends BaseCommand
             $row['persona'],
             $row['status'],
             $row['note'],
-        ]));
+        ], escape: ''));
 
         rewind($csv);
 

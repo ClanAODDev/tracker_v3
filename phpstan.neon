@@ -1,18 +1,24 @@
 includes:
-    - ./vendor/nunomaduro/larastan/extension.neon
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
 
 parameters:
-
     paths:
         - app
-
-    # The level 8 is the highest level
-    level: 1
-
+    level: 4
     ignoreErrors:
-        - '#Unsafe usage of new static#'
-
-    excludePaths:
-        - ./*/*/FileToBeExcluded.php
-
-    checkMissingIterableValueType: false
+        -
+            identifier: property.notFound
+            message: '#Illuminate\\Database\\Eloquent\\Model\b#'
+        -
+            identifier: method.notFound
+            message: '#Illuminate\\Database\\Eloquent\\Model\b#'
+        -
+            identifier: nullsafe.neverNull
+            message: '#Illuminate\\Database\\Eloquent\\Model\b#'
+        -
+            identifier: assign.propertyType
+            message: '#Illuminate\\Database\\Eloquent\\Model\b#'
+        -
+            identifier: return.type
+            message: '#Illuminate\\Database\\Eloquent\\Model\b#'

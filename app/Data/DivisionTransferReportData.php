@@ -13,11 +13,11 @@ class DivisionTransferReportData
 {
     private array $range;
 
-    private Collection $sources;
+    private readonly Collection $sources;
 
-    private array $stats;
+    private readonly array $stats;
 
-    public function __construct(private Division $division)
+    public function __construct(private readonly Division $division)
     {
         [$start, $end, $this->range] = DateRangeRequest::parse();
 

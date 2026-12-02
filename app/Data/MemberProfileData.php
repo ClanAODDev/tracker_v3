@@ -21,34 +21,34 @@ use Illuminate\Support\Facades\Storage;
 
 class MemberProfileData
 {
-    private User $user;
+    private readonly User $user;
 
-    private bool $canViewNotes;
+    private readonly bool $canViewNotes;
 
-    private bool $canViewTrashed;
+    private readonly bool $canViewTrashed;
 
-    private bool $canAddNote;
+    private readonly bool $canAddNote;
 
-    private ?Division $division;
+    private readonly ?Division $division;
 
-    private Collection $notes;
+    private readonly Collection $notes;
 
-    private Collection $trashedNotes;
+    private readonly Collection $trashedNotes;
 
-    private Collection $transfers;
+    private readonly Collection $transfers;
 
-    private Collection $partTimeDivisions;
+    private readonly Collection $partTimeDivisions;
 
-    private MemberStatsData $stats;
+    private readonly MemberStatsData $stats;
 
-    private NoteStatsData $noteStats;
+    private readonly NoteStatsData $noteStats;
 
-    private object $rankTimeline;
+    private readonly object $rankTimeline;
 
-    private bool $canFullHistory;
+    private readonly bool $canFullHistory;
 
     public function __construct(
-        private Member $member,
+        private readonly Member $member,
         MemberRepository $repository,
         RankTimelineService $rankTimelineService,
     ) {

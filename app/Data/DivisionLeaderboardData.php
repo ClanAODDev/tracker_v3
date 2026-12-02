@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Storage;
 
 readonly class DivisionLeaderboardData
 {
-    private const CACHE_KEY = 'division_leaderboard';
+    private const string CACHE_KEY = 'division_leaderboard';
 
-    private const CACHE_TTL = 3600;
+    private const int CACHE_TTL = 3600;
 
     public function __construct(
         public Collection $voiceLeaders,

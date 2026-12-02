@@ -24,7 +24,7 @@ class ActivityFactory extends Factory
     public function forSubject($subject): self
     {
         return $this->state(fn (array $attributes) => [
-            'subject_type' => get_class($subject),
+            'subject_type' => $subject::class,
             'subject_id'   => $subject->id,
         ]);
     }

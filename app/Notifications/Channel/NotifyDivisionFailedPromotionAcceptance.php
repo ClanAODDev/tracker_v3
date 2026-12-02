@@ -2,30 +2,15 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyDivisionFailedPromotionAcceptance extends Notification implements ShouldQueue
+class NotifyDivisionFailedPromotionAcceptance extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     public function __construct(private readonly Member $member) {}
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function via($notifiable)
-    {
-        return [BotChannel::class];
-    }
 
     /**
      * @return array
@@ -34,10 +19,8 @@ class NotifyDivisionFailedPromotionAcceptance extends Notification implements Sh
      */
     public function toBot($notifiable)
     {
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target('officers')
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name' => sprintf(

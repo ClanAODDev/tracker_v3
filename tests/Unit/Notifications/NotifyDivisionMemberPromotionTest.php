@@ -19,7 +19,7 @@ class NotifyDivisionMemberPromotionTest extends TestCase
     {
         $division = $this->divisionWithChatAlerts(['member_promoted' => false]);
 
-        $this->assertFalse((new NotifyDivisionMemberPromotion('Member', 'Specialist'))->shouldSend($division));
+        $this->assertFalse(new NotifyDivisionMemberPromotion('Member', 'Specialist')->shouldSend($division));
     }
 
     #[Test]
@@ -27,7 +27,7 @@ class NotifyDivisionMemberPromotionTest extends TestCase
     {
         $division = $this->divisionWithChatAlerts(['member_promoted' => 'officers']);
 
-        $this->assertTrue((new NotifyDivisionMemberPromotion('Member', 'Specialist'))->shouldSend($division));
+        $this->assertTrue(new NotifyDivisionMemberPromotion('Member', 'Specialist')->shouldSend($division));
     }
 
     private function divisionWithChatAlerts(array $chatAlerts): Division

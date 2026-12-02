@@ -25,7 +25,7 @@ class PurgeSiteDivisionCacheTest extends TestCase
     use CreatesMembers;
     use RefreshDatabase;
 
-    private const URL = 'https://site.test/webhooks/tracker/divisions';
+    private const string URL = 'https://site.test/webhooks/tracker/divisions';
 
     protected function setUp(): void
     {
@@ -62,7 +62,7 @@ class PurgeSiteDivisionCacheTest extends TestCase
     {
         Http::fake([self::URL => Http::response(null, 204)]);
 
-        (new PurgeSiteDivisionCache('battlefield'))->handle();
+        new PurgeSiteDivisionCache('battlefield')->handle();
 
         Http::assertSent(function (Request $request) {
             $expected = 'sha256=' . hash_hmac('sha256', $request->body(), 'shared-secret');
@@ -79,7 +79,7 @@ class PurgeSiteDivisionCacheTest extends TestCase
         Http::fake();
         config(['services.aod_site.webhook_secret' => null]);
 
-        (new PurgeSiteDivisionCache('battlefield'))->handle();
+        new PurgeSiteDivisionCache('battlefield')->handle();
 
         Http::assertNothingSent();
     }
@@ -91,6 +91,6 @@ class PurgeSiteDivisionCacheTest extends TestCase
 
         $this->expectException(RequestException::class);
 
-        (new PurgeSiteDivisionCache('battlefield'))->handle();
+        new PurgeSiteDivisionCache('battlefield')->handle();
     }
 }

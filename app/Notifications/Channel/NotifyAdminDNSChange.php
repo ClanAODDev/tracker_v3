@@ -2,27 +2,19 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotChannelMessage;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 
-class NotifyAdminDNSChange extends Notification implements ShouldQueue
+class NotifyAdminDNSChange extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     public function __construct(
         private readonly array $created,
         private readonly array $deleted,
         private readonly string $domain,
     ) {}
-
-    public function via($notifiable): array
-    {
-        return [BotChannel::class];
-    }
 
     public function toBot($notifiable): array
     {
@@ -38,7 +30,7 @@ class NotifyAdminDNSChange extends Notification implements ShouldQueue
             $lines[] = "**Deleted:** {$fqdns}";
         }
 
-        return (new BotChannelMessage($notifiable))
+        return new BotChannelMessage($notifiable)
             ->title('DNS Sync')
             ->target('it_team')
             ->message(implode("\n", $lines))

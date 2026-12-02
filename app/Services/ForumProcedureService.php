@@ -9,15 +9,15 @@ class ForumProcedureService
 {
     protected string $connection = 'aod_forums';
 
-    private const CHECK_USER = 'check_user';
+    private const string CHECK_USER = 'check_user';
 
-    private const GET_USER = 'get_user';
+    private const string GET_USER = 'get_user';
 
-    private const SET_USER_RANK = 'set_user_rank';
+    private const string SET_USER_RANK = 'set_user_rank';
 
-    private const SET_USER_DIVISION = 'set_user_division';
+    private const string SET_USER_DIVISION = 'set_user_division';
 
-    private const SET_DISCORD_INFO = 'set_discord_info';
+    private const string SET_DISCORD_INFO = 'set_discord_info';
 
     public const MAX_USER_ID = 2147483647;
 
@@ -77,7 +77,7 @@ class ForumProcedureService
         return $this->setDiscordInfo($userId, '', '');
     }
 
-    public function checkUser(string $username, string $password): ?object
+    public function checkUser(string $username, #[\SensitiveParameter] string $password): ?object
     {
         return $this->call(self::CHECK_USER, [
             'username' => $username,

@@ -15,13 +15,13 @@ class MemberRowSerializer
     private ?Collection $divisionUnits = null;
 
     public function __construct(
-        private Division $division,
-        private ?int $directRecruitOf = null,
+        private readonly Division $division,
+        private readonly ?int $directRecruitOf = null,
     ) {}
 
     public function collection(Collection $members): array
     {
-        (new EloquentCollection($members->all()))->load('ledUnit');
+        new EloquentCollection($members->all())->load('ledUnit');
 
         return $members->map(fn (Member $member) => $this->row($member))->values()->all();
     }

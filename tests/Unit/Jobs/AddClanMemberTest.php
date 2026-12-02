@@ -81,7 +81,7 @@ class AddClanMemberTest extends TestCase
             ->with($member->clan_id, 'War & Soul')
             ->andReturn(null);
 
-        (new AddClanMember($member, 12345))->handle($this->procedureService);
+        new AddClanMember($member, 12345)->handle($this->procedureService);
     }
 
     #[Test]
@@ -95,7 +95,7 @@ class AddClanMemberTest extends TestCase
         $this->procedureService->shouldNotReceive('setUserDivision');
 
         $this->expectException(\RuntimeException::class);
-        (new AddClanMember($member, 12345))->handle($this->procedureService);
+        new AddClanMember($member, 12345)->handle($this->procedureService);
     }
 
     #[Test]

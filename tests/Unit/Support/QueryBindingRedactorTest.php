@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class QueryBindingRedactorTest extends TestCase
 {
-    private const REDACTED = QueryBindingRedactor::REDACTED;
+    private const string REDACTED = QueryBindingRedactor::REDACTED;
 
     private function redactor(): QueryBindingRedactor
     {

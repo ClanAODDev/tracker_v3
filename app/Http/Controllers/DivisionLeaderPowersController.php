@@ -13,7 +13,7 @@ use Inertia\Response;
 #[Middleware('auth')]
 class DivisionLeaderPowersController extends Controller
 {
-    private const EXAMPLE_DEPTHS = [1, 2, 4];
+    private const array EXAMPLE_DEPTHS = [1, 2, 4];
 
     public function __invoke(Division $division): Response
     {
@@ -47,7 +47,7 @@ class DivisionLeaderPowersController extends Controller
     {
         return [
             'title' => $title,
-            'abbr'  => (new DivisionUnitLevel(['leader_title' => $title]))->leaderAbbreviation(),
+            'abbr'  => new DivisionUnitLevel(['leader_title' => $title])->leaderAbbreviation(),
         ];
     }
 

@@ -17,6 +17,7 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Mockery;
@@ -45,7 +46,7 @@ class DiscordAuthTest extends TestCase
         $socialiteUser->shouldReceive('getEmail')->andReturn($attributes['email']);
         $socialiteUser->shouldReceive('getRaw')->andReturn(['avatar' => $attributes['avatar'] ?? null]);
 
-        $provider = Mockery::mock('Laravel\Socialite\Contracts\Provider');
+        $provider = Mockery::mock(Provider::class);
         $provider->shouldReceive('user')->andReturn($socialiteUser);
 
         Socialite::shouldReceive('driver')
@@ -56,7 +57,7 @@ class DiscordAuthTest extends TestCase
     #[Test]
     public function discord_redirect_redirects_to_discord(): void
     {
-        $provider = Mockery::mock('Laravel\Socialite\Contracts\Provider');
+        $provider = Mockery::mock(Provider::class);
         $provider->shouldReceive('redirect')
             ->andReturn(redirect('https://discord.com/oauth2/authorize'));
 
@@ -1345,7 +1346,7 @@ class DiscordAuthTest extends TestCase
     #[Test]
     public function discord_callback_handles_oauth_failure_gracefully(): void
     {
-        $provider = Mockery::mock('Laravel\Socialite\Contracts\Provider');
+        $provider = Mockery::mock(Provider::class);
         $provider->shouldReceive('user')
             ->andThrow(new ClientException(
                 'Client error',

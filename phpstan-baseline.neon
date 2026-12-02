@@ -1,0 +1,1483 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\MemberAward\:\:\$prerequisite_award_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/AOD/MemberAwardCluster.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MemberAward\:\:\$prerequisite_award_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/AOD/MemberAwardImage.php
+
+		-
+			message: '#^Cannot access property \$value on int\<0, max\>\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Authorization/DatabaseAbilityMap.php
+
+		-
+			message: '#^Property App\\Authorization\\UnitTreeHierarchy\:\:\$units is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Authorization/UnitTreeHierarchy.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Notifications\\Notification\:\:toArray\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Channels/BotChannel.php
+
+		-
+			message: '#^Property App\\Channels\\Messages\\BotChannelMessage\:\:\$fields \(array\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: app/Channels/Messages/BotChannelMessage.php
+
+		-
+			message: '#^Property App\\Channels\\Messages\\BotChannelMessage\:\:\$fields \(array\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Channels/Messages/BotChannelMessage.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Channels/Messages/BotChannelMessage.php
+
+		-
+			message: '#^Variable \$routeTarget on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Channels/Messages/BotChannelMessage.php
+
+		-
+			message: '#^Access to an undefined property App\\Channels\\Messages\\BotReactMessage\:\:\$channel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Channels/Messages/BotReactMessage.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$weekly_active_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DivisionCensus.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$weekly_voice_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DivisionCensus.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/NormalizeSteamHandles.php
+
+		-
+			message: '#^Method App\\Console\\Commands\\NotifyExpiringLeaves\:\:leavesEnding\(\) should return Illuminate\\Support\\Collection\<int, array\{name\: string, reason\: string, end_date\: string\}\> but returns Illuminate\\Support\\Collection\<int, array\{name\: mixed, reason\: mixed, end_date\: string\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Console/Commands/NotifyExpiringLeaves.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Award\:\:\$popularityPct\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/AwardIndexData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Award\:\:\$rarity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Data/AwardIndexData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MemberAward\:\:\$last_awarded_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/AwardShowData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MemberAward\:\:\$times_received\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/AwardShowData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Data/DivisionCensusReportData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$recruits_count\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Data/DivisionLeaderboardData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Data/DivisionLeaderboardData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Data/DivisionPromotionsReportData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Data/DivisionPromotionsReportData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Activity\:\:\$recruits\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/DivisionRetentionReportData.php
+
+		-
+			message: '#^Property App\\Data\\DivisionRetentionReportData\:\:\$range on left side of \?\? is not nullable nor uninitialized\.$#'
+			identifier: nullCoalesce.initializedProperty
+			count: 2
+			path: app/Data/DivisionRetentionReportData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label_plural\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/DivisionShowData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Unit\:\:\$voice_active_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/DivisionShowData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label_plural" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Data/DivisionShowData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$recruits_this_month\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/DivisionStatsData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$voice_active_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/DivisionStatsData.php
+
+		-
+			message: '#^Access to an undefined property App\\Presenters\\MemberPresenter\:\:\$rankName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/DivisionVoiceReportData.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:voiceIssues\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Data/DivisionVoiceReportData.php
+
+		-
+			message: '#^Access to an undefined property App\\Settings\\DivisionSettings\:\:\$inactivity_days\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/InactiveMembersData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Data/InactiveMembersData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Data/InactiveMembersData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Member\:\:\$isPending\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/MemberProfileData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Data/MemberProfileData.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Data/PendingActionsData.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:pending\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Data/PendingActionsData.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:voiceIssues\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Data/PendingActionsData.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Data/PendingActionsData.php
+
+		-
+			message: '#^Method App\\Enums\\DiscordStatus\:\:getDescription\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/DiscordStatus.php
+
+		-
+			message: '#^Method App\\Enums\\DiscordStatus\:\:getLabel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/DiscordStatus.php
+
+		-
+			message: '#^Method App\\Enums\\Position\:\:getAbbreviation\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/Position.php
+
+		-
+			message: '#^Method App\\Enums\\Position\:\:getLabel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/Position.php
+
+		-
+			message: '#^Method App\\Enums\\Rank\:\:getLabel\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/Rank.php
+
+		-
+			message: '#^Method App\\Enums\\Rank\:\:getLabel\(\) never returns string so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/Rank.php
+
+		-
+			message: '#^Method App\\Enums\\Role\:\:getColor\(\) never returns array\<string\> so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/Role.php
+
+		-
+			message: '#^Method App\\Enums\\Role\:\:getColor\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Enums/Role.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Filament\\Resources\\Pages\\ListRecords and ''getFilteredTableQue…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Filament/Actions/Members/CleanupTenureAwards.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Filament\\Resources\\Pages\\ListRecords and ''getFilteredTableQue…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Filament/Actions/Members/PartTimeMemberCleanupAction.php
+
+		-
+			message: '#^Cannot call method getLabel\(\) on int\<0, max\>\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/AbilityAuditResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Admin/Resources/AwardResource.php
+
+		-
+			message: '#^Cannot access property \$id on array\<string, mixed\>\|Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Filament/Admin/Resources/DivisionResource.php
+
+		-
+			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/DivisionResource/Pages/EditDivision.php
+
+		-
+			message: '#^Offset ''settings'' on non\-empty\-array on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Filament/Admin/Resources/DivisionResource/Pages/EditDivision.php
+
+		-
+			message: '#^Cannot access property \$division_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Method App\\Filament\\Admin\\Resources\\PendingDiscordResource\:\:getNavigationBadge\(\) should return string\|null but returns int\<1, max\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Admin/Resources/PendingDiscordResource.php
+
+		-
+			message: '#^Cannot access property \$caller on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot access property \$owner_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method canBeOwned\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method canBeRejected\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method canBeReopened\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method canBeResolved\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method notify\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method ownTo\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method reject\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method reopen\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method resolve\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Cannot call method say\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/Pages/EditTicket.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\TicketComment\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Admin/Resources/TicketResource/RelationManagers/CommentsRelationManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:ordered\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Admin/Resources/TrainingModuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Census\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Admin/Widgets/ClanActivityTrendsWidget.php
+
+		-
+			message: '#^Match arm comparison between App\\Enums\\TagVisibility\:\:SENIOR_LEADERS and App\\Enums\\TagVisibility\:\:SENIOR_LEADERS is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Filament/Admin/Widgets/ClanTagUsageWidget.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Filament/Forms/Components/DivisionMemberFieldsForm.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Forms/Components/IngameHandlesForm.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Forms/Components/UnitPicker.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Forms/Components/UnitPicker.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>handles" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/DivisionResource.php
+
+		-
+			message: '#^Call to an undefined static method Filament\\Resources\\RelationManagers\\RelationManager\:\:getEloquentQuery\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/DivisionResource/RelationManagers/PlatoonsRelationManager.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/DivisionResource/RelationManagers/PlatoonsRelationManager.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label_plural" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/DivisionResource/RelationManagers/PlatoonsRelationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/DivisionResource/Schemas/StructureSection.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/DivisionResource/Schemas/StructureSection.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:approved\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/MemberRequestResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:onHold\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/MemberRequestResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:pending\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/MemberRequestResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/MemberResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Cannot access property \$clan_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Cannot access property \$division_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Cannot access property \$name on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Cannot call method recordActivity\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Cannot call method reset\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Cannot call method tags\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Mod/Resources/MemberResource/Pages/EditMember.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:forUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/RankActionResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/RankActionResource.php
+
+		-
+			message: '#^Method App\\Enums\\Rank\:\:isOfficer\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Filament/Mod/Resources/RankActionResource/Pages/EditRankAction.php
+
+		-
+			message: '#^Illuminate\\Support\\Collection\<non\-falsy\-string, int\> does not accept true\.$#'
+			identifier: offsetAssign.valueType
+			count: 1
+			path: app/Filament/Mod/Resources/RankActionResource/Pages/ImportRankHistory.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Mod/Resources/TransferResource/Pages/CreateTransfer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/TransferResource/Pages/CreateTransfer.php
+
+		-
+			message: '#^Illuminate\\Support\\Collection\<non\-falsy\-string, int\> does not accept true\.$#'
+			identifier: offsetAssign.valueType
+			count: 1
+			path: app/Filament/Mod/Resources/TransferResource/Pages/ImportTransferHistory.php
+
+		-
+			message: '#^Cannot access property \$depth on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Cannot access property \$division on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Cannot access property \$division_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Cannot access property \$leader_member_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Cannot access property \$name on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Cannot access property \$parent_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Cannot call method isSquad\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Cannot call method levelLabel\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Filament/Mod/Resources/UnitResource/Pages/EditUnit.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/UnitResource/RelationManagers/ChildrenRelationManager.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label_plural" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Resources/UnitResource/RelationManagers/ChildrenRelationManager.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Widgets/DivisionStatsWidget.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>weekly_voice_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Filament/Mod/Widgets/DivisionStatsWidget.php
+
+		-
+			message: '#^Call to an undefined method DateTime\:\:toIso8601String\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/DivisionApplicationApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>division_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/API/TicketApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/API/TicketApiController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/API/v1/DivisionController.php
+
+		-
+			message: '#^Called ''except'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Http/Controllers/AppController.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Http\\Controllers\\Auth\\LoginController\) and ''decayMinutes'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/Auth/Concerns/ThrottlesLogins.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\User\:\:getRaw\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Auth/DiscordController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Auth\\LoginController\:\:guard\(\) should return Illuminate\\Contracts\\Auth\\StatefulGuard but returns Illuminate\\Contracts\\Auth\\Guard\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Auth\\LoginController\:\:logout\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MemberAward\:\:\$latest\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AwardImageController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MemberAward\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AwardImageController.php
+
+		-
+			message: '#^Static call to instance method Brian2694\\Toastr\\Facades\\Toastr\:\:error\(\)\.$#'
+			identifier: method.staticCall
+			count: 1
+			path: app/Http/Controllers/Controller.php
+
+		-
+			message: '#^Static call to instance method Brian2694\\Toastr\\Facades\\Toastr\:\:info\(\)\.$#'
+			identifier: method.staticCall
+			count: 2
+			path: app/Http/Controllers/Controller.php
+
+		-
+			message: '#^Static call to instance method Brian2694\\Toastr\\Facades\\Toastr\:\:success\(\)\.$#'
+			identifier: method.staticCall
+			count: 1
+			path: app/Http/Controllers/Controller.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\DivisionController\:\:assignPartTime\(\) has invalid return type App\\Http\\Controllers\\Redirector\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/DivisionController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/DivisionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DivisionLeaderPowersController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$leader_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DivisionLeaderPowersController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/DivisionNoteController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/LegacyUnitRedirectController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Pagination\\LengthAwarePaginator\:\:getCollection\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/MemberController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>abbreviation" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/RecruitingController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>clan_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/RecruitingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$new_members_last30_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$new_members_last60_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$new_members_last90_count\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Position\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\Position\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/ReportsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Presenters\\MemberPresenter\:\:\$rankName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TrainingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/UnitController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Unit\:\:\$trail\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/UnitController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>children" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/UnitController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/UnitController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Requests/Member/DeleteMember.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>memberFields" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Requests/Member/UpdateMemberDetails.php
+
+		-
+			message: '#^Method App\\Jobs\\AddClanMember\:\:diagnoseFailure\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Jobs/AddClanMember.php
+
+		-
+			message: '#^Call to an undefined method App\\Jobs\\DeferredTicketReact\:\:attempts\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/DeferredTicketReact.php
+
+		-
+			message: '#^Call to an undefined method App\\Jobs\\DeferredTicketReact\:\:release\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/DeferredTicketReact.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>membergroupids" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Jobs/RemoveClanMember.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Jobs/RemoveClanMember.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>usergroupid" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Jobs/RemoveClanMember.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$last_login_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/LogSuccessfulLogin.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>active" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Award.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Models/Bot/Commands/Member.php
+
+		-
+			message: '#^Variable \$content might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Models/Bot/Commands/Member.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/Bot/Reports/OutstandingTickets.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Division.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label_plural\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Division.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$leader_title\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Division.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Handle\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Division.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Division/HasHandles.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/Division/HasUnits.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label_plural" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/Division/HasUnits.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>leader_title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/Division/HasUnits.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/DivisionApplication.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$leader_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/DivisionUnitLevel.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Handle\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Handle.php
+
+		-
+			message: '#^Function selected\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Models/Helpers.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$leader_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Member\:\:\$AODProfileLink\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Access to an undefined property App\\Presenters\\MemberPresenter\:\:\$rankName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:misconfiguredDiscord\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:pending\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Models/Member.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasOne\:\:pending\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Instanceof between App\\Enums\\Rank and App\\Enums\\Rank will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 6
+			path: app/Models/Member.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int\<0, max\> and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Position\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/Member.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>depth" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>leader_title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Member.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\TicketComment model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/TicketComment.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Unit.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$leader_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Unit.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Unit.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>leader_title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Unit.php
+
+		-
+			message: '#^PHPDoc tag @throws with type App\\Notifications\\Exception is not subtype of Throwable$#'
+			identifier: throws.notThrowable
+			count: 1
+			path: app/Notifications/Channel/NotifyAdminTicketCreated.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionBulkMemberTransfer\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionBulkMemberTransfer.php
+
+		-
+			message: '#^PHPDoc tag @throws with type App\\Notifications\\Channel\\Exception is not subtype of Throwable$#'
+			identifier: throws.notThrowable
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionFailedPromotionAcceptance.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionLoaExpired\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionLoaExpired.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionLoaExpiring\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionLoaExpiring.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionMemberAwarded\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberAwarded.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionMemberPromotion\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberPromotion.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionMemberRemoved\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberRemoved.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$notifiable with type mixed is not subtype of native type App\\Models\\Division\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberRemoved.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberRemoved.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionMemberRequestApproved\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberRequestApproved.php
+
+		-
+			message: '#^PHPDoc tag @throws with type App\\Notifications\\Exception is not subtype of Throwable$#'
+			identifier: throws.notThrowable
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberRequestHoldLifted.php
+
+		-
+			message: '#^Property App\\Notifications\\Channel\\NotifyDivisionMemberRequestHoldLifted\:\:\$request is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberRequestHoldLifted.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionMemberTransferRequested\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionMemberTransferRequested.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionNewExternalRecruit\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionNewExternalRecruit.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionNewMemberRecruited\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionNewMemberRecruited.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionPartTimeMemberRemoved\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionPartTimeMemberRemoved.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionSettingsEdited\) and ''alertSetting'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Notifications/Channel/NotifyDivisionSettingsEdited.php
+
+		-
+			message: '#^Match arm comparison between ''misc''\|''negative''\|''positive''\|''sr_ldr'' and ''msgt'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Policies/NotePolicy.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$user$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Policies/UserPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Division\:\:\$division_structure\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Presenters/DivisionPresenter.php
+
+		-
+			message: '#^Access to an undefined property App\\Settings\\DivisionSettings\:\:\$welcome_area\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Presenters/DivisionPresenter.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Presenters/MemberPresenter.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Presenters/MemberPresenter.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Providers\\AuthServiceProvider\:\:\$policies is not covariant with PHPDoc type array\<class\-string, class\-string\> of overridden property Illuminate\\Foundation\\Support\\Providers\\AuthServiceProvider\:\:\$policies\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Providers/AuthServiceProvider.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Providers\\EventServiceProvider\:\:\$listen is not covariant with PHPDoc type array\<string, array\<int, string\>\> of overridden property Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider\:\:\$listen\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Providers/EventServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Member\:\:\$has_tenure_award\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/DivisionRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Member\:\:\$years_since_joined\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/DivisionRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:approvedAndAccepted\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/MemberRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:onlyTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/MemberRepository.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Rules/ResolvesToImage.php
+
+		-
+			message: '#^Method App\\Services\\AODForumService\:\:addForumMember\(\) should return array\|string but returns true\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/AODForumService.php
+
+		-
+			message: '#^Method App\\Services\\AODForumService\:\:removeForumMember\(\) should return array\|string but returns true\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/AODForumService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/BulkTransferService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/BulkTransferService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/DivisionShowService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>\(Expression\)" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/DivisionShowService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed~\(0\|0\.0\|''''\|''0''\|array\{\}\|false\|null\) and ''0'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/MemberSyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\TicketComment\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TicketNotificationService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>depth" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Units/UnitAssignment.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>path" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Units/UnitAssignment.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$division with type App\\Models\\Division\|App\\Settings\\DivisionSettings is not subtype of native type App\\Models\\Division\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Settings/DivisionSettings.php
+
+		-
+			message: '#^Access to an undefined property League\\CommonMark\\Node\\Node\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/Markdown/CalloutRenderer.php
+
+		-
+			message: '#^Access to an undefined property League\\CommonMark\\Node\\Node\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/Markdown/CalloutRenderer.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Handle\:\:\$full_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/MemberRowSerializer.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Handle\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Support/MemberRowSerializer.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Position\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/MemberRowSerializer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/MemberRowSerializer.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Support/TicketSerializer.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Support/TicketSerializer.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DivisionUnitLevel\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/UnitTree.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/UnitTree.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Transformers/PendingDiscordUserTransformer.php

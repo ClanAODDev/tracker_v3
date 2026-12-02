@@ -280,7 +280,7 @@ class User extends Authenticatable implements Commenter, FilamentUser, HasAvatar
     public function recordActivity(ActivityType $type, mixed $related, array $properties = []): mixed
     {
         if (! method_exists($related, 'recordActivity')) {
-            throw new InvalidArgumentException(get_class($related) . ' does not support activity recording.');
+            throw new InvalidArgumentException($related::class . ' does not support activity recording.');
         }
 
         return $related->recordActivity($type, $properties);

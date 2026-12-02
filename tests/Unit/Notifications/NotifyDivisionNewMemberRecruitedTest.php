@@ -28,7 +28,7 @@ class NotifyDivisionNewMemberRecruitedTest extends TestCase
         $recruit         = $this->createMember(['division_id' => 0, 'unit_id' => null]);
 
         foreach ([NotifyDivisionNewMemberRecruited::class, NotifyDivisionNewExternalRecruit::class] as $class) {
-            $fields = (new $class($recruit, $recruiter))->toBot($division)['body']['embeds'][0]['fields'];
+            $fields = new $class($recruit, $recruiter)->toBot($division)['body']['embeds'][0]['fields'];
 
             $this->assertSame('Unassigned', $fields[1]['value']);
         }

@@ -10,11 +10,11 @@ class MemberAwardImage
 {
     use GeneratesAwardImages;
 
-    private const MAX_AWARDS = 4;
+    private const int MAX_AWARDS = 4;
 
-    private const CANVAS_WIDTH = 500;
+    private const int CANVAS_WIDTH = 500;
 
-    private const CANVAS_HEIGHT = 131;
+    private const int CANVAS_HEIGHT = 131;
 
     private array $fonts;
 

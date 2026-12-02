@@ -18,7 +18,7 @@ use Inertia\Response;
 #[Middleware('auth')]
 class ReportController extends Controller
 {
-    public function __construct(private DivisionRepository $division) {}
+    public function __construct(private readonly DivisionRepository $division) {}
 
     public function retentionReport(Division $division): Response
     {

@@ -198,7 +198,7 @@ class TenureAwardServiceTest extends TestCase
         Notification::assertSentTo(
             $member,
             NotifyMemberAwardReceived::class,
-            fn (NotifyMemberAwardReceived $notification) => (new ReflectionProperty($notification, 'award'))->getValue($notification) === '10 Years of Service',
+            fn (NotifyMemberAwardReceived $notification) => new ReflectionProperty($notification, 'award')->getValue($notification) === '10 Years of Service',
         );
     }
 
@@ -228,7 +228,7 @@ class TenureAwardServiceTest extends TestCase
         $member = $this->memberJoined('2015-01-01');
         $member->division->settings()->set('chat_alerts.member_awarded', 'officers');
 
-        (new CleanupTenureAwards(silent: true))->handle(app(TenureAwardService::class));
+        new CleanupTenureAwards(silent: true)->handle(app(TenureAwardService::class));
 
         $this->assertSame([18, 19], $this->awardIdsFor($member));
         Notification::assertNothingSent();

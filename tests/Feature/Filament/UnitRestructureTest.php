@@ -24,7 +24,7 @@ class UnitRestructureTest extends TestCase
     use CreatesMembers;
     use RefreshDatabase;
 
-    private const COMPANY = ['label' => 'Company', 'label_plural' => 'Companies', 'leader_title' => 'Company Commander'];
+    private const array COMPANY = ['label' => 'Company', 'label_plural' => 'Companies', 'leader_title' => 'Company Commander'];
 
     protected function setUp(): void
     {

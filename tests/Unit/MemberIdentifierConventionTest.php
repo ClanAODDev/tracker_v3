@@ -72,14 +72,14 @@ class MemberIdentifierConventionTest extends TestCase
     {
         return collect(Finder::create()->files()->in(app_path('Models'))->name('*.php')->contains('/^(final |abstract )?class \\w+/m'))
             ->map(fn ($file) => 'App\\Models\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname()))
-            ->filter(fn (string $class) => class_exists($class) && is_subclass_of($class, Model::class) && ! (new ReflectionClass($class))->isAbstract())
+            ->filter(fn (string $class) => class_exists($class) && is_subclass_of($class, Model::class) && ! new ReflectionClass($class)->isAbstract())
             ->values()
             ->all();
     }
 
     private function relationMethods(string $class): array
     {
-        return collect((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC))
+        return collect(new ReflectionClass($class)->getMethods(ReflectionMethod::IS_PUBLIC))
             ->filter(function (ReflectionMethod $method) {
                 $type = $method->getReturnType();
 

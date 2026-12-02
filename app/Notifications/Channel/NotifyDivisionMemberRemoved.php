@@ -2,22 +2,19 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Division;
 use App\Models\Member;
 use App\Models\Unit;
 use App\Models\User;
+use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class NotifyDivisionMemberRemoved extends Notification implements ShouldQueue
+class NotifyDivisionMemberRemoved extends BaseNotification
 {
-    use DivisionSettableNotification, Queueable, RetryableNotification;
+    use DivisionSettableNotification, RetryableNotification;
 
     private string $alertSetting = 'chat_alerts.member_removed';
 
@@ -30,16 +27,6 @@ class NotifyDivisionMemberRemoved extends Notification implements ShouldQueue
         private readonly ?string $removalReason,
         private readonly ?Unit $unit = null
     ) {}
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array
-     */
-    public function via()
-    {
-        return [BotChannel::class];
-    }
 
     /**
      * @param  mixed  $notifiable
@@ -55,10 +42,8 @@ class NotifyDivisionMemberRemoved extends Notification implements ShouldQueue
             ? ['name' => 'Reason', 'value' => $this->removalReason]
             : null;
 
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
-            ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())->fields(array_values(array_filter([
+        return $this->divisionMessage($notifiable)
+            ->target($notifiable->settings()->get($this->alertSetting))->fields(array_values(array_filter([
                 [
                     'name'  => 'Member Removed',
                     'value' => sprintf(

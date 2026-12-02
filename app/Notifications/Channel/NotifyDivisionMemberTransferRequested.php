@@ -2,20 +2,17 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\Member;
+use App\Notifications\BaseNotification;
 use App\Traits\DivisionSettableNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use InvalidArgumentException;
 
-class NotifyDivisionMemberTransferRequested extends Notification implements ShouldQueue
+class NotifyDivisionMemberTransferRequested extends BaseNotification
 {
-    use DivisionSettableNotification, Queueable, RetryableNotification;
+    use DivisionSettableNotification, RetryableNotification;
 
     private string $alertSetting = 'chat_alerts.member_transferred';
 
@@ -26,19 +23,13 @@ class NotifyDivisionMemberTransferRequested extends Notification implements Shou
 
     public const TYPE_OUTGOING = 'OUTGOING';
 
-    private readonly Member $member;
-
-    private readonly string $counterpartDivision;
-
     private readonly string $type;
 
-    private readonly bool $autoApproved;
-
     public function __construct(
-        Member $member,
-        string $counterpartDivision,
+        private readonly Member $member,
+        private readonly string $counterpartDivision,
         string $type,
-        bool $autoApproved = false,
+        private readonly bool $autoApproved = false,
     ) {
         $type = strtoupper($type);
 
@@ -50,27 +41,12 @@ class NotifyDivisionMemberTransferRequested extends Notification implements Shou
                 self::TYPE_OUTGOING,
             ));
         }
-
-        $this->member              = $member;
-        $this->counterpartDivision = $counterpartDivision;
-        $this->type                = $type;
-        $this->autoApproved        = $autoApproved;
+        $this->type = $type;
     }
 
     public function isAutoApproved(): bool
     {
         return $this->autoApproved;
-    }
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function via()
-    {
-        return [BotChannel::class];
     }
 
     /**
@@ -136,10 +112,8 @@ class NotifyDivisionMemberTransferRequested extends Notification implements Shou
             );
         }
 
-        return new BotChannelMessage($notifiable)
-            ->title("{$notifiable->name} Division")
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())
             ->fields([
                 [
                     'name'  => $this->autoApproved ? '**MEMBER TRANSFER**' : '**MEMBER TRANSFER REQUEST**',

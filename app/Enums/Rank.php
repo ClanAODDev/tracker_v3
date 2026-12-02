@@ -175,6 +175,4 @@ enum Rank: int implements HasColor, HasLabel
     {
         return config('aod.msgt-channel');
     }
-
-    public static function canManageComments($targetRank): bool {}
 }

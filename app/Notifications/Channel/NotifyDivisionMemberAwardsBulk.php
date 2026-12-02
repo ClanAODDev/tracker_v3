@@ -2,33 +2,24 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
-use App\Channels\Messages\BotChannelMessage;
 use App\Models\MemberAward;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 
-class NotifyDivisionMemberAwardsBulk extends Notification implements ShouldQueue
+class NotifyDivisionMemberAwardsBulk extends BaseNotification
 {
-    use Queueable, RetryableNotification;
+    use RetryableNotification;
 
     private string $alertSetting = 'chat_alerts.member_awarded';
 
-    private const MAX_FIELD_LENGTH = 1024;
+    private const int MAX_FIELD_LENGTH = 1024;
 
     /**
      * @param  Collection<int, MemberAward>  $awards  Approved awards for a single division, eager-loaded with member and award.
      */
     public function __construct(private readonly Collection $awards) {}
-
-    public function via($notifiable): array
-    {
-        return [BotChannel::class];
-    }
 
     /**
      * @throws Exception
@@ -44,10 +35,8 @@ class NotifyDivisionMemberAwardsBulk extends Notification implements ShouldQueue
             ->values()
             ->all();
 
-        return new BotChannelMessage($notifiable)
-            ->title($notifiable->name . ' Division')
+        return $this->divisionMessage($notifiable)
             ->target($notifiable->settings()->get($this->alertSetting))
-            ->thumbnail($notifiable->getLogoPath())
             ->message(sprintf(
                 ':trophy: %d award%s approved!',
                 $this->awards->count(),

@@ -12,15 +12,15 @@ use RuntimeException;
 
 class AODForumService
 {
-    private const AGENT = 'AOD Division Tracker';
+    private const string AGENT = 'AOD Division Tracker';
 
-    private const DEFAULT_TOKEN_PARAM = 'authcode2';
+    private const string DEFAULT_TOKEN_PARAM = 'authcode2';
 
-    private const INFO_URL = 'https://www.clanaod.net/forums/aodinfo.php';
+    private const string INFO_URL = 'https://www.clanaod.net/forums/aodinfo.php';
 
-    private const MODCP_URL = 'https://www.clanaod.net/forums/modcp/aodmember.php';
+    private const string MODCP_URL = 'https://www.clanaod.net/forums/modcp/aodmember.php';
 
-    private const SUCCESS = 'saved_user_x_successfully';
+    private const string SUCCESS = 'saved_user_x_successfully';
 
     const REMOVE_FROM_AOD = 'remaod';
 
@@ -58,7 +58,7 @@ class AODForumService
 
         $json = $resp->json();
 
-        return $json !== null ? $json : $last;
+        return $json ?? $last;
     }
 
     /**
@@ -184,7 +184,7 @@ class AODForumService
         return self::request(self::INFO_URL, $params);
     }
 
-    public function authenticate(string $username, string $password): ?array
+    public function authenticate(string $username, #[\SensitiveParameter] string $password): ?array
     {
         $member = app(ForumProcedureService::class)->checkUser($username, $password);
 
@@ -196,7 +196,7 @@ class AODForumService
             'clan_id' => (int) $member->userid,
             'email'   => $member->email,
             'roles'   => array_merge(
-                array_map('intval', explode(',', $member->membergroupids)),
+                array_map(intval(...), explode(',', $member->membergroupids)),
                 [(int) $member->usergroupid]
             ),
         ];

@@ -29,7 +29,7 @@ class PermissionWorld
         'pending',
     ];
 
-    private const SQUAD_PLATOONS = ['A1a' => 'A1', 'A1b' => 'A1', 'A2a' => 'A2', 'B1a' => 'B1'];
+    private const array SQUAD_PLATOONS = ['A1a' => 'A1', 'A1b' => 'A1', 'A2a' => 'A2', 'B1a' => 'B1'];
 
     public const TARGETS = [
         'self',

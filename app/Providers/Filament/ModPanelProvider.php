@@ -2,65 +2,20 @@
 
 namespace App\Providers\Filament;
 
-use Filament\Http\Middleware\Authenticate;
-use Filament\Http\Middleware\DisableBladeIconComponents;
-use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationItem;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
-use Filament\PanelProvider;
-use Filament\Widgets\AccountWidget;
-use Flashadvocate\FilamentReactions\FilamentReactionsPlugin;
-use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
-use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Session\Middleware\AuthenticateSession;
-use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Kirschbaum\Commentions\CommentionsPlugin;
 
-class ModPanelProvider extends PanelProvider
+class ModPanelProvider extends BasePanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
-            ->id('mod')
-            ->path('operations')
-            ->brandName('Operations')
-            ->favicon(asset('images/logo-tron-green.svg'))
-            ->plugin(CommentionsPlugin::make())
-            ->plugin(FilamentReactionsPlugin::make())
-            ->colors([
-                'primary' => '#0a8509',
-            ])
-            ->discoverResources(in: app_path('Filament/Mod/Resources'), for: 'App\\Filament\\Mod\\Resources')
-            ->discoverPages(in: app_path('Filament/Mod/Pages'), for: 'App\\Filament\\Mod\\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
-            ->discoverWidgets(in: app_path('Filament/Mod/Widgets'), for: 'App\\Filament\\Mod\\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
-            ->navigationItems([
-                NavigationItem::make('Back to Tracker')
-                    ->url('/')
-                    ->icon('heroicon-o-arrow-long-left'),
-            ])
-            ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                ShareErrorsFromSession::class,
-                VerifyCsrfToken::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
-            ])
-            ->authMiddleware([
-                Authenticate::class,
-            ]);
+        return $this->configurePanel(
+            $panel,
+            id: 'mod',
+            path: 'operations',
+            brandName: 'Operations',
+            favicon: 'images/logo-tron-green.svg',
+            primaryColor: '#0a8509',
+            directory: 'Mod',
+        );
     }
 }

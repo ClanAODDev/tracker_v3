@@ -14,8 +14,8 @@ class HoldsNoOtherPosition implements ValidationRule
      * @param  array<Position>  $allowedPositions
      */
     public function __construct(
-        private ?Unit $exceptUnit = null,
-        private array $allowedPositions = [],
+        private readonly ?Unit $exceptUnit = null,
+        private readonly array $allowedPositions = [],
     ) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void

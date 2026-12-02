@@ -27,11 +27,11 @@ class CloudflareDnsService
      */
     public const DNS_EXCLUDED_SLUGS = ['floater', 'bluntz-reserves'];
 
-    private const CNAME_TARGET = 'clanaod.net';
+    private const string CNAME_TARGET = 'clanaod.net';
 
-    private const API_BASE = 'https://api.cloudflare.com/client/v4';
+    private const string API_BASE = 'https://api.cloudflare.com/client/v4';
 
-    private ?string $zoneId;
+    private readonly ?string $zoneId;
 
     public ?string $zoneDomain;
 
@@ -49,7 +49,7 @@ class CloudflareDnsService
     public function previewSync(): HtmlString
     {
         try {
-            $result   = (new SyncDivisionDns(dryRun: true))->handle($this);
+            $result   = new SyncDivisionDns(dryRun: true)->handle($this);
             $toCreate = collect($result['created']);
             $toDelete = collect($result['deleted']);
 

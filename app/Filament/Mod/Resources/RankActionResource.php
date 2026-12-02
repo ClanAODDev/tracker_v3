@@ -359,13 +359,7 @@ class RankActionResource extends Resource
                             usort($allRanks, fn (Rank $a, Rank $b) => $a->value <=> $b->value);
 
                             if (! $user->isDivisionLeader()) {
-                                $currentIndex = null;
-                                foreach ($allRanks as $index => $rank) {
-                                    if ($rank->value === $member->rank->value) {
-                                        $currentIndex = $index;
-                                        break;
-                                    }
-                                }
+                                $currentIndex = array_find_key($allRanks, fn ($rank) => $rank->value === $member->rank->value);
                                 if ($currentIndex !== null && isset($allRanks[$currentIndex + 1])) {
                                     $nextRank       = $allRanks[$currentIndex + 1];
                                     $promotionLabel = 'Promotion (next rank: ' . ucwords($nextRank->getLabel()) . ')';

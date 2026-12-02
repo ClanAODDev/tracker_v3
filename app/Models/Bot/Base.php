@@ -11,11 +11,8 @@ class Base
      */
     protected $params;
 
-    protected $request;
-
-    public function __construct($request)
+    public function __construct(protected $request)
     {
-        $this->request = $request;
-        $this->params  = $request->all();
+        $this->params = $this->request->all();
     }
 }

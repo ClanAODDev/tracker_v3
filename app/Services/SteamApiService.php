@@ -12,7 +12,7 @@ use Throwable;
 
 class SteamApiService
 {
-    private const BASE_URL = 'https://api.steampowered.com';
+    private const string BASE_URL = 'https://api.steampowered.com';
 
     private int $minimumIntervalMs = 0;
 

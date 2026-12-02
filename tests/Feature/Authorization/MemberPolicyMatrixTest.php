@@ -8,9 +8,9 @@ use PHPUnit\Framework\Attributes\Test;
 
 class MemberPolicyMatrixTest extends PermissionMatrixTestCase
 {
-    private const CLASS_ABILITIES = ['recruit', 'create', 'flagInactive', 'viewAny', 'remindActivity'];
+    private const array CLASS_ABILITIES = ['recruit', 'create', 'flagInactive', 'viewAny', 'remindActivity'];
 
-    private const MEMBER_ABILITIES = [
+    private const array MEMBER_ABILITIES = [
         'view',
         'update',
         'reset',

@@ -11,15 +11,15 @@ use Illuminate\Support\Collection;
 
 class InactiveMembersData
 {
-    private int $inactivityDays;
+    private readonly int $inactivityDays;
 
-    private Collection $allInactiveMembers;
+    private readonly Collection $allInactiveMembers;
 
-    private Collection $inactiveDiscordMembers;
+    private readonly Collection $inactiveDiscordMembers;
 
-    private Collection $flaggedMembers;
+    private readonly Collection $flaggedMembers;
 
-    public function __construct(private Division $division, private ?Unit $platoon = null)
+    public function __construct(private readonly Division $division, private readonly ?Unit $platoon = null)
     {
         $this->inactivityDays = $division->settings()->inactivity_days;
 

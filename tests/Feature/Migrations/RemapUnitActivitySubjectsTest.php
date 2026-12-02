@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Migrations;
 
+use App\Models\Member;
 use App\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +15,9 @@ class RemapUnitActivitySubjectsTest extends TestCase
     use CreatesDivisions;
     use RefreshDatabase;
 
-    private const PLATOON = 'App\Models\Platoon';
+    private const string PLATOON = 'App\Models\Platoon';
 
-    private const SQUAD = 'App\Models\Squad';
+    private const string SQUAD = 'App\Models\Squad';
 
     #[Test]
     public function platoon_and_squad_activity_points_at_their_units_and_back(): void
@@ -28,7 +29,7 @@ class RemapUnitActivitySubjectsTest extends TestCase
         $rows = [
             $this->activity(self::PLATOON, 31),
             $this->activity(self::SQUAD, 52),
-            $this->activity('App\Models\Member', 52),
+            $this->activity(Member::class, 52),
         ];
 
         $migration = require database_path('migrations/2026_10_07_000002_remap_unit_activity_subjects.php');
@@ -36,7 +37,7 @@ class RemapUnitActivitySubjectsTest extends TestCase
 
         $this->assertSame([Unit::class, $platoon->id], $this->subject($rows[0]));
         $this->assertSame([Unit::class, $squad->id], $this->subject($rows[1]));
-        $this->assertSame(['App\Models\Member', 52], $this->subject($rows[2]));
+        $this->assertSame([Member::class, 52], $this->subject($rows[2]));
 
         $migration->down();
 

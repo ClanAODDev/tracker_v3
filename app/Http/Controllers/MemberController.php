@@ -25,8 +25,8 @@ use Inertia\Response;
 class MemberController extends Controller
 {
     public function __construct(
-        private MemberRepository $memberRepository,
-        private RankTimelineService $rankTimelineService,
+        private readonly MemberRepository $memberRepository,
+        private readonly RankTimelineService $rankTimelineService,
     ) {}
 
     public function search(SearchMembers $request): Response|JsonResponse

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 
 class AccountPolicyMatrixTest extends PermissionMatrixTestCase
 {
-    private const IMPERSONATION_TARGETS = ['self', 'member', 'admin', 'developer'];
+    private const array IMPERSONATION_TARGETS = ['self', 'member', 'admin', 'developer'];
 
     #[Test]
     public function user_policy_matches_the_recorded_matrix(): void

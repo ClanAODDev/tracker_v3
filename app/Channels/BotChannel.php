@@ -15,15 +15,7 @@ use Throwable;
 
 class BotChannel
 {
-    private Client $client;
-
-    private Logger $logger;
-
-    public function __construct(Client $client, Logger $logger)
-    {
-        $this->client = $client;
-        $this->logger = $logger;
-    }
+    public function __construct(private readonly Client $client, private readonly Logger $logger) {}
 
     public function send($notifiable, Notification $notification)
     {
@@ -55,7 +47,7 @@ class BotChannel
         } catch (GuzzleException $e) {
             $context = [
                 'url'          => $url,
-                'notification' => get_class($notification),
+                'notification' => $notification::class,
                 'error'        => $e->getMessage(),
             ];
 

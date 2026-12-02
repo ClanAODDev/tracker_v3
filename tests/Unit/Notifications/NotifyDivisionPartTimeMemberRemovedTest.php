@@ -26,8 +26,8 @@ class NotifyDivisionPartTimeMemberRemovedTest extends TestCase
         $member = $this->createMember(['division_id' => $primary->id]);
         $reason = "Didn't meet the activity requirement. " . str_repeat('x', 2000);
 
-        $partTimeFields = (new NotifyDivisionPartTimeMemberRemoved($member, $reason))->toBot($partTime)['body']['embeds'][0]['fields'];
-        $primaryFields  = (new NotifyDivisionMemberRemoved($member, null, $reason))->toBot($primary)['body']['embeds'][0]['fields'];
+        $partTimeFields = new NotifyDivisionPartTimeMemberRemoved($member, $reason)->toBot($partTime)['body']['embeds'][0]['fields'];
+        $primaryFields  = new NotifyDivisionMemberRemoved($member, null, $reason)->toBot($primary)['body']['embeds'][0]['fields'];
 
         foreach ([$partTimeFields, $primaryFields] as $fields) {
             $value = collect($fields)->firstWhere('name', 'Reason')['value'];
@@ -45,7 +45,7 @@ class NotifyDivisionPartTimeMemberRemovedTest extends TestCase
         $partTime->settings()->set('chat_alerts.pt_member_removed', 'officers');
         $member = $this->createMember(['division_id' => $this->createActiveDivision()->id]);
 
-        $fields = (new NotifyDivisionPartTimeMemberRemoved($member, "Didn't show up"))->toBot($partTime)['body']['embeds'][0]['fields'];
+        $fields = new NotifyDivisionPartTimeMemberRemoved($member, "Didn't show up")->toBot($partTime)['body']['embeds'][0]['fields'];
 
         $this->assertSame("Didn't show up", collect($fields)->firstWhere('name', 'Reason')['value']);
     }

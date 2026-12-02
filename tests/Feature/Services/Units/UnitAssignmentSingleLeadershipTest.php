@@ -89,7 +89,7 @@ class UnitAssignmentSingleLeadershipTest extends TestCase
         $this->assertSame('CAP', $sl->positionAbbreviation());
 
         $this->actingAs($this->createAdmin());
-        $rows = (new MemberRowSerializer($division))->collection(collect([$pl, $sl]));
+        $rows = new MemberRowSerializer($division)->collection(collect([$pl, $sl]));
         $this->assertSame(['CC', 'CAP'], array_column($rows, 'positionAbbr'));
     }
 

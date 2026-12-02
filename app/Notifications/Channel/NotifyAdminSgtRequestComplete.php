@@ -2,15 +2,13 @@
 
 namespace App\Notifications\Channel;
 
-use App\Channels\BotChannel;
 use App\Channels\Messages\BotChannelMessage;
+use App\Notifications\BaseNotification;
 use App\Traits\RetryableNotification;
-use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
-class NotifyAdminSgtRequestComplete extends Notification
+class NotifyAdminSgtRequestComplete extends BaseNotification
 {
-    use Queueable;
     use RetryableNotification;
 
     /**
@@ -20,16 +18,6 @@ class NotifyAdminSgtRequestComplete extends Notification
         private readonly string $member,
         private readonly string $rank,
     ) {}
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via()
-    {
-        return [BotChannel::class];
-    }
 
     public function toBot($notifiable)
     {
