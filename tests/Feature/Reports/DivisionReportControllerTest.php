@@ -394,7 +394,7 @@ class DivisionReportControllerTest extends TestCase
 
     private function createRecruitActivities(Division $division, User $officer, int $count, $date = null): void
     {
-        $date = $date ?? now();
+        $date ??= now();
 
         for ($i = 0; $i < $count; $i++) {
             $member = $this->createMember(['division_id' => $division->id]);
@@ -412,7 +412,7 @@ class DivisionReportControllerTest extends TestCase
 
     private function createRemovalActivities(Division $division, User $officer, int $count, $date = null): void
     {
-        $date = $date ?? now();
+        $date ??= now();
 
         for ($i = 0; $i < $count; $i++) {
             $member = $this->createMember(['division_id' => $division->id]);

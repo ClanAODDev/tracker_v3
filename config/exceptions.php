@@ -1,5 +1,10 @@
 <?php
 
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
 /*
  * This file is part of Laravel Exceptions.
  *
@@ -98,11 +103,11 @@ return [
     */
 
     'levels' => [
-        'Illuminate\Auth\Access\AuthorizationException'                 => 'warning',
-        'Illuminate\Database\Eloquent\ModelNotFoundException'           => 'warning',
-        'Illuminate\Session\TokenMismatchException'                     => 'notice',
-        'Symfony\Component\HttpKernel\Exception\HttpExceptionInterface' => 'warning',
-        'Symfony\Component\Debug\Exception\FatalErrorException'         => 'critical',
-        'Exception'                                                     => 'error',
+        AuthorizationException::class                           => 'warning',
+        ModelNotFoundException::class                           => 'warning',
+        TokenMismatchException::class                           => 'notice',
+        HttpExceptionInterface::class                           => 'warning',
+        'Symfony\Component\Debug\Exception\FatalErrorException' => 'critical',
+        'Exception'                                             => 'error',
     ],
 ];

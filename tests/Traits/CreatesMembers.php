@@ -46,7 +46,7 @@ trait CreatesMembers
 
     protected function createSeniorLeader(?Division $division = null, array $memberAttributes = [], array $userAttributes = []): User
     {
-        $division = $division ?? Division::factory()->create();
+        $division ??= Division::factory()->create();
 
         $member = Member::factory()->create(array_merge([
             'rank'        => Rank::SERGEANT,
@@ -63,7 +63,7 @@ trait CreatesMembers
 
     protected function createOfficer(?Division $division = null, array $memberAttributes = [], array $userAttributes = []): User
     {
-        $division = $division ?? Division::factory()->create();
+        $division ??= Division::factory()->create();
 
         $member = Member::factory()->create(array_merge([
             'rank'        => Rank::STAFF_SERGEANT,

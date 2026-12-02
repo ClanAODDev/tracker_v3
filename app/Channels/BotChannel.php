@@ -47,7 +47,7 @@ class BotChannel
         } catch (GuzzleException $e) {
             $context = [
                 'url'          => $url,
-                'notification' => get_class($notification),
+                'notification' => $notification::class,
                 'error'        => $e->getMessage(),
             ];
 

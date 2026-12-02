@@ -190,7 +190,7 @@ function carbon_date_or_null_if_zero($value)
 
 function getNameOfClass($class)
 {
-    $path = explode('\\', get_class($class));
+    $path = explode('\\', $class::class);
 
     return array_pop($path);
 }
@@ -203,7 +203,7 @@ function getNameOfClass($class)
  */
 function set_active($path, $active = 'active')
 {
-    return call_user_func_array('Request::is', (array) $path) ? $active : '';
+    return call_user_func_array(Request::is(...), (array) $path) ? $active : '';
 }
 
 function percent($old_member_count, $new_member_count)

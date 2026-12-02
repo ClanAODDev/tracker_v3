@@ -33,7 +33,7 @@ class SgtTraining implements Report
     {
         $columns = ['ssgt_name' => 'SSgt', 'trainings_completed' => 'Trainings'];
 
-        $widths = array_map('strlen', $columns);
+        $widths = array_map(strlen(...), $columns);
 
         foreach ($rows as $row) {
             foreach (array_keys($columns) as $key) {

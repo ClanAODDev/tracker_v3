@@ -58,7 +58,7 @@ class AODForumService
 
         $json = $resp->json();
 
-        return $json !== null ? $json : $last;
+        return $json ?? $last;
     }
 
     /**
@@ -196,7 +196,7 @@ class AODForumService
             'clan_id' => (int) $member->userid,
             'email'   => $member->email,
             'roles'   => array_merge(
-                array_map('intval', explode(',', $member->membergroupids)),
+                array_map(intval(...), explode(',', $member->membergroupids)),
                 [(int) $member->usergroupid]
             ),
         ];

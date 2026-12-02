@@ -37,7 +37,7 @@ trait CreatesDivisions
 
     protected function createPlatoon(?Division $division = null, array $attributes = []): Unit
     {
-        $division = $division ?? $this->createActiveDivision();
+        $division ??= $this->createActiveDivision();
 
         return Unit::factory()->create(array_merge([
             'division_id' => $division->id,
@@ -46,7 +46,7 @@ trait CreatesDivisions
 
     protected function createSquad(?Unit $platoon = null, array $attributes = []): Unit
     {
-        $platoon = $platoon ?? $this->createPlatoon();
+        $platoon ??= $this->createPlatoon();
 
         return Unit::factory()->childOf($platoon)->create($attributes);
     }
@@ -91,7 +91,7 @@ trait CreatesDivisions
 
     protected function createPlatoonWithSquads(?Division $division = null, int $squadCount = 3, array $platoonAttributes = []): Unit
     {
-        $division = $division ?? $this->createActiveDivision();
+        $division ??= $this->createActiveDivision();
 
         $platoon = Unit::factory()->create(array_merge([
             'division_id' => $division->id,
@@ -104,7 +104,7 @@ trait CreatesDivisions
 
     protected function createSquadWithMembers(?Unit $platoon = null, int $memberCount = 5, array $squadAttributes = []): Unit
     {
-        $platoon = $platoon ?? $this->createPlatoon();
+        $platoon ??= $this->createPlatoon();
 
         $squad = Unit::factory()->childOf($platoon)->create($squadAttributes);
 

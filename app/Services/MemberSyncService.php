@@ -205,7 +205,7 @@ class MemberSyncService
                 removalReason: null,
                 unit: $member->unit
             ));
-        } catch (Exception $exception) {
+        } catch (Exception) {
         }
 
         $member->reset();
@@ -232,7 +232,7 @@ class MemberSyncService
 
         try {
             $newData = $this->transformForumData($forumData);
-        } catch (Exception $exception) {
+        } catch (Exception) {
             $this->stats['errors']++;
 
             return;
@@ -421,7 +421,7 @@ class MemberSyncService
             }
 
             $this->stats['added']++;
-        } catch (Exception $exception) {
+        } catch (Exception) {
             $this->stats['errors']++;
         }
     }

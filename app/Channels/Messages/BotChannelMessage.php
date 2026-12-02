@@ -171,7 +171,7 @@ class BotChannelMessage
         if (empty($routeTarget)) {
             \Log::debug('Notification skipped - no channel configured', [
                 'target'     => $this->target,
-                'notifiable' => get_class($this->notifiable) . ':' . $this->notifiable->getKey(),
+                'notifiable' => $this->notifiable::class . ':' . $this->notifiable->getKey(),
             ]);
 
             return [];

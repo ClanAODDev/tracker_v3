@@ -39,7 +39,7 @@ class CreateRankAction extends CreateRecord
                 $newRankValue = $member->rank->value + 1;
                 try {
                     $newRank = Rank::from($newRankValue);
-                } catch (ValueError $e) {
+                } catch (ValueError) {
                     $newRank = $member->rank;
                 }
                 $data['rank'] = $newRank->value;

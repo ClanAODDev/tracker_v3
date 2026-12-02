@@ -66,7 +66,7 @@ class DivisionTag extends Model
 
     public function isVisibleTo(?User $user = null): bool
     {
-        $user = $user ?? auth()->user();
+        $user ??= auth()->user();
 
         if (! $user) {
             return $this->visibility === TagVisibility::PUBLIC;
@@ -86,7 +86,7 @@ class DivisionTag extends Model
     #[Scope]
     protected function visibleTo(Builder $query, ?User $user = null): Builder
     {
-        $user = $user ?? auth()->user();
+        $user ??= auth()->user();
 
         if (! $user) {
             return $query->where('visibility', TagVisibility::PUBLIC);
@@ -109,7 +109,7 @@ class DivisionTag extends Model
     #[Scope]
     protected function assignableBy(Builder $query, ?User $user = null): Builder
     {
-        $user = $user ?? auth()->user();
+        $user ??= auth()->user();
 
         if (! $user) {
             return $query->whereRaw('1 = 0');

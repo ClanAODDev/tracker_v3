@@ -35,13 +35,7 @@ class UnitPicker
 
     public static function present(array $data, string $prefix): bool
     {
-        foreach (range(1, self::MAX_LEVELS) as $depth) {
-            if (array_key_exists($prefix . $depth, $data)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(range(1, self::MAX_LEVELS), fn ($depth) => array_key_exists($prefix . $depth, $data));
     }
 
     public static function without(array $data, string $prefix): array

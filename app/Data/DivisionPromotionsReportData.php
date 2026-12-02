@@ -30,7 +30,7 @@ class DivisionPromotionsReportData
 
         try {
             $this->promotions = $this->getDivisionPromotions($division, $month, $year);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             $this->promotions = collect();
         }
 
@@ -142,7 +142,7 @@ class DivisionPromotionsReportData
                 $start = ctype_digit((string) $month)
                     ? Carbon::createFromDate((int) $year, (int) $month, 1)->startOfMonth()
                     : Carbon::parse("first day of {$month} {$year}")->startOfDay()->startOfMonth();
-            } catch (Throwable $e) {
+            } catch (Throwable) {
                 $start = now()->startOfMonth();
             }
         } else {

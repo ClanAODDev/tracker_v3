@@ -24,8 +24,8 @@ class DivisionPerformanceWidgetTest extends TestCase
      */
     private function assertAppearsBefore(string $html, Division $first, Division $second): void
     {
-        $firstPos  = strpos($html, $first->name);
-        $secondPos = strpos($html, $second->name);
+        $firstPos  = strpos($html, (string) $first->name);
+        $secondPos = strpos($html, (string) $second->name);
 
         $this->assertNotFalse($firstPos, "{$first->name} not found in rendered table");
         $this->assertNotFalse($secondPos, "{$second->name} not found in rendered table");

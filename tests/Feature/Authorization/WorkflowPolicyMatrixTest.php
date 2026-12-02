@@ -69,7 +69,7 @@ class WorkflowPolicyMatrixTest extends PermissionMatrixTestCase
 
         foreach (['view', 'update', 'cancel', 'delete'] as $ability) {
             $checks[] = [$ability, 'requested_by_other', fn () => [$byOther->fresh()]];
-            $checks[] = [$ability, 'requested_by_actor', fn (string $actor) => $this->requestBy($actor)];
+            $checks[] = [$ability, 'requested_by_actor', $this->requestBy(...)];
         }
 
         $this->assertMatchesSnapshot('MemberRequestPolicy', $this->evaluate(PermissionWorld::ACTORS, $checks));

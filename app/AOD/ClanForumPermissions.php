@@ -75,7 +75,7 @@ class ClanForumPermissions
             return null;
         }
 
-        return array_values(array_map('intval', array_filter(
+        return array_values(array_map(intval(...), array_filter(
             array_merge([$data->usergroupid], explode(',', (string) $data->membergroupids)),
             fn ($id) => $id !== '' && $id !== null,
         )));

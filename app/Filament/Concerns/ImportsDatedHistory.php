@@ -162,7 +162,7 @@ trait ImportsDatedHistory
         if ($skipped !== []) {
             Notification::make()
                 ->title(count($skipped) . ' ' . Str::plural('row', count($skipped)) . ' skipped')
-                ->body(new HtmlString(implode('<br>', array_map('e', $skipped))))
+                ->body(new HtmlString(implode('<br>', array_map(e(...), $skipped))))
                 ->warning()
                 ->persistent()
                 ->send();
