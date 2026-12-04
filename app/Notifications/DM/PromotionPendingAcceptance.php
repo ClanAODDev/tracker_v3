@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\URL;
 
 abstract class PromotionPendingAcceptance extends BaseNotification
 {
-    public function __construct(private readonly RankAction $action) {}
+    public function __construct(protected readonly RankAction $action) {}
 
     abstract protected function greeting(): string;
 
