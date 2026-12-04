@@ -32,6 +32,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -255,15 +256,15 @@ class MemberAwardResource extends Resource
                     BulkAction::make('approve')
                         ->label('Approve')
                         ->hidden(fn () => ! auth()->user()->can(Ability::ApproveAwards))
-                        ->action(fn (Collection $records) => $records->each->update(['approved' => true])),
-
-                    BulkAction::make('approve_and_notify')
-                        ->label('Approve and Notify')
-                        ->hidden(fn () => ! auth()->user()->can(Ability::ApproveAwards))
-                        ->action(fn (Collection $records) => $records->each->update(['approved' => true]))
                         ->requiresConfirmation()
-                        ->modalDescription('This will generate one consolidated notification per division, grouped by award type.')
-                        ->after(fn (Collection $records) => app(AwardNotificationService::class)->notifyBulkApproval($records)),
+                        ->modalDescription('Each recipient and requester is notified, and each division gets one consolidated message grouped by award type.')
+                        ->action(function (Collection $records) {
+                            $pending = $records->reject(fn (MemberAward $memberAward) => $memberAward->approved);
+
+                            $pending->each->update(['approved' => true]);
+
+                            app(AwardNotificationService::class)->notifyApprovedInBulk(new EloquentCollection($pending->all()));
+                        }),
 
                 ]),
             ]);

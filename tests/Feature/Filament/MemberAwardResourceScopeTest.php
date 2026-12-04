@@ -10,8 +10,11 @@ use App\Filament\Mod\Resources\MemberAwardResource\Pages\EditMemberAward;
 use App\Models\Award;
 use App\Models\MemberAward;
 use App\Models\UserAbility;
+use App\Notifications\Channel\NotifyDivisionMemberAwardsBulk;
+use App\Notifications\DM\NotifyMemberAwardReceived;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -242,5 +245,33 @@ class MemberAwardResourceScopeTest extends TestCase
 
         $this->actingAs($plainAdmin);
         $this->assertSame('1', MemberAwardResource::getNavigationBadge());
+    }
+
+    #[Test]
+    public function bulk_approve_approves_only_pending_awards_and_notifies(): void
+    {
+        Notification::fake();
+
+        $division           = $this->createActiveDivision();
+        $division->settings = array_merge($division->settings, [
+            'chat_alerts' => array_merge($division->settings['chat_alerts'], ['member_awarded' => 'members']),
+        ]);
+        $division->save();
+
+        $leader   = $this->createSeniorLeader($division);
+        $award    = Award::factory()->create(['division_id' => $division->id]);
+        $pending  = MemberAward::factory()->pending()->create(['award_id' => $award->id, 'member_id' => $this->createMember(['division_id' => $division->id])->id, 'requester_id' => $leader->member_id]);
+        $approved = MemberAward::factory()->approved()->create(['award_id' => $award->id, 'member_id' => $this->createMember(['division_id' => $division->id])->id]);
+
+        $this->actingAs($leader);
+
+        Livewire::test(MemberAwardResource\Pages\ListMemberAwards::class)
+            ->assertTableBulkActionDoesNotExist('approve_and_notify')
+            ->callTableBulkAction('approve', [$pending, $approved]);
+
+        $this->assertTrue((bool) $pending->fresh()->approved);
+        Notification::assertSentTo($pending->member, NotifyMemberAwardReceived::class);
+        Notification::assertNotSentTo($approved->member, NotifyMemberAwardReceived::class);
+        Notification::assertSentToOnce($division, NotifyDivisionMemberAwardsBulk::class);
     }
 }

@@ -30,6 +30,25 @@ class AwardNotificationService
     }
 
     /**
+     * Notify everyone a single approval would: each recipient and requester by
+     * DM, plus one consolidated message per division.
+     *
+     * @param  EloquentCollection<int, MemberAward>  $memberAwards
+     */
+    public function notifyApprovedInBulk(EloquentCollection $memberAwards): void
+    {
+        $memberAwards->load('member.division', 'award', 'requester');
+
+        $this->notifyRecipients($memberAwards);
+
+        $memberAwards
+            ->filter(fn (MemberAward $memberAward) => $memberAward->requester && $memberAward->requester_id !== $memberAward->member_id)
+            ->each(fn (MemberAward $memberAward) => $memberAward->requester->notify(new NotifyRequesterAwardApproved($memberAward)));
+
+        $this->notifyBulkApproval($memberAwards);
+    }
+
+    /**
      * @param  Collection<int, MemberAward>  $memberAwards
      */
     public function notifyRecipients(Collection $memberAwards): void
