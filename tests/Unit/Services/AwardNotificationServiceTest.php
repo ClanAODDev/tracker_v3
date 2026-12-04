@@ -141,4 +141,44 @@ class AwardNotificationServiceTest extends TestCase
         Notification::assertSentTo($requester, NotifyRequesterAwardApproved::class);
         Notification::assertSentTo($division, NotifyDivisionMemberAwarded::class);
     }
+
+    #[Test]
+    public function bulk_approval_notifies_each_recipient_and_requester_and_the_division_once()
+    {
+        $division = $this->createActiveDivision();
+        $this->enableAwardAlerts($division);
+        $requester = $this->createMember(['division_id' => $division->id]);
+        $memberA   = $this->createMember(['division_id' => $division->id]);
+        $memberB   = $this->createMember(['division_id' => $division->id]);
+        $award     = Award::factory()->global()->create();
+
+        $awards = Collection::make([
+            MemberAward::factory()->approved()->create(['member_id' => $memberA->id, 'award_id' => $award->id, 'requester_id' => $requester->id]),
+            MemberAward::factory()->approved()->create(['member_id' => $memberB->id, 'award_id' => $award->id, 'requester_id' => $requester->id]),
+        ]);
+
+        $this->service->notifyApprovedInBulk($awards);
+
+        Notification::assertSentTo($memberA, NotifyMemberAwardReceived::class);
+        Notification::assertSentTo($memberB, NotifyMemberAwardReceived::class);
+        Notification::assertSentToTimes($requester, NotifyRequesterAwardApproved::class, 2);
+        Notification::assertSentToOnce($division, NotifyDivisionMemberAwardsBulk::class);
+    }
+
+    #[Test]
+    public function bulk_approval_does_not_tell_a_member_they_requested_their_own_award()
+    {
+        $division = $this->createActiveDivision();
+        $member   = $this->createMember(['division_id' => $division->id]);
+        $award    = Award::factory()->global()->create();
+
+        $awards = Collection::make([
+            MemberAward::factory()->approved()->create(['member_id' => $member->id, 'award_id' => $award->id, 'requester_id' => $member->id]),
+        ]);
+
+        $this->service->notifyApprovedInBulk($awards);
+
+        Notification::assertSentTo($member, NotifyMemberAwardReceived::class);
+        Notification::assertNotSentTo($member, NotifyRequesterAwardApproved::class);
+    }
 }
