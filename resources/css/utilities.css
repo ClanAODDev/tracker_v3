@@ -171,6 +171,22 @@
         color: var(--foreground);
     }
 
+    @media (max-width: 47.99rem) {
+        .prose-tron table {
+            display: block;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .prose-tron :is(th, td) {
+            min-width: 6.5rem;
+        }
+
+        .prose-tron th {
+            white-space: nowrap;
+        }
+    }
+
     /* CommonMark heading-permalink anchors ("¶") — keep them out. */
     .prose-tron .heading-permalink {
         display: none;
