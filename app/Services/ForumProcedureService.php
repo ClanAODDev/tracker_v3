@@ -55,7 +55,7 @@ class ForumProcedureService
 
         return $this->call(self::SET_USER_DIVISION, [
             'userid'   => $userId,
-            'division' => $division,
+            'division' => htmlspecialchars($division, ENT_NOQUOTES, 'UTF-8', double_encode: false),
         ]);
     }
 

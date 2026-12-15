@@ -4,6 +4,7 @@ namespace Tests\Unit\Services;
 
 use App\Services\ForumProcedureService;
 use Illuminate\Support\Facades\DB;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -39,5 +40,30 @@ class ForumProcedureServiceTest extends TestCase
     {
         $this->assertTrue(ForumProcedureService::isValidUserId(1));
         $this->assertTrue(ForumProcedureService::isValidUserId(ForumProcedureService::MAX_USER_ID));
+    }
+
+    public static function divisionNames(): array
+    {
+        return [
+            'ampersand'       => ['War & Soul', 'War &amp; Soul'],
+            'already escaped' => ['War &amp; Soul', 'War &amp; Soul'],
+            'apostrophe'      => ["Bluntz' Reserves", "Bluntz' Reserves"],
+            'plain'           => ['Battlefield', 'Battlefield'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('divisionNames')]
+    public function it_sends_the_division_in_the_forums_escaped_form(string $name, string $expected): void
+    {
+        $connection = Mockery::mock();
+        $connection->shouldReceive('select')
+            ->once()
+            ->withArgs(fn (string $sql, array $params) => $params['division'] === $expected)
+            ->andReturn([]);
+
+        DB::shouldReceive('connection')->with('aod_forums')->andReturn($connection);
+
+        (new ForumProcedureService)->setUserDivision(98809, $name);
     }
 }
