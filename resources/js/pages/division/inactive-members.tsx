@@ -225,6 +225,9 @@ export default function InactiveMembers({ division, stats, activePlatoon, platoo
                                                                                     data: {
                                                                                         removal_reason: 'Member removed for inactivity',
                                                                                     },
+                                                                                    preserveScroll: true,
+                                                                                    onError: (errors) =>
+                                                                                        toast.error(errors.removal_reason, { duration: 10000 }),
                                                                                 });
                                                                         }}
                                                                     >
