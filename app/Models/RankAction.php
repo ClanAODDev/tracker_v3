@@ -24,11 +24,13 @@ class RankAction extends Model implements Commentable
     use HasReactions;
 
     protected $casts = [
-        'rank'        => Rank::class,
-        'approved_at' => 'datetime',
-        'accepted_at' => 'datetime',
-        'awarded_at'  => 'datetime',
-        'declined_at' => 'datetime',
+        'rank'                          => Rank::class,
+        'approved_at'                   => 'datetime',
+        'accepted_at'                   => 'datetime',
+        'awarded_at'                    => 'datetime',
+        'declined_at'                   => 'datetime',
+        'acceptance_sent_at'            => 'datetime',
+        'acceptance_expiry_notified_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -72,6 +74,18 @@ class RankAction extends Model implements Commentable
                         ->whereNull('declined_at');
                 });
         });
+    }
+
+    #[Scope]
+    protected function acceptanceExpired(Builder $query): void
+    {
+        $query->whereNotNull('approved_at')
+            ->whereNotNull('acceptance_sent_at')
+            ->where('acceptance_sent_at', '<=', now()->subMinutes(config('aod.rank.promotion_acceptance_mins')))
+            ->whereNull('accepted_at')
+            ->whereNull('declined_at')
+            ->whereNull('denied_at')
+            ->whereNull('acceptance_expiry_notified_at');
     }
 
     #[Scope]
@@ -120,6 +134,52 @@ class RankAction extends Model implements Commentable
     {
         return $this->rank->isPromotion($this->member->rank)
             && $this->rank->value > Rank::PRIVATE_FIRST_CLASS->value;
+    }
+
+    public function canForceAccept(): bool
+    {
+        return $this->isApproved()
+            && is_null($this->accepted_at)
+            && is_null($this->declined_at)
+            && is_null($this->denied_at)
+            && $this->rank->isPromotion($this->member->rank)
+            && (! $this->rank->isOfficer() || $this->awarded_at !== null);
+    }
+
+    public function markAcceptanceSent(): static
+    {
+        $this->update([
+            'acceptance_sent_at'            => now(),
+            'acceptance_expiry_notified_at' => null,
+        ]);
+
+        return $this;
+    }
+
+    public function clearAcceptanceSent(): static
+    {
+        $this->update(['acceptance_sent_at' => null]);
+
+        return $this;
+    }
+
+    public function markAcceptanceExpiryNotified(): static
+    {
+        $this->update(['acceptance_expiry_notified_at' => now()]);
+
+        return $this;
+    }
+
+    public function forceAccept(Member $acceptedBy): static
+    {
+        $this->accept();
+
+        $this->comment(
+            sprintf('Promotion accepted on behalf of the member by %s.', $acceptedBy->name),
+            $acceptedBy->user
+        );
+
+        return $this;
     }
 
     public function approve(): static
