@@ -4,6 +4,7 @@ use App\Console\Commands\ClanSnapshot;
 use App\Console\Commands\DivisionCensus;
 use App\Console\Commands\LeaderboardSnapshot;
 use App\Console\Commands\MemberSync;
+use App\Console\Commands\NotifyExpiredPromotionAcceptances;
 use App\Console\Commands\NotifyExpiringLeaves;
 use App\Jobs\CleanupTenureAwards;
 use App\Jobs\CleanupUnassignedLeaders;
@@ -34,6 +35,10 @@ Schedule::command(LeaderboardSnapshot::class)->weekly()
 Schedule::command(NotifyExpiringLeaves::class)->dailyAt('15:00')
     ->description('Notify division channels of leaves of absence expiring soon or just expired')
     ->when(fn () => scheduledTaskEnabled('tracker:notify-expiring-loas'));
+
+Schedule::command(NotifyExpiredPromotionAcceptances::class)->hourly()
+    ->description('Notify division officers of promotions whose acceptance link expired unanswered')
+    ->when(fn () => scheduledTaskEnabled('tracker:notify-expired-promotions'));
 
 Schedule::job(new ResetOrphanedUnitAssignments)->weekly()
     ->monitorName('reset-orphaned-unit-assignments')

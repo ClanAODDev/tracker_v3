@@ -1177,12 +1177,6 @@ parameters:
 			path: app/Notifications/Channel/NotifyDivisionBulkMemberTransfer.php
 
 		-
-			message: '#^PHPDoc tag @throws with type App\\Notifications\\Channel\\Exception is not subtype of Throwable$#'
-			identifier: throws.notThrowable
-			count: 1
-			path: app/Notifications/Channel/NotifyDivisionFailedPromotionAcceptance.php
-
-		-
 			message: '#^Call to function property_exists\(\) with \$this\(App\\Notifications\\Channel\\NotifyDivisionLoaExpired\) and ''alertSetting'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

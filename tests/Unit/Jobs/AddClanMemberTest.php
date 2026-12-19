@@ -5,10 +5,13 @@ namespace Tests\Unit\Jobs;
 use App\Enums\ForumGroup;
 use App\Jobs\AddClanMember;
 use App\Jobs\SyncDiscordMember;
+use App\Notifications\Channel\NotifyDivisionForumAddFailed;
+use App\Notifications\DM\NotifyAdderForumAddFailed;
 use App\Services\ForumProcedureService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -270,5 +273,78 @@ class AddClanMemberTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('not verified their email');
         $job->handle($this->procedureService);
+    }
+
+    #[Test]
+    public function a_forum_http_error_is_reported_as_such_instead_of_a_misleading_group_reason(): void
+    {
+        Http::fake(['*' => Http::response('<html>blocked</html>', 403)]);
+
+        $division = $this->createActiveDivision();
+        $member   = $this->createMember(['division_id' => $division->id]);
+
+        $this->procedureService->shouldReceive('getUser')
+            ->with($member->clan_id)
+            ->andReturn((object) ['usergroupid' => ForumGroup::AWAITING_MODERATION->value]);
+
+        try {
+            new AddClanMember($member, 12345)->handle($this->procedureService);
+            $this->fail('Expected a RuntimeException');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('HTTP 403', $exception->getMessage());
+            $this->assertStringNotContainsString('Reason:', $exception->getMessage());
+        }
+    }
+
+    #[Test]
+    public function an_eligible_group_is_not_blamed_when_the_forum_rejects_the_add(): void
+    {
+        Http::fake(['*' => Http::response('error_invalid_user', 200)]);
+
+        $division = $this->createActiveDivision();
+        $member   = $this->createMember(['division_id' => $division->id]);
+
+        $this->procedureService->shouldReceive('getUser')
+            ->with($member->clan_id)
+            ->andReturn((object) ['usergroupid' => ForumGroup::AWAITING_MODERATION->value]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('eligible group');
+        new AddClanMember($member, 12345)->handle($this->procedureService);
+    }
+
+    #[Test]
+    public function the_job_retries_with_backoff(): void
+    {
+        $member = $this->createMember(['division_id' => $this->createActiveDivision()->id]);
+        $job    = new AddClanMember($member, 12345);
+
+        $this->assertSame(4, $job->tries);
+        $this->assertNotEmpty($job->backoff());
+    }
+
+    #[Test]
+    public function final_failure_alerts_the_division_officers(): void
+    {
+        Notification::fake();
+        $division = $this->createActiveDivision();
+        $member   = $this->createMember(['division_id' => $division->id]);
+        $adder    = $this->createMember(['division_id' => $division->id]);
+
+        new AddClanMember($member, $adder->clan_id)->failed(new \RuntimeException('Failed to add member - HTTP 403'));
+
+        Notification::assertSentTo($division, NotifyDivisionForumAddFailed::class);
+    }
+
+    #[Test]
+    public function final_failure_without_a_division_alerts_the_person_who_added_them(): void
+    {
+        Notification::fake();
+        $member = $this->createMember(['division_id' => 0]);
+        $adder  = $this->createMember(['division_id' => $this->createActiveDivision()->id]);
+
+        new AddClanMember($member, $adder->clan_id)->failed(new \RuntimeException('has no division'));
+
+        Notification::assertSentTo($adder, NotifyAdderForumAddFailed::class);
     }
 }

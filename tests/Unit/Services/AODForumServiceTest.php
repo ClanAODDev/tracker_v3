@@ -85,7 +85,18 @@ class AODForumServiceTest extends TestCase
 
         $result = AODForumService::request('https://example.com/test');
 
-        $this->assertEquals('Error: Invalid user context', $result);
+        $this->assertEquals('Error: forum request failed', $result);
+    }
+
+    #[Test]
+    public function request_reports_the_http_status_when_the_forum_rejects_the_request()
+    {
+        Http::fake(['*' => Http::response('<html>blocked</html>', 403)]);
+
+        $result = AODForumService::request('https://example.com/test');
+
+        $this->assertEquals('Error: forum request failed (HTTP 403)', $result);
+        $this->assertTrue(AODForumService::isTransportError($result));
     }
 
     #[Test]

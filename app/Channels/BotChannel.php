@@ -3,6 +3,7 @@
 namespace App\Channels;
 
 use App\Notifications\Channel\NotifyAdminTicketCreated;
+use App\Notifications\Contracts\UndeliverableDirectMessage;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
@@ -58,6 +59,10 @@ class BotChannel
 
             if ($this->isUnknownMember($message['api_uri'], $context['response_status'] ?? null)) {
                 $this->logger->warning('BotChannel: member not found on Discord, skipping', $context);
+
+                if ($notification instanceof UndeliverableDirectMessage) {
+                    $notification->undeliverable('They are no longer in the Discord server, or the Discord account linked to the tracker is out of date.');
+                }
 
                 return;
             }
