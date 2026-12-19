@@ -110,6 +110,28 @@ class EditRankAction extends EditRecord
                         }
                     }),
 
+                Action::make('forceAccept')
+                    ->label('Force Accept')
+                    ->icon('heroicon-o-check-badge')
+                    ->color('danger')
+                    ->visible(fn (RankAction $action) => (auth()->user()->isDivisionLeader() || auth()->user()->can(Ability::ManageAllRankActions))
+                        && $action->canForceAccept()
+                    )
+                    ->requiresConfirmation()
+                    ->modalHeading('Force Accept Promotion')
+                    ->modalDescription('Use this only if the member is unavailable to accept. The promotion is accepted on their behalf and the new rank is applied now.')
+                    ->action(function (RankAction $action) {
+                        $action->refresh();
+
+                        if (! $action->canForceAccept()) {
+                            return;
+                        }
+
+                        $action->forceAccept(auth()->user()->member);
+
+                        UpdateRankForMember::dispatch($action);
+                    }),
+
                 Action::make('award')
                     ->icon('heroicon-o-trophy')
                     ->color('success')
