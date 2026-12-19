@@ -4,16 +4,21 @@ namespace App\Jobs;
 
 use App\Enums\ForumGroup;
 use App\Models\Member;
+use App\Notifications\Channel\NotifyDivisionForumAddFailed;
+use App\Notifications\DM\NotifyAdderForumAddFailed;
 use App\Services\AODForumService;
 use App\Services\ForumProcedureService;
+use App\Traits\RetryableJob;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 class AddClanMember implements ShouldQueue
 {
     use Queueable;
+    use RetryableJob;
 
     public function __construct(
         private readonly Member $member,
@@ -25,7 +30,9 @@ class AddClanMember implements ShouldQueue
         $this->member->loadMissing('division');
 
         if (! $this->member->division) {
-            throw new RuntimeException("Member {$this->member->clan_id} has no division assigned.");
+            $this->fail(new RuntimeException("Member {$this->member->clan_id} has no division assigned."));
+
+            return;
         }
 
         if ($this->member->discord_id && $this->member->discord) {
@@ -55,7 +62,9 @@ class AddClanMember implements ShouldQueue
                 division: $this->member->division->name
             );
         } catch (RuntimeException $e) {
-            $reason = $this->diagnoseFailure($procedureService);
+            $reason = AODForumService::isTransportError($e->getMessage())
+                ? null
+                : $this->diagnoseFailure($procedureService);
 
             throw new RuntimeException(
                 $e->getMessage() . ($reason ? " (Reason: {$reason})" : ''),
@@ -66,6 +75,36 @@ class AddClanMember implements ShouldQueue
         $procedureService->setUserDivision($this->member->clan_id, $this->member->division->name);
 
         SyncDiscordMember::dispatch($this->member);
+    }
+
+    public function failed($exception): void
+    {
+        $reason = $exception instanceof Throwable ? $exception->getMessage() : 'Unknown error';
+
+        Log::error('Adding member to the forum failed', [
+            'clan_id' => $this->member->clan_id,
+            'error'   => $reason,
+        ]);
+
+        $adder    = Member::where('clan_id', $this->admin_id)->first();
+        $division = $this->member->division;
+
+        if ($division) {
+            $division->notify(new NotifyDivisionForumAddFailed(
+                memberName: $this->member->name,
+                clanId: $this->member->clan_id,
+                adderName: $adder?->name,
+                reason: $reason,
+            ));
+
+            return;
+        }
+
+        $adder?->notify(new NotifyAdderForumAddFailed(
+            memberName: $this->member->name,
+            clanId: $this->member->clan_id,
+            reason: $reason,
+        ));
     }
 
     private function alreadyInClan(ForumProcedureService $procedureService): bool
@@ -93,6 +132,7 @@ class AddClanMember implements ShouldQueue
             return "Unknown forum group: {$profile->usergroupid}";
         }
 
-        return $group->recruitmentRejectionReason() ?? "User is in forum group: {$group->name}";
+        return $group->recruitmentRejectionReason()
+            ?? "Forum rejected the add although the account is in an eligible group ({$group->name})";
     }
 }
