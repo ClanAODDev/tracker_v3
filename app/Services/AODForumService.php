@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ForumGroup;
 use App\Models\Member;
 use Exception;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Log;
@@ -27,6 +28,13 @@ class AODForumService
     const ADD_TO_AOD = 'addaod';
 
     const CREATE_USER = 'newuser';
+
+    public const string TRANSPORT_ERROR = 'Error: forum request failed';
+
+    public static function isTransportError(string $message): bool
+    {
+        return str_contains($message, self::TRANSPORT_ERROR);
+    }
 
     public static function request(string $url, array $options = []): array|string
     {
@@ -51,9 +59,16 @@ class AODForumService
                 |> array_last(...);
 
         } catch (Exception $e) {
-            Log::error($e->getMessage());
+            $status = $e instanceof RequestException ? $e->response->status() : null;
 
-            return 'Error: Invalid user context';
+            Log::error('Forum request failed', [
+                'url'    => $url,
+                'action' => $options['do'] ?? null,
+                'status' => $status,
+                'error'  => $status ? "HTTP {$status}" : $e->getMessage(),
+            ]);
+
+            return self::TRANSPORT_ERROR . ($status ? " (HTTP {$status})" : '');
         }
 
         $json = $resp->json();
