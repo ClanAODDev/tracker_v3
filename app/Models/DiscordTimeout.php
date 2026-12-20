@@ -10,19 +10,11 @@ class DiscordTimeout extends Model
 {
     protected $fillable = ['discord_id', 'until'];
 
-    protected function casts(): array
-    {
-        return ['until' => 'datetime'];
-    }
+    protected $casts = ['until' => 'datetime'];
 
     #[Scope]
     protected function active(Builder $query): void
     {
         $query->where('until', '>', now());
-    }
-
-    public function isActive(): bool
-    {
-        return $this->until->isFuture();
     }
 }
