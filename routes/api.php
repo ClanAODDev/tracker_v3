@@ -3,6 +3,7 @@
 use App\Http\Controllers\API\DivisionApplicationApiController;
 use App\Http\Controllers\API\TicketApiController;
 use App\Http\Controllers\API\v1\ClanController;
+use App\Http\Controllers\API\v1\DiscordTimeoutController;
 use App\Http\Controllers\API\v1\DivisionController;
 use App\Http\Controllers\API\v1\FallenMemberController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,10 @@ Route::prefix('v1')->name('v1.')->group(function () {
     Route::controller(FallenMemberController::class)->middleware('abilities:clan:read')->group(function () {
         Route::get('fallen-members', 'index')->name('fallen_members');
     });
+
+    Route::post('discord-timeouts', [DiscordTimeoutController::class, 'store'])
+        ->middleware('abilities:discord:timeout')
+        ->name('discord_timeouts.store');
 
     Route::controller(DivisionController::class)->prefix('divisions')->name('divisions.')->group(function () {
         Route::middleware('abilities:division:read')->group(function () {

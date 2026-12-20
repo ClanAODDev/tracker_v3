@@ -80,7 +80,7 @@ final class ApiTokenGenerationTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('developer/index')
                 ->where('availableScopes', fn ($scopes) => collect($scopes)->pluck('value')->all() === [
-                    'clan:read', 'division:read', 'division:read-advanced', 'division:write',
+                    'clan:read', 'division:read', 'division:read-advanced', 'division:write', 'discord:timeout',
                 ]));
     }
 
