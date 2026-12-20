@@ -232,6 +232,19 @@ class DiscordAuthTest extends TestCase
     }
 
     #[Test]
+    public function discord_sign_in_marks_the_session_as_discord(): void
+    {
+        $member = Member::factory()->create(['discord_id' => '700700706']);
+        User::factory()->create(['member_id' => $member->id, 'discord_id' => '700700706']);
+
+        $this->mockDiscordUser(['id' => '700700706']);
+
+        $this->get(route('auth.discord.callback'));
+
+        $this->assertSame('discord', session('auth_via'));
+    }
+
+    #[Test]
     public function an_expired_timeout_no_longer_blocks_discord_sign_in(): void
     {
         $member = Member::factory()->create(['discord_id' => '700700705']);

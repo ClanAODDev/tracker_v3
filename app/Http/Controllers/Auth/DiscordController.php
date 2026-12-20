@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\AOD\ClanForumPermissions;
 use App\Enums\Ability;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EndTimedOutDiscordSessions;
 use App\Http\Requests\Auth\DiscordRegistrationRequest;
 use App\Models\Division;
 use App\Models\DivisionApplication;
@@ -259,6 +260,7 @@ class DiscordController extends Controller
     {
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
+        session([EndTimedOutDiscordSessions::SESSION_KEY => EndTimedOutDiscordSessions::DISCORD]);
 
         if ($avatarHash !== null && $avatarHash !== $user->discord_avatar) {
             $user->update(['discord_avatar' => $avatarHash]);
@@ -310,6 +312,7 @@ class DiscordController extends Controller
 
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
+        session([EndTimedOutDiscordSessions::SESSION_KEY => EndTimedOutDiscordSessions::DISCORD]);
 
         $this->forumPermissions->handleAccountRoles($member->clan_id);
 
@@ -344,6 +347,7 @@ class DiscordController extends Controller
 
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
+        session([EndTimedOutDiscordSessions::SESSION_KEY => EndTimedOutDiscordSessions::DISCORD]);
 
         if ($avatarHash !== null) {
             session(['discord_avatar_hash' => $avatarHash]);
