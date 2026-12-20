@@ -48,6 +48,8 @@ export interface OrgNode {
     rankColor?: string;
     handle?: string | null;
     leader?: { clanId: number; name: string; rankName: string; rankColor: string; handle?: string | null };
+    roster?: boolean;
+    leaderTitle?: string;
     children?: OrgNode[];
 }
 
@@ -57,6 +59,12 @@ export interface SearchMatch {
     rankName?: string;
     rankColor?: string;
     handle?: string | null;
+}
+
+/** Edit mode: members and drop targets get data attributes, and pressing a member calls onPick. */
+export interface EditConfig {
+    /** Return true to take over the gesture; the chart then stops panning. */
+    onPick(event: PointerEvent, clanId: number): boolean;
 }
 
 export interface OrgChartHandle {
@@ -70,6 +78,8 @@ export interface OrgChartHandle {
     setSearch(term: string): SearchMatch[];
     focusNode(id: string): void;
     resize(): void;
+    setEditing(config: EditConfig | null): void;
+    setData(tree: OrgNode): void;
     destroy(): void;
 }
 
@@ -154,6 +164,9 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
     let showHandles = false;
     let searchTerm = '';
     let root: any;
+    let editConfig: EditConfig | null = null;
+    let savedCollapsed: Set<string> | null = null;
+    let destroyed = false;
 
     const nodeWidth = () => (isMobile ? LAYOUT.MOBILE_NODE_WIDTH : LAYOUT.NODE_WIDTH);
     const logoSize = () => (isMobile ? LAYOUT.MOBILE_LOGO_SIZE : LAYOUT.LOGO_SIZE);
@@ -396,13 +409,36 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
         }
     }
 
+    /** Nearest platoon, squad or roster ancestor (or self): the unit a node belongs to. */
+    function unitOfNode(d: any): number | null {
+        for (let node = d; node; node = node.parent) {
+            const match = /^(platoon|squad|roster)-(\d+)$/.exec(node.data.id);
+            if (match) return Number(match[2]);
+        }
+        return null;
+    }
+
+    function applyEditing(ng: any, d: any) {
+        const data = d.data;
+        const unitId = unitOfNode(d);
+        const editing = editConfig !== null;
+        const movable = editing && data.type === 'member' && data.clanId != null;
+        // Leader boxes take no drops. A squad's leader box is its whole group; a platoon's is its rect.
+        const leaderBox = editing && (data.type === 'platoon' || data.type === 'squad') && !data.roster;
+        ng.attr('data-member-id', movable ? data.clanId : null)
+            .attr('data-drop-unit', editing && unitId !== null ? unitId : null)
+            .style('cursor', movable ? 'grab' : null);
+        ng.select('rect:not(.edit-backdrop)').attr('data-drop-none', leaderBox ? '' : null);
+    }
+
     function renderNode(ng: any, d: any, colors: any) {
         const hl = isHighlighted(d.data);
         ng.classed('highlighted', hl);
         paintNode(ng, d, colors);
+        applyEditing(ng, d);
         if (!hl) return;
 
-        const box = ng.select('rect');
+        const box = ng.select('rect:not(.edit-backdrop)');
         if (box.empty()) return;
         const bx = +box.attr('x');
         const by = +box.attr('y');
@@ -551,6 +587,34 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
             const isCollapsible = data.children?.length > 0;
             const isCollapsed = collapsed.has(data.id);
             const leaderColor = data.leader ? data.leader.rankColor : null;
+            if (editConfig !== null && !data.roster) {
+                // The squad's drop area: its leader box and members, drawn behind them.
+                const pad = 6;
+                let left = -w / 2;
+                let right = w / 2;
+                let top = -height / 2 - 24; // room for the squad name above the box, clear of the platoon leader box
+                let bottom = height / 2 + 22; // room for the collapsed count below it
+                d.descendants().forEach((n: any) => {
+                    if (n === d) return;
+                    const dx = n.x - d.x;
+                    const dy = n.y - d.y;
+                    left = Math.min(left, dx - w / 2);
+                    right = Math.max(right, dx + w / 2);
+                    top = Math.min(top, dy - LAYOUT.NODE_HEIGHT / 2);
+                    bottom = Math.max(bottom, dy + LAYOUT.NODE_HEIGHT / 2);
+                });
+                ng.append('rect')
+                    .attr('class', 'edit-backdrop')
+                    .attr('x', left - pad)
+                    .attr('y', top - pad)
+                    .attr('width', right - left + pad * 2)
+                    .attr('height', bottom - top + pad * 2)
+                    .attr('rx', 8)
+                    .attr('fill', colors.bgDark)
+                    .attr('fill-opacity', 0.35)
+                    .attr('stroke', colors.border)
+                    .attr('stroke-dasharray', '5 3');
+            }
             ng.append('text')
                 .attr('y', -height / 2 - 12)
                 .attr('text-anchor', 'middle')
@@ -568,6 +632,7 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
                 .attr('fill', leaderColor ? rankFill(leaderColor, colors, 0.12) : colors.bgDark)
                 .attr('stroke', leaderColor || colors.border)
                 .attr('stroke-opacity', 0.4)
+                .attr('stroke-dasharray', editConfig !== null && data.roster ? '5 3' : null)
                 .style('cursor', isCollapsible ? 'pointer' : 'default')
                 .on('click', () => isCollapsible && toggleNode(d));
             if (data.leader) renderLeaderContent(ng, data.leader, colors, { fontSize: '11px', handleFontSize: FONT.HANDLE_SMALL });
@@ -781,6 +846,13 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
     };
     window.addEventListener('resize', onResize);
 
+    const onPointerDown = (event: PointerEvent) => {
+        if (!editConfig || event.button !== 0) return;
+        const member = (event.target as Element).closest?.('[data-member-id]');
+        if (member && editConfig.onPick(event, Number(member.getAttribute('data-member-id')))) event.preventDefault();
+    };
+    svgEl.addEventListener('pointerdown', onPointerDown);
+
     return {
         zoomIn: () => svg.transition().call(zoom.scaleBy as any, 1.3),
         zoomOut: () => svg.transition().call(zoom.scaleBy as any, 0.7),
@@ -841,8 +913,30 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
         },
         focusNode,
         resize: onResize,
+        setEditing: (config) => {
+            if (destroyed) return;
+            if (config && !editConfig) {
+                savedCollapsed = new Set(collapsed);
+                collapsed.clear();
+            } else if (!config && savedCollapsed) {
+                collapsed.clear();
+                savedCollapsed.forEach((id) => collapsed.add(id));
+                savedCollapsed = null;
+            }
+            editConfig = config;
+            if (root) update(root);
+        },
+        setData: (tree) => {
+            if (destroyed) return;
+            root = d3.hierarchy(tree as any);
+            root.x0 = 0;
+            root.y0 = 0;
+            update(root);
+        },
         destroy: () => {
+            destroyed = true;
             window.removeEventListener('resize', onResize);
+            svgEl.removeEventListener('pointerdown', onPointerDown);
             svg.selectAll('*').remove();
         },
     };

@@ -1,0 +1,157 @@
+<?php
+
+namespace Tests\Feature\Controllers;
+
+use App\Services\Units\OrgChartEditor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+use Tests\Traits\CreatesDivisions;
+use Tests\Traits\CreatesMembers;
+
+class DivisionOrgChartUpdateTest extends TestCase
+{
+    use CreatesDivisions;
+    use CreatesMembers;
+    use RefreshDatabase;
+
+    #[Test]
+    public function an_officer_gets_an_editor_payload(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $this->createPlatoon($division);
+
+        $this->actingAs($officer)
+            ->get(route('division.structure', $division->slug))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('editor.saveUrl', route('division.structure.update', $division->slug))
+                ->where('editor.full', true)
+                ->has('editor.units')
+                ->has('editor.members'));
+    }
+
+    #[Test]
+    public function a_regular_member_gets_no_editor_payload(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $this->createPlatoon($division);
+        $member = $this->createMemberWithUser(['division_id' => $division->id]);
+
+        $this->actingAs($member)
+            ->get(route('division.structure', $division->slug))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('editor', null));
+    }
+
+    #[Test]
+    public function an_officer_can_move_an_unassigned_member_into_a_unit(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['member_id' => $member->id, 'unit_id' => $platoon->id]],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($platoon->id, $member->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_stale_chart_is_refused_and_nothing_moves(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $other    = $this->createPlatoon($division);
+        $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => $platoon->id]);
+        $version  = $this->version($division);
+
+        $member->update(['unit_id' => $other->id]);
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $version,
+                'moves'   => [['member_id' => $member->id, 'unit_id' => null]],
+            ])
+            ->assertSessionHasErrors('structure');
+
+        $this->assertSame($other->id, $member->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_platoon_leader_can_only_move_people_within_their_platoon(): void
+    {
+        $officer    = $this->createOfficer();
+        $division   = $officer->member->division;
+        $mine       = $this->createPlatoon($division);
+        $theirs     = $this->createPlatoon($division);
+        $mySquad    = $this->createSquad($mine);
+        $theirSquad = $this->createSquad($theirs);
+        $leader     = $this->createMemberWithUser(['division_id' => $division->id, 'unit_id' => $mine->id]);
+        $this->makeLeader($leader, $mine);
+        $grunt = $this->createMember(['division_id' => $division->id, 'unit_id' => $mySquad->id]);
+        $url   = route('division.structure.update', $division->slug);
+
+        $this->actingAs($leader)
+            ->post($url, [
+                'version' => $this->version($division),
+                'moves'   => [['member_id' => $grunt->id, 'unit_id' => $theirSquad->id]],
+            ])
+            ->assertSessionHasErrors('structure');
+        $this->assertSame($mySquad->id, $grunt->fresh()->unit_id);
+
+        $this->actingAs($leader)
+            ->post($url, [
+                'version' => $this->version($division),
+                'moves'   => [['member_id' => $grunt->id, 'unit_id' => $mine->id]],
+            ])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($mine->id, $grunt->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_unit_leader_cannot_be_moved(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $leader   = $this->createPlatoonLeader($platoon, ['division_id' => $division->id]);
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['member_id' => $leader->id, 'unit_id' => null]],
+            ])
+            ->assertSessionHasErrors('structure');
+
+        $this->assertSame($platoon->id, $leader->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_regular_member_cannot_save(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $member   = $this->createMemberWithUser(['division_id' => $division->id]);
+
+        $this->actingAs($member)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['member_id' => $member->member->id, 'unit_id' => $platoon->id]],
+            ])
+            ->assertForbidden();
+    }
+
+    private function version($division): string
+    {
+        return app(OrgChartEditor::class)->fingerprint($division);
+    }
+}

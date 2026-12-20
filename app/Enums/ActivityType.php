@@ -35,6 +35,7 @@ enum ActivityType: int
     case CREATED_UNIT      = 29;
     case UPDATED_UNIT      = 30;
     case DELETED_UNIT      = 31;
+    case STRUCTURE_MOVE    = 32;
 
     public function label(): string
     {
@@ -70,6 +71,7 @@ enum ActivityType: int
             self::CREATED_UNIT      => 'Created unit',
             self::UPDATED_UNIT      => 'Updated unit',
             self::DELETED_UNIT      => 'Deleted unit',
+            self::STRUCTURE_MOVE    => 'Division structure',
         };
     }
 

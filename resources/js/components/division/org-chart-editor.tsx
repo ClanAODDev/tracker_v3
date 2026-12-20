@@ -1,0 +1,353 @@
+import { router } from '@inertiajs/react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { type OrgChartHandle, type OrgNode } from '@/lib/org-chart';
+import { cn } from '@/lib/utils';
+
+export interface EditorUnit {
+    id: number;
+    parentId: number | null;
+    name: string;
+    levelLabel: string;
+    leaderTitle: string;
+    leaderMemberId: number | null;
+    canReceive: boolean;
+}
+
+export interface EditorMember {
+    id: number;
+    clanId: number;
+    name: string;
+    handle: string | null;
+    rankName: string;
+    rankColor: string;
+    unitId: number | null;
+    movable: boolean;
+}
+
+export interface StructureEditorData {
+    version: string;
+    saveUrl: string;
+    full: boolean;
+    units: EditorUnit[];
+    members: EditorMember[];
+}
+
+interface Props {
+    editor: StructureEditorData;
+    baseTree: OrgNode;
+    chart: OrgChartHandle | null;
+    onDone: () => void;
+}
+
+type Target = { kind: 'unit'; unitId: number } | { kind: 'unassigned' };
+
+interface Drop {
+    label: string;
+    ok: boolean;
+    drop?: () => void;
+}
+
+const isUnit = (node: OrgNode) => (node.type === 'platoon' || node.type === 'squad') && !node.roster;
+const unitIdOf = (node: OrgNode) => Number(/-(\d+)$/.exec(node.id)?.[1]);
+
+/** The member's unit in the draft (moves override the saved unit). */
+function currentUnit(member: EditorMember, moved: Record<number, number | null>) {
+    return member.id in moved ? moved[member.id] : member.unitId;
+}
+
+/**
+ * The chart tree rebuilt from the draft: unit rosters and leaders follow the draft,
+ * the unit shape stays the same, and unassigned members appear in a root roster.
+ */
+export function draftTree(
+    base: OrgNode,
+    members: EditorMember[],
+    unitOf: (member: EditorMember) => number | null,
+    leaderOf: (unitId: number) => EditorMember | undefined,
+): OrgNode {
+    const unitIds: number[] = [];
+    const walk = (node: OrgNode) => {
+        if (isUnit(node)) unitIds.push(unitIdOf(node));
+        node.children?.forEach(walk);
+    };
+    walk(base);
+
+    const leaderByUnit = new Map<number, EditorMember>();
+    unitIds.forEach((id) => {
+        const leader = leaderOf(id);
+        if (leader) leaderByUnit.set(id, leader);
+    });
+    const leaderIds = new Set([...leaderByUnit.values()].map((m) => m.id));
+
+    const rosters = new Map<number, EditorMember[]>();
+    const unassigned: EditorMember[] = [];
+    for (const member of members) {
+        if (leaderIds.has(member.id)) continue;
+        const unit = unitOf(member);
+        if (unit === null) unassigned.push(member);
+        else rosters.set(unit, [...(rosters.get(unit) ?? []), member]);
+    }
+
+    const asMember = (m: EditorMember): OrgNode => ({
+        id: `member-${m.clanId}`,
+        clanId: m.clanId,
+        name: m.name,
+        type: 'member',
+        rankName: m.rankName,
+        rankColor: m.rankColor,
+        handle: m.handle,
+    });
+
+    const rebuild = (node: OrgNode): OrgNode => {
+        if (isUnit(node)) {
+            const id = unitIdOf(node);
+            const own = rosters.get(id) ?? [];
+            // A squad's members are its direct children (the chart draws its dashed box around them).
+            // A platoon's own members sit in a roster box above its squads.
+            const children: OrgNode[] = node.type === 'squad' ? own.map(asMember) : [];
+            if (node.type === 'platoon') {
+                if (own.length > 0) {
+                    children.push({
+                        id: `roster-${id}`,
+                        name: 'Members',
+                        type: 'squad',
+                        roster: true,
+                        leaderTitle: '',
+                        children: own.map(asMember),
+                    });
+                }
+                children.push(...(node.children ?? []).filter(isUnit).map(rebuild));
+            }
+            const leader = leaderByUnit.get(id);
+            const leaderNode = leader && {
+                clanId: leader.clanId,
+                name: leader.name,
+                rankName: leader.rankName,
+                rankColor: leader.rankColor,
+                handle: leader.handle,
+            };
+            return { ...node, leader: leaderNode || undefined, children: children.length > 0 ? children : undefined };
+        }
+        if (!node.children) return node;
+        return { ...node, children: node.children.filter((child) => !child.roster).map(rebuild) };
+    };
+
+    const tree = rebuild(base);
+    if (unassigned.length === 0) return tree;
+    const roster: OrgNode = { id: 'roster', name: 'Members', type: 'squad', roster: true, leaderTitle: '', children: unassigned.map(asMember) };
+    return { ...tree, children: [...(tree.children ?? []), roster] };
+}
+
+/** The drop target under a pointer, from the chart's and strip's data attributes. */
+function targetAt(x: number, y: number): Target | null {
+    for (const el of document.elementsFromPoint(x, y)) {
+        const hit = el.closest('[data-drop-none],[data-drop-unit],[data-drop-unassigned]');
+        if (!hit) continue;
+        if (hit.hasAttribute('data-drop-none')) return null;
+        if (hit.hasAttribute('data-drop-unit')) return { kind: 'unit', unitId: Number(hit.getAttribute('data-drop-unit')) };
+        return { kind: 'unassigned' };
+    }
+    return null;
+}
+
+/** Follows a pointer drag with a small label, then runs the drop under the pointer on release. */
+function trackDrag(start: PointerEvent, name: string, hover: (x: number, y: number) => Drop | null) {
+    const { clientX: x0, clientY: y0 } = start;
+    let ghost: HTMLDivElement | null = null;
+
+    const onMove = (e: PointerEvent) => {
+        if (!ghost) {
+            if (Math.hypot(e.clientX - x0, e.clientY - y0) < 5) return;
+            ghost = document.createElement('div');
+            ghost.className = 'pointer-events-none fixed top-0 left-0 z-50 rounded-md border border-border bg-popover px-2 py-1 text-xs shadow-lg';
+            document.body.append(ghost);
+        }
+        const drop = hover(e.clientX, e.clientY);
+        ghost.textContent = drop ? `${name} → ${drop.label}` : name;
+        ghost.classList.toggle('text-destructive', drop !== null && !drop.ok);
+        ghost.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 12}px)`;
+    };
+
+    const stop = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', stop);
+        ghost?.remove();
+    };
+
+    const onUp = (e: PointerEvent) => {
+        const drop = ghost ? hover(e.clientX, e.clientY) : null;
+        stop();
+        if (drop?.ok) drop.drop?.();
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', stop);
+}
+
+function MemberChip({ member, onPick }: { member: EditorMember; onPick: (event: PointerEvent) => boolean }) {
+    return (
+        <div
+            onPointerDown={(e) => {
+                if (e.button === 0 && onPick(e.nativeEvent)) e.preventDefault();
+            }}
+            className={cn(
+                'flex items-center gap-2 rounded border border-border bg-background px-2 py-1 text-sm',
+                member.movable ? 'cursor-grab hover:bg-accent' : 'opacity-70',
+            )}
+        >
+            <span className="rank-ink shrink-0 text-xs" style={{ '--rank-color': member.rankColor } as CSSProperties}>
+                {member.rankName}
+            </span>
+            <span className="truncate">{member.name}</span>
+        </div>
+    );
+}
+
+export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
+    // Draft state only: nothing is saved until "Save changes".
+    const [moved, setMoved] = useState<Record<number, number | null>>({});
+    const [error, setError] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        setMoved({});
+        setError(null);
+    }, [editor]);
+
+    const membersById = useMemo(() => new Map(editor.members.map((m) => [m.id, m])), [editor.members]);
+    const membersByClan = useMemo(() => new Map(editor.members.map((m) => [m.clanId, m])), [editor.members]);
+    const unitsById = useMemo(() => new Map(editor.units.map((u) => [u.id, u])), [editor.units]);
+
+    // Each unit's leader. Leaders are never moved, so this is the saved leader.
+    const leaderOf = useMemo(() => {
+        const map = new Map<number, number>();
+        editor.units.forEach((u) => {
+            if (u.leaderMemberId !== null) map.set(u.id, u.leaderMemberId);
+        });
+        return map;
+    }, [editor.units]);
+    const leaderIds = useMemo(() => new Set(leaderOf.values()), [leaderOf]);
+    const unassigned = editor.members.filter((m) => currentUnit(m, moved) === null && !leaderIds.has(m.id));
+
+    const draft = useMemo(
+        () =>
+            draftTree(
+                baseTree,
+                editor.members,
+                (m) => currentUnit(m, moved),
+                (unitId) => {
+                    const id = leaderOf.get(unitId);
+                    return id === undefined ? undefined : membersById.get(id);
+                },
+            ),
+        [baseTree, editor.members, moved, leaderOf, membersById],
+    );
+
+    function place(memberId: number, unitId: number | null) {
+        const member = membersById.get(memberId);
+        if (!member?.movable || leaderIds.has(memberId)) return;
+        if (unitId === null ? !editor.full : !unitsById.get(unitId)?.canReceive) return;
+        setMoved((prev) => ({ ...prev, [memberId]: unitId }));
+    }
+
+    function dropFor(member: EditorMember, target: Target): Drop | null {
+        if (target.kind === 'unassigned') {
+            const ok = editor.full && member.movable && currentUnit(member, moved) !== null;
+            return { label: ok ? 'Unassigned' : 'Not allowed', ok, drop: () => place(member.id, null) };
+        }
+        const unit = unitsById.get(target.unitId);
+        if (!unit) return null;
+        const ok = unit.canReceive && member.movable && currentUnit(member, moved) !== unit.id;
+        return { label: ok ? `Move to ${unit.name}` : `${unit.name}: not allowed`, ok, drop: () => place(member.id, unit.id) };
+    }
+
+    function beginDrag(event: PointerEvent, clanId: number): boolean {
+        const member = membersByClan.get(clanId);
+        if (!member?.movable || leaderIds.has(member.id)) return false;
+        trackDrag(event, member.name, (x, y) => {
+            const target = targetAt(x, y);
+            return target ? dropFor(member, target) : null;
+        });
+        return true;
+    }
+
+    // The chart calls the latest beginDrag, so its listeners never hold stale state.
+    const beginRef = useRef(beginDrag);
+    useEffect(() => {
+        beginRef.current = beginDrag;
+    });
+
+    useEffect(() => {
+        if (!chart) return;
+        chart.setEditing({ onPick: (event, clanId) => beginRef.current(event, clanId) });
+        return () => {
+            chart.setEditing(null);
+            chart.setData(baseTree);
+        };
+    }, [chart, baseTree]);
+
+    useEffect(() => {
+        chart?.setData(draft);
+    }, [chart, draft]);
+
+    const moves = Object.entries(moved)
+        .map(([memberId, unitId]) => ({ member_id: Number(memberId), unit_id: unitId }))
+        .filter((move) => move.unit_id !== (membersById.get(move.member_id)?.unitId ?? null));
+    const pending = moves.length;
+
+    function save() {
+        setSaving(true);
+        setError(null);
+        router.post(
+            editor.saveUrl,
+            { version: editor.version, moves },
+            {
+                preserveScroll: true,
+                onSuccess: onDone,
+                onError: (errors) => setError(errors.structure ?? 'Could not save these changes.'),
+                onFinish: () => setSaving(false),
+            },
+        );
+    }
+
+    return (
+        <>
+            <div className="border-b border-border bg-card/60">
+                <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-2 px-6 py-3">
+                    <p className="mr-auto text-sm text-muted-foreground">
+                        {editor.full
+                            ? "Drag members into a squad's dashed box or onto the Unassigned strip. Leaders can't be moved."
+                            : 'Drag members between the units you lead.'}{' '}
+                        Nothing is saved until you click Save.
+                    </p>
+                    {error && <p className="text-sm text-destructive">{error}</p>}
+                    <span className="text-xs text-muted-foreground">{pending} pending</span>
+                    <Button variant="outline" size="sm" onClick={onDone} disabled={saving}>
+                        Cancel
+                    </Button>
+                    <Button size="sm" onClick={save} disabled={pending === 0 || saving}>
+                        {saving ? 'Saving…' : 'Save changes'}
+                    </Button>
+                </div>
+            </div>
+
+            <div className="mx-auto w-full max-w-7xl px-6 pt-4">
+                <div
+                    data-drop-unassigned={editor.full ? '' : undefined}
+                    className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border bg-card p-3"
+                >
+                    <span className="text-sm font-medium">Unassigned ({unassigned.length})</span>
+                    {unassigned.map((m) => (
+                        <MemberChip key={m.id} member={m} onPick={(event) => beginDrag(event, m.clanId)} />
+                    ))}
+                    {unassigned.length === 0 && <span className="text-xs text-muted-foreground">Everyone is assigned.</span>}
+                    {!editor.full && <span className="text-xs text-muted-foreground">Only division leadership can assign these members.</span>}
+                </div>
+            </div>
+        </>
+    );
+}
