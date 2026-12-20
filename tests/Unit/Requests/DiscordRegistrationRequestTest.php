@@ -25,6 +25,24 @@ class DiscordRegistrationRequestTest extends TestCase
     }
 
     #[Test]
+    public function username_shorter_than_four_characters_is_rejected()
+    {
+        foreach (['AL', 'Cam', 'Ryn'] as $username) {
+            $validator = $this->validateUsername($username);
+
+            $this->assertTrue($validator->errors()->has('username'), $username);
+        }
+    }
+
+    #[Test]
+    public function username_of_four_characters_is_allowed()
+    {
+        $validator = $this->validateUsername('Ryno');
+
+        $this->assertFalse($validator->errors()->has('username'));
+    }
+
+    #[Test]
     public function username_starting_with_tr_is_allowed()
     {
         $validator = $this->validateUsername('Travis');
