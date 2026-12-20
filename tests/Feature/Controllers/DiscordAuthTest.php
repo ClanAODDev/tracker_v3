@@ -1037,6 +1037,47 @@ class DiscordAuthTest extends TestCase
     }
 
     #[Test]
+    public function discord_registration_keeps_date_of_birth_unset_when_forum_creation_fails_so_a_retry_creates_the_account(): void
+    {
+        $division = Division::factory()->create(['active' => true]);
+        Member::factory()->create([
+            'division_id' => $division->id,
+            'position'    => Position::COMMANDING_OFFICER,
+            'clan_id'     => 12345,
+        ]);
+
+        $forumServiceMock = Mockery::mock(AODForumService::class);
+        $forumServiceMock->shouldReceive('userExists')->andReturn(false);
+        $forumServiceMock->shouldReceive('getUserByEmail')->andReturn(null);
+        $forumServiceMock->shouldReceive('createForumAccount')->once()->andReturn(['success' => false, 'error' => 'HTTP 400: too short']);
+        $forumServiceMock->shouldReceive('createForumAccount')->once()->andReturn(['success' => true]);
+        $this->app->instance(AODForumService::class, $forumServiceMock);
+
+        $user = User::factory()->pending()->create([
+            'discord_id'     => '123456789',
+            'date_of_birth'  => null,
+            'forum_password' => null,
+        ]);
+
+        $payload = [
+            'username'              => 'TestRecruit',
+            'date_of_birth'         => '2000-01-15',
+            'password'              => 'password123',
+            'password_confirmation' => 'password123',
+            'division_id'           => $division->id,
+        ];
+
+        $this->actingAs($user)->post(route('auth.discord.register'), $payload)
+            ->assertSessionHasErrors('username');
+        $this->assertNull($user->fresh()->date_of_birth);
+
+        $this->actingAs($user->fresh())->post(route('auth.discord.register'), $payload)
+            ->assertSessionHasNoErrors();
+        $this->assertNotNull($user->fresh()->date_of_birth);
+        $this->assertNull($user->fresh()->forum_password);
+    }
+
+    #[Test]
     public function discord_registration_clears_forum_password_when_forum_account_created(): void
     {
         $division = Division::factory()->create(['active' => true]);

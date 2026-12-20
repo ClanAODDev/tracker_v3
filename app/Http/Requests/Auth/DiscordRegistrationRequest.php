@@ -83,7 +83,6 @@ class DiscordRegistrationRequest extends FormRequest
 
         $user->update([
             'name'           => $this->validated('username'),
-            'date_of_birth'  => $this->validated('date_of_birth'),
             'forum_password' => $this->validated('password'),
         ]);
 
@@ -91,7 +90,10 @@ class DiscordRegistrationRequest extends FormRequest
 
         $this->handleForumAccount($user, $division, $isFirstSubmission);
 
-        $user->update(['pending_division_id' => $division->id]);
+        $user->update([
+            'date_of_birth'       => $this->validated('date_of_birth'),
+            'pending_division_id' => $division->id,
+        ]);
 
         if ($isFirstSubmission && ! $division->settings()->get('application_required', false)) {
             $division->notify(new NotifyDivisionPendingDiscordRegistration($user));
