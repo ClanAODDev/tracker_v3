@@ -23,7 +23,7 @@ class DiscordRegistrationRequest extends FormRequest
     {
         return [
             'username' => [
-                'required', 'string', 'max:50', 'regex:/^[a-zA-Z0-9_]+$/',
+                'required', 'string', 'min:4', 'max:50', 'regex:/^[a-zA-Z0-9_]+$/',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (str_starts_with(strtolower($value), 'aod_')) {
                         $fail('Username cannot begin with "AOD_".');
@@ -70,6 +70,7 @@ class DiscordRegistrationRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'username.min'         => 'Username must be at least 4 characters.',
             'username.regex'       => 'Username may only contain letters, numbers, and underscores.',
             'date_of_birth.after'  => 'Please provide a valid date of birth.',
             'date_of_birth.before' => 'You must be at least 13 years old to join.',
@@ -83,7 +84,6 @@ class DiscordRegistrationRequest extends FormRequest
 
         $user->update([
             'name'           => $this->validated('username'),
-            'date_of_birth'  => $this->validated('date_of_birth'),
             'forum_password' => $this->validated('password'),
         ]);
 
@@ -91,7 +91,10 @@ class DiscordRegistrationRequest extends FormRequest
 
         $this->handleForumAccount($user, $division, $isFirstSubmission);
 
-        $user->update(['pending_division_id' => $division->id]);
+        $user->update([
+            'date_of_birth'       => $this->validated('date_of_birth'),
+            'pending_division_id' => $division->id,
+        ]);
 
         if ($isFirstSubmission && ! $division->settings()->get('application_required', false)) {
             $division->notify(new NotifyDivisionPendingDiscordRegistration($user));

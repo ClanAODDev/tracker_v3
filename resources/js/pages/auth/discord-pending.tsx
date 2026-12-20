@@ -141,7 +141,7 @@ function RegisterForm({ divisions, email, defaultUsername, preview, previewDivis
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Forum username *" error={form.errors.username} hint="Letters, numbers, and underscores only.">
+                        <Field label="Forum username *" error={form.errors.username} hint="At least 4 characters. Letters, numbers, and underscores only.">
                             <Input value={form.data.username} onChange={(e) => form.setData('username', e.target.value)} maxLength={50} required />
                         </Field>
                         <Field label="Email" hint="From your Discord account.">

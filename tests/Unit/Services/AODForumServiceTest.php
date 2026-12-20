@@ -226,4 +226,27 @@ class AODForumServiceTest extends TestCase
                 && str_contains($request->url(), 'include_ranks=1');
         });
     }
+
+    #[Test]
+    public function create_forum_account_returns_the_forums_own_error_text()
+    {
+        Http::fake(['*' => Http::response(
+            '<html><head><style>body{color:red}</style></head><body><h1>Error</h1><p>The username you entered is too short.</p></body></html>',
+            400
+        )]);
+
+        $result = AODForumService::createForumAccount(
+            impersonatingMemberId: 12345,
+            username: 'Ryn',
+            email: 'ryn@example.com',
+            dateOfBirth: '2000-01-15',
+            password: 'password123',
+            discordId: '123456789',
+        );
+
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('HTTP 400', $result['error']);
+        $this->assertStringContainsString('The username you entered is too short.', $result['error']);
+        $this->assertStringNotContainsString('color:red', $result['error']);
+    }
 }

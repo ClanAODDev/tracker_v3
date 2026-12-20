@@ -151,7 +151,11 @@ class AODForumService
             return ['success' => true];
         }
 
-        $error = is_string($response) ? $response : 'Unknown error';
+        $error = match (true) {
+            is_string($response)      => $response,
+            isset($response['error']) => (string) $response['error'],
+            default                   => 'Unknown error',
+        };
 
         if (str_contains($error, 'invalid_user_specified')) {
             $error = "Forum rejected the request (invalid_user_specified). The username '{$username}' may already be taken, or the impersonating user ({$impersonatingMemberId}) may be invalid.";
@@ -188,10 +192,29 @@ class AODForumService
 
             return trim($clean);
         } catch (Exception $e) {
-            Log::error('Forum POST request failed: ' . $e->getMessage());
+            $error = $e instanceof RequestException
+                ? self::forumErrorText($e->response->body(), $e->response->status())
+                : $e->getMessage();
 
-            return ['error' => $e->getMessage()];
+            Log::error('Forum POST request failed', [
+                'url'    => $url,
+                'action' => $options['do'] ?? null,
+                'error'  => $error,
+            ]);
+
+            return ['error' => $error];
         }
+    }
+
+    private static function forumErrorText(string $body, int $status): string
+    {
+        $text = preg_replace('#<(style|script)\b.*?</\1>#is', ' ', $body)
+            |> strip_tags(...)
+            |> html_entity_decode(...)
+            |> (fn (string $text) => preg_replace('/\s+/', ' ', $text))
+            |> trim(...);
+
+        return sprintf('HTTP %d: %s', $status, mb_substr($text, 0, 300));
     }
 
     public static function fetchInfo(array $params = []): array|string
