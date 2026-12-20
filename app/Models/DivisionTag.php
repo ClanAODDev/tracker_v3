@@ -22,6 +22,8 @@ class DivisionTag extends Model
 {
     use HasFactory;
 
+    public const COMPROMISED = 'Compromised';
+
     protected $casts = [
         'visibility' => TagVisibility::class,
     ];
@@ -42,6 +44,12 @@ class DivisionTag extends Model
     protected function global(Builder $query): Builder
     {
         return $query->whereNull('division_id');
+    }
+
+    #[Scope]
+    protected function compromised(Builder $query): Builder
+    {
+        return $query->whereNull('division_id')->where('name', self::COMPROMISED);
     }
 
     #[Scope]

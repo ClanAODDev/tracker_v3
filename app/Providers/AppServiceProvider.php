@@ -10,6 +10,7 @@ use App\Models\PersonalAccessToken;
 use App\Models\User;
 use App\Settings\UserSettings;
 use Filament\Actions\Action;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Pagination\Paginator;
@@ -38,6 +39,12 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(SocialiteWasCalled::class, DiscordExtendSocialite::class . '@handle');
         Event::listen(DiagnosingHealth::class, CheckApplicationHealth::class);
+
+        Event::listen(Login::class, function () {
+            if (request()->hasSession()) {
+                request()->session()->put('auth_at', now()->timestamp);
+            }
+        });
 
         Route::bind('division', function ($division) {
             return Division::where('slug', strtolower($division))->first();

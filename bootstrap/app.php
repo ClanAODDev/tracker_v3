@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CanViewLogs;
 use App\Http\Middleware\DivisionMustBeActive;
+use App\Http\Middleware\EnforceCompromisedLogout;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\HasPrimaryDivision;
 use App\Http\Middleware\IsBanned;
@@ -50,6 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HasPrimaryDivision::class,
             IsBanned::class,
+            EnforceCompromisedLogout::class,
             HandleInertiaRequests::class,
         ]);
 

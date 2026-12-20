@@ -7,12 +7,15 @@ use App\Http\Controllers\Auth\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\User;
+use App\Notifications\Channel\NotifyAdminCompromisedLogin;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Inertia\Inertia;
@@ -153,6 +156,15 @@ class LoginController extends Controller
             $member = Member::where('clan_id', $this->clanId)->first();
             if (! $member) {
                 return false;
+            }
+
+            if ($member->compromisedSince()) {
+                Log::warning('Compromised member signed in with forum credentials', [
+                    'clan_id' => $member->clan_id,
+                ]);
+
+                Notification::route('admin', config('aod.msgt-channel'))
+                    ->notify(new NotifyAdminCompromisedLogin($member->name, $member->clan_id));
             }
 
             $user = User::findOrCreateForMember($member, $this->email);

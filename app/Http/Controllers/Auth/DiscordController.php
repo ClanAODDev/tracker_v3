@@ -53,6 +53,12 @@ class DiscordController extends Controller
         $email           = $discordUser->getEmail();
         $avatarHash      = $discordUser->getRaw()['avatar'] ?? null;
 
+        if ($this->isCompromisedDiscordAccount($discordId)) {
+            return redirect()->route('login')->withErrors([
+                'discord' => 'Discord login is disabled for your account. Use your forum login.',
+            ]);
+        }
+
         if ($user = User::where('discord_id', $discordId)->first()) {
             return $this->loginExistingUser($user, $avatarHash);
         }
@@ -78,6 +84,16 @@ class DiscordController extends Controller
             email: $email,
             avatarHash: $avatarHash
         );
+    }
+
+    private function isCompromisedDiscordAccount(string $discordId): bool
+    {
+        return Member::where('discord_id', $discordId)
+            ->whereHas('tags', fn ($query) => $query->compromised())
+            ->exists()
+            || User::where('discord_id', $discordId)
+                ->whereHas('member.tags', fn ($query) => $query->compromised())
+                ->exists();
     }
 
     public function pending(#[CurrentUser] User $user): RedirectResponse|InertiaResponse

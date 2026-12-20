@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -309,6 +310,13 @@ class Member extends Model
         return $this->belongsToMany(DivisionTag::class, 'member_tag')
             ->withPivot('assigned_by')
             ->withTimestamps();
+    }
+
+    public function compromisedSince(): ?Carbon
+    {
+        $assignedAt = $this->tags()->compromised()->first()?->pivot->created_at;
+
+        return $assignedAt ? Carbon::parse($assignedAt) : null;
     }
 
     public function isDivisionLeader(Division $division): bool
