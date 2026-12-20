@@ -5,12 +5,14 @@ namespace Tests\Feature\Controllers;
 use App\Enums\ForumGroup;
 use App\Enums\Position;
 use App\Enums\Role;
+use App\Models\DiscordTimeout;
 use App\Models\Division;
 use App\Models\DivisionApplication;
 use App\Models\Member;
 use App\Models\User;
 use App\Notifications\Channel\NotifyDivisionPendingDiscordRegistration;
 use App\Services\AODForumService;
+use App\Services\DiscordTimeoutService;
 use App\Services\ForumProcedureService;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Psr7\Request;
@@ -150,6 +152,97 @@ class DiscordAuthTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $response->assertRedirect('/');
+    }
+
+    #[Test]
+    public function a_timed_out_existing_user_cannot_sign_in_with_discord(): void
+    {
+        $member = Member::factory()->create(['discord_id' => '700700700']);
+        $user   = User::factory()->create(['member_id' => $member->id, 'discord_id' => '700700700']);
+        DiscordTimeout::create(['discord_id' => '700700700', 'until' => now()->addHour()]);
+
+        $this->mockDiscordUser(['id' => '700700700']);
+
+        $this->get(route('auth.discord.callback'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['discord' => DiscordTimeoutService::FORUM_MESSAGE]);
+
+        $this->assertGuest();
+        $this->assertNotNull($user->fresh());
+    }
+
+    #[Test]
+    public function a_timed_out_member_without_a_user_cannot_sign_in_with_discord(): void
+    {
+        Member::factory()->create(['discord_id' => '700700701', 'division_id' => 1]);
+        DiscordTimeout::create(['discord_id' => '700700701', 'until' => now()->addHour()]);
+
+        $this->mockDiscordUser(['id' => '700700701']);
+
+        $this->get(route('auth.discord.callback'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['discord' => DiscordTimeoutService::FORUM_MESSAGE]);
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['discord_id' => '700700701']);
+    }
+
+    #[Test]
+    public function a_timed_out_stranger_is_not_registered_as_a_pending_user(): void
+    {
+        DiscordTimeout::create(['discord_id' => '700700702', 'until' => now()->addHour()]);
+
+        $this->mockDiscordUser(['id' => '700700702', 'email' => 'stranger@discord.com']);
+
+        $this->get(route('auth.discord.callback'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['discord' => DiscordTimeoutService::GENERIC_MESSAGE]);
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['discord_id' => '700700702']);
+    }
+
+    #[Test]
+    public function a_timed_out_pending_user_gets_the_generic_message(): void
+    {
+        User::factory()->pending()->create(['discord_id' => '700700703']);
+        DiscordTimeout::create(['discord_id' => '700700703', 'until' => now()->addHour()]);
+
+        $this->mockDiscordUser(['id' => '700700703']);
+
+        $this->get(route('auth.discord.callback'))
+            ->assertSessionHasErrors(['discord' => DiscordTimeoutService::GENERIC_MESSAGE]);
+
+        $this->assertGuest();
+    }
+
+    #[Test]
+    public function a_blocked_discord_sign_in_makes_no_forum_or_profile_writes(): void
+    {
+        $member = Member::factory()->create(['discord_id' => '700700704', 'discord_avatar' => null]);
+        $user   = User::factory()->create(['member_id' => $member->id, 'discord_id' => '700700704', 'discord_avatar' => 'old']);
+        DiscordTimeout::create(['discord_id' => '700700704', 'until' => now()->addHour()]);
+
+        $this->mock(ForumProcedureService::class)->shouldNotReceive('setDiscordInfo');
+        $this->mockDiscordUser(['id' => '700700704', 'avatar' => 'newhash']);
+
+        $this->get(route('auth.discord.callback'));
+
+        $this->assertSame('old', $user->fresh()->discord_avatar);
+    }
+
+    #[Test]
+    public function an_expired_timeout_no_longer_blocks_discord_sign_in(): void
+    {
+        $member = Member::factory()->create(['discord_id' => '700700705']);
+        $user   = User::factory()->create(['member_id' => $member->id, 'discord_id' => '700700705']);
+        DiscordTimeout::create(['discord_id' => '700700705', 'until' => now()->subMinute()]);
+
+        $this->mockDiscordUser(['id' => '700700705']);
+
+        $this->get(route('auth.discord.callback'))->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($user);
     }
 
     #[Test]

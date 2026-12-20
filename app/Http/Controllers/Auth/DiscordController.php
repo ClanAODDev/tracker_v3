@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\Channel\NotifyDivisionPendingDiscordRegistration;
 use App\Rules\HandleFormat;
 use App\Services\DiscordRegistrationService;
+use App\Services\DiscordTimeoutService;
 use App\Services\ForumProcedureService;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -31,6 +32,7 @@ class DiscordController extends Controller
         protected ClanForumPermissions $forumPermissions,
         protected ForumProcedureService $procedureService,
         protected DiscordRegistrationService $registration,
+        protected DiscordTimeoutService $timeouts,
     ) {}
 
     public function redirect()
@@ -52,6 +54,12 @@ class DiscordController extends Controller
         $discordUsername = $discordUser->getNickname() ?? $discordUser->getName();
         $email           = $discordUser->getEmail();
         $avatarHash      = $discordUser->getRaw()['avatar'] ?? null;
+
+        if ($this->timeouts->isTimedOut($discordId)) {
+            return redirect()->route('login')->withErrors([
+                'discord' => $this->timeouts->messageFor($discordId),
+            ]);
+        }
 
         if ($user = User::where('discord_id', $discordId)->first()) {
             return $this->loginExistingUser($user, $avatarHash);
