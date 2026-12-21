@@ -75,15 +75,9 @@ class ActivityResource extends Resource
                     ->openUrlInNewTab(),
                 TextColumn::make('properties')
                     ->label('Details')
-                    ->getStateUsing(function ($record) {
-                        $state = $record->properties;
-
+                    ->formatStateUsing(function ($state) {
                         if (empty($state)) {
                             return '—';
-                        }
-
-                        if ($record->name === ActivityType::STRUCTURE_MOVE) {
-                            return 'From ' . ($state['from'] ?? 'Unassigned') . ' → To ' . ($state['to'] ?? 'Unassigned');
                         }
 
                         return collect($state)
@@ -91,7 +85,12 @@ class ActivityResource extends Resource
                             ->map(fn ($value, $key) => ucfirst($key) . ': ' . $value)
                             ->join(', ');
                     })
-                    ->wrap(),
+                    ->wrap()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('structure_move')
+                    ->label('Move')
+                    ->getStateUsing(fn ($record) => 'From ' . ($record->properties['from'] ?? 'Unassigned') . ' → To ' . ($record->properties['to'] ?? 'Unassigned'))
+                    ->visible(fn ($livewire) => $livewire->activeTab === 'structure'),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
