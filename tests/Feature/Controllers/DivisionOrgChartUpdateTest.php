@@ -89,6 +89,28 @@ class DivisionOrgChartUpdateTest extends TestCase
     }
 
     #[Test]
+    public function the_division_feed_shows_where_a_structure_move_came_from_and_went_to(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['guid' => $member->guid, 'unit_id' => $platoon->id]],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($officer)
+            ->get(route('division', $division->slug))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('recentActivity.0.targets.0.detail', 'From Unassigned → To ' . $platoon->trailLabel()));
+    }
+
+    #[Test]
     public function a_stale_chart_is_refused_and_nothing_moves(): void
     {
         $officer  = $this->createOfficer();

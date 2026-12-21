@@ -3,6 +3,7 @@
 namespace App\Data;
 
 use App\Enums\Ability;
+use App\Enums\ActivityType;
 use App\Filament\Admin\Resources\DivisionResource as AdminDivisionResource;
 use App\Filament\Mod\Resources\DivisionResource as ModDivisionResource;
 use App\Models\Division;
@@ -125,9 +126,15 @@ readonly class DivisionShowData
                         'description' => $type->feedDescription($count),
                         'count'       => $count,
                         'timeAgo'     => $group['created_at']->diffForHumans(short: true),
-                        'targets'     => $group['events']->map(fn ($event) => $event->subject
-                            ? ['name' => $event->subject->name, 'url' => route('member', $event->subject->getUrlParams())]
-                            : ['name' => 'Unknown', 'url' => null])->values(),
+                        'targets'     => $group['events']->map(function ($event) use ($type) {
+                            $target = $event->subject
+                                ? ['name' => $event->subject->name, 'url' => route('member', $event->subject->getUrlParams())]
+                                : ['name' => 'Unknown', 'url' => null];
+
+                            return $target + ['detail' => $type === ActivityType::STRUCTURE_MOVE
+                                ? 'From ' . ($event->properties['from'] ?? 'Unassigned') . ' → To ' . ($event->properties['to'] ?? 'Unassigned')
+                                : null];
+                        })->values(),
                     ];
                 })->values(),
             'canViewAllActivity' => $user->can(Ability::ViewAllActivity),
