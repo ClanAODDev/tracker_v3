@@ -164,7 +164,9 @@ function paintDropHints(target: Target | null, dropFor: (t: Target) => Drop | nu
         const ok = dropFor({ kind: 'unit', unitId })?.ok ?? false;
         const hovered = target?.kind === 'unit' && target.unitId === unitId;
         if (!ok && !hovered) return;
-        group.querySelectorAll(':scope > rect:not([data-drop-none])').forEach((el) => el.setAttribute('data-drop-state', ok ? 'ok' : 'no'));
+        const backdrop = group.querySelector(':scope > rect.edit-backdrop');
+        const boxes = backdrop ? [backdrop] : [...group.querySelectorAll(':scope > rect:not([data-drop-none])')];
+        boxes.forEach((el) => el.setAttribute('data-drop-state', ok ? 'ok' : 'no'));
     });
     const strip = document.querySelector('[data-drop-unassigned]');
     if (strip) {
