@@ -244,4 +244,41 @@ class SettingsControllerTest extends TestCase
             'value'     => '76561197968443902',
         ]);
     }
+
+    #[Test]
+    public function ingame_handles_error_lists_every_failing_row()
+    {
+        $user  = $this->createMemberWithUser();
+        $steam = Handle::create(['label' => 'Steam', 'regex' => '/^[0-9]+$/', 'regex_hint' => 'Steam ID must be numeric.']);
+
+        $response = $this->actingAs($user)
+            ->postJson(route('settings.ingame-handles'), [
+                'handles' => [
+                    ['id' => '', 'handle_id' => $steam->id, 'value' => 'bad-one', 'primary' => true],
+                    ['id' => '', 'handle_id' => $steam->id, 'value' => '12345', 'primary' => false],
+                    ['id' => '', 'handle_id' => $steam->id, 'value' => 'bad-two', 'primary' => false],
+                ],
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonPath('errors', [
+            'handles.0.value' => ['Steam ID must be numeric.'],
+            'handles.2.value' => ['Steam ID must be numeric.'],
+        ]);
+    }
+
+    #[Test]
+    public function the_settings_payload_gives_the_client_a_pattern_only_where_it_is_safe()
+    {
+        $user = $this->createMemberWithUser();
+        Handle::create(['label' => 'Tagged', 'enabled' => true, 'regex' => '/^[a-z]{3,8}\z/']);
+        Handle::create(['label' => 'Steam', 'enabled' => true, 'type' => Handle::STEAM_PROFILE, 'regex' => '/^7656119[0-9]{10}$/']);
+        Handle::create(['label' => 'Free', 'enabled' => true]);
+
+        $types = collect($this->actingAs($user)->getJson(route('settings.data'))->json('handles.types'))->keyBy('label');
+
+        $this->assertSame(['source' => '^[a-z]{3,8}$', 'flags' => ''], $types['Tagged']['pattern']);
+        $this->assertNull($types['Steam']['pattern']);
+        $this->assertNull($types['Free']['pattern']);
+    }
 }
