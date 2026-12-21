@@ -61,8 +61,12 @@ class SettingsController extends Controller
                 ->get(['id', 'name']);
 
             $payload['partTimeDivisions'] = [
-                'available' => $this->partTimeChoices($member)->orderBy('name')->get(['id', 'name']),
-                'selected'  => $member->partTimeDivisions()->pluck('divisions.id')->all(),
+                'available' => $this->partTimeChoices($member)->orderBy('name')->get()->map(fn (Division $division) => [
+                    'id'   => $division->id,
+                    'name' => $division->name,
+                    'logo' => $division->getLogoPath(),
+                ])->values(),
+                'selected' => $member->partTimeDivisions()->pluck('divisions.id')->all(),
             ];
 
             $memberHandles = $member->memberHandles()->with('handle:id,label')->get();

@@ -28,6 +28,7 @@ import type { Accent } from '@/types';
 interface DivisionRef {
     id: number;
     name: string;
+    logo?: string;
 }
 
 interface SettingsData {
@@ -300,12 +301,24 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
                 <DialogHeader>
                     <DialogTitle>Part-time divisions</DialogTitle>
                 </DialogHeader>
-                <p className="text-xs text-muted-foreground">Divisions you participate in alongside your primary division.</p>
+                <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs text-muted-foreground">Divisions you participate in alongside your primary division.</p>
+                    <p className="shrink-0 text-xs text-muted-foreground" aria-live="polite">
+                        {chosen.size} selected
+                    </p>
+                </div>
                 <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
                     {available.map((division) => (
-                        <label key={division.id} className="flex items-center gap-2 rounded border border-border px-2.5 py-1.5 text-sm">
+                        <label
+                            key={division.id}
+                            className={cn(
+                                'flex cursor-pointer items-center gap-2.5 rounded-md border px-2.5 py-2 text-sm transition-colors hover:border-primary/30',
+                                chosen.has(division.id) ? 'border-primary/40 bg-primary/5' : 'border-border',
+                            )}
+                        >
                             <Checkbox checked={chosen.has(division.id)} onCheckedChange={() => toggle(division.id)} />
-                            {division.name}
+                            {division.logo && <img src={division.logo} alt="" className="size-6 shrink-0" />}
+                            <span className="min-w-0 truncate">{division.name}</span>
                         </label>
                     ))}
                 </div>
