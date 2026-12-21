@@ -10,6 +10,7 @@ use App\Jobs\SyncDivisionDns;
 use App\Models\Division;
 use App\Models\Handle;
 use App\Models\Member;
+use App\Rules\DivisionName;
 use App\Rules\HoldsNoOtherPosition;
 use App\Services\CloudflareDnsService;
 use App\Support\ImageUploads;
@@ -80,6 +81,8 @@ class DivisionResource extends Resource
                             TextInput::make('name')
                                 ->required()
                                 ->maxLength(255)
+                                ->helperText('Letters, numbers, spaces and hyphens only.')
+                                ->rule(fn (?Division $record) => new DivisionName($record?->name))
                                 ->unique(
                                     ignoreRecord: true,
                                     modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at'),

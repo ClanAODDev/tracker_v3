@@ -82,6 +82,46 @@ class DivisionResourceTest extends TestCase
     }
 
     #[Test]
+    public function a_new_division_name_cannot_contain_special_characters()
+    {
+        $this->actingAs($this->createAdmin());
+
+        foreach (['War & Peace', "Bluntz' Crew", 'Half/Life', 'Command: Conquer'] as $name) {
+            Livewire::test(CreateDivision::class)
+                ->fillForm(['name' => $name])
+                ->call('create')
+                ->assertHasFormErrors(['name']);
+        }
+    }
+
+    #[Test]
+    public function a_new_division_name_can_contain_numbers_spaces_and_hyphens()
+    {
+        $this->actingAs($this->createAdmin());
+
+        Livewire::test(CreateDivision::class)
+            ->fillForm(['name' => 'Counter-Strike 2'])
+            ->call('create')
+            ->assertHasNoFormErrors(['name']);
+    }
+
+    #[Test]
+    public function an_existing_name_with_special_characters_is_kept_until_it_is_changed()
+    {
+        $division = $this->createDivision(['name' => 'War & Soul']);
+        $this->actingAs($this->createAdmin());
+
+        Livewire::test(EditDivision::class, ['record' => $division->getRouteKey()])
+            ->call('save')
+            ->assertHasNoFormErrors(['name']);
+
+        Livewire::test(EditDivision::class, ['record' => $division->getRouteKey()])
+            ->fillForm(['name' => 'War & Spirit'])
+            ->call('save')
+            ->assertHasFormErrors(['name']);
+    }
+
+    #[Test]
     public function a_platoon_leader_cannot_be_made_an_executive_officer()
     {
         $division = $this->createActiveDivision();
