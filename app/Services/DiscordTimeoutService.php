@@ -6,6 +6,7 @@ use App\Models\DiscordTimeout;
 use App\Models\Member;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 
 class DiscordTimeoutService
@@ -48,6 +49,11 @@ class DiscordTimeoutService
             || Member::query()->where('discord_id', $discordId)->exists();
 
         return $hasForumAccount ? self::FORUM_MESSAGE : self::GENERIC_MESSAGE;
+    }
+
+    public function refusal(string $discordId): RedirectResponse
+    {
+        return redirect()->route('login')->withErrors(['discord' => $this->messageFor($discordId)]);
     }
 
     private function rotateRememberToken(string $discordId): void

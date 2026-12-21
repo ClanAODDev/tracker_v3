@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\AOD\ClanForumPermissions;
+use App\Enums\AuthMethod;
 use App\Http\Controllers\Auth\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\EndTimedOutDiscordSessions;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Contracts\Auth\StatefulGuard;
@@ -102,7 +102,7 @@ class LoginController extends Controller
     protected function sendLoginResponse(Request $request)
     {
         $request->session()->regenerate();
-        $request->session()->put(EndTimedOutDiscordSessions::SESSION_KEY, EndTimedOutDiscordSessions::FORUM);
+        AuthMethod::Forum->remember();
 
         $this->clearLoginAttempts($request);
 

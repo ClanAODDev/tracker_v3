@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\AOD\ClanForumPermissions;
 use App\Enums\Ability;
+use App\Enums\AuthMethod;
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\EndTimedOutDiscordSessions;
 use App\Http\Requests\Auth\DiscordRegistrationRequest;
 use App\Models\Division;
 use App\Models\DivisionApplication;
@@ -57,9 +57,7 @@ class DiscordController extends Controller
         $avatarHash      = $discordUser->getRaw()['avatar'] ?? null;
 
         if ($this->timeouts->isTimedOut($discordId)) {
-            return redirect()->route('login')->withErrors([
-                'discord' => $this->timeouts->messageFor($discordId),
-            ]);
+            return $this->timeouts->refusal($discordId);
         }
 
         if ($user = User::where('discord_id', $discordId)->first()) {
@@ -260,7 +258,7 @@ class DiscordController extends Controller
     {
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
-        session([EndTimedOutDiscordSessions::SESSION_KEY => EndTimedOutDiscordSessions::DISCORD]);
+        AuthMethod::Discord->remember();
 
         if ($avatarHash !== null && $avatarHash !== $user->discord_avatar) {
             $user->update(['discord_avatar' => $avatarHash]);
@@ -312,7 +310,7 @@ class DiscordController extends Controller
 
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
-        session([EndTimedOutDiscordSessions::SESSION_KEY => EndTimedOutDiscordSessions::DISCORD]);
+        AuthMethod::Discord->remember();
 
         $this->forumPermissions->handleAccountRoles($member->clan_id);
 
@@ -347,7 +345,7 @@ class DiscordController extends Controller
 
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
-        session([EndTimedOutDiscordSessions::SESSION_KEY => EndTimedOutDiscordSessions::DISCORD]);
+        AuthMethod::Discord->remember();
 
         if ($avatarHash !== null) {
             session(['discord_avatar_hash' => $avatarHash]);
