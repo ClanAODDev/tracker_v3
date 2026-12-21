@@ -102,6 +102,7 @@ enum ActivityType: int
             self::ADD_PART_TIME,
             self::REMOVE_PART_TIME,
             self::ROLE_GRANTED,
+            self::STRUCTURE_MOVE,
         ];
     }
 
@@ -135,6 +136,7 @@ enum ActivityType: int
             self::ADD_PART_TIME                                               => 'circle-plus',
             self::REMOVE_PART_TIME                                            => 'circle-minus',
             self::ROLE_GRANTED                                                => 'shield',
+            self::STRUCTURE_MOVE                                              => 'move',
             default                                                           => 'circle',
         };
     }
@@ -144,7 +146,7 @@ enum ActivityType: int
         return match ($this) {
             self::RECRUITED, self::ENDED_LEAVE                                               => 'success',
             self::REMOVED                                                                    => 'danger',
-            self::TRANSFERRED, self::ADD_PART_TIME                                           => 'info',
+            self::TRANSFERRED, self::ADD_PART_TIME, self::STRUCTURE_MOVE                     => 'info',
             self::FLAGGED, self::REQUESTED_LEAVE, self::APPROVED_LEAVE, self::EXTENDED_LEAVE => 'warning',
             self::ROLE_GRANTED                                                               => 'accent',
             default                                                                          => 'muted',
@@ -168,6 +170,7 @@ enum ActivityType: int
             self::ADD_PART_TIME    => "{$wasWere} added as part-time",
             self::REMOVE_PART_TIME => "{$wasWere} removed from part-time",
             self::ROLE_GRANTED     => "{$wasWere} granted " . ($count === 1 ? 'a role' : 'roles'),
+            self::STRUCTURE_MOVE   => "{$wasWere} moved within the structure",
             default                => $this->label(),
         };
     }

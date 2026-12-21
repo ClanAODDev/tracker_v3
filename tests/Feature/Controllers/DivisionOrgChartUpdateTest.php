@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Controllers;
 
+use App\Enums\ActivityType;
 use App\Enums\Position;
+use App\Services\DivisionShowService;
 use App\Services\Units\OrgChartEditor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
@@ -63,6 +65,27 @@ class DivisionOrgChartUpdateTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame($platoon->id, $member->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_structure_move_appears_in_the_division_feed(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['guid' => $member->guid, 'unit_id' => $platoon->id]],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $feed = app(DivisionShowService::class)->getShowData($division)->recentActivity;
+
+        $this->assertSame(ActivityType::STRUCTURE_MOVE, $feed->first()['type']);
+        $this->assertSame(1, $feed->first()['events']->count());
     }
 
     #[Test]
