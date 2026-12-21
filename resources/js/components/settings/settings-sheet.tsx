@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { ChevronRight, Gamepad2, Loader2, Plus, Puzzle, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronRight, Gamepad2, Info, Loader2, Plus, Puzzle, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
@@ -371,42 +371,46 @@ function HandlesDialog({ types, current }: { types: Array<{ id: number; label: s
                 count={count}
                 onClick={() => setOpen(true)}
             />
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>In-game handles</DialogTitle>
                 </DialogHeader>
                 <p className="text-xs text-muted-foreground">Your usernames for different games and platforms, so other members can find you.</p>
-                <div className="max-h-80 space-y-2 overflow-y-auto">
+                <div className="max-h-80 space-y-3 overflow-y-auto">
                     {rows.length === 0 && <p className="text-sm text-muted-foreground">No handles added.</p>}
                     {rows.map((row, i) => (
-                        <div key={i} className="flex flex-wrap items-start gap-2">
-                            <SimpleSelect
-                                value={row.handleId ? String(row.handleId) : '__none'}
-                                onChange={(v) => update(i, { handleId: v === '__none' ? null : Number(v) })}
-                                options={[{ value: '__none', label: 'Platform…' }, ...types.map((t) => ({ value: String(t.id), label: t.label }))]}
-                                className="w-32"
-                            />
-                            <div className="min-w-0 flex-1">
+                        <div key={i} className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <SimpleSelect
+                                    value={row.handleId ? String(row.handleId) : '__none'}
+                                    onChange={(v) => update(i, { handleId: v === '__none' ? null : Number(v) })}
+                                    options={[
+                                        { value: '__none', label: 'Platform…' },
+                                        ...types.map((t) => ({ value: String(t.id), label: t.label })),
+                                    ]}
+                                    size="default"
+                                    className="w-full sm:w-64 sm:shrink-0"
+                                />
                                 <Input
                                     value={row.value}
                                     onChange={(e) => update(i, { value: e.target.value })}
                                     placeholder="Username"
-                                    className="h-9"
+                                    className="h-9 min-w-0 flex-1"
                                     aria-invalid={!!rowErrors[i]}
                                 />
-                                {rowErrors[i] ? (
-                                    <p className="mt-1 text-xs text-destructive">{rowErrors[i]}</p>
-                                ) : (
-                                    <HandleHint hint={types.find((t) => t.id === row.handleId)?.hint} />
-                                )}
+                                <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+                                    <Checkbox checked={row.primary} onCheckedChange={(v) => update(i, { primary: v === true })} />
+                                    Primary
+                                </label>
+                                <Button size="icon" variant="ghost" className="size-8 shrink-0 text-destructive" onClick={() => removeRow(i)}>
+                                    <Trash2 className="size-4" />
+                                </Button>
                             </div>
-                            <label className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Checkbox checked={row.primary} onCheckedChange={(v) => update(i, { primary: v === true })} />
-                                Primary
-                            </label>
-                            <Button size="icon" variant="ghost" className="size-8 text-destructive" onClick={() => removeRow(i)}>
-                                <Trash2 className="size-4" />
-                            </Button>
+                            {rowErrors[i] ? (
+                                <p className="text-xs text-destructive">{rowErrors[i]}</p>
+                            ) : (
+                                <HandleHint hint={types.find((t) => t.id === row.handleId)?.hint} />
+                            )}
                         </div>
                     ))}
                 </div>
@@ -429,7 +433,14 @@ function HandlesDialog({ types, current }: { types: Array<{ id: number; label: s
 }
 
 function HandleHint({ hint }: { hint?: string | null }) {
-    return hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null;
+    if (!hint) return null;
+
+    return (
+        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <Info className="mt-0.5 size-3 shrink-0" />
+            {hint}
+        </p>
+    );
 }
 
 const ACCENTS: Accent[] = ['crimson', 'violet', 'emerald'];
