@@ -1,13 +1,13 @@
 import { router } from '@inertiajs/react';
-import { ChevronRight, Gamepad2, Info, Loader2, Plus, Puzzle, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronRight, Gamepad2, Loader2, Puzzle, RefreshCw } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
+import { completeRows, HandleFields, useHandleRows, type HandleRow, type HandleType } from '@/components/handles/handle-fields';
 import { TronSpinner } from '@/components/tron-spinner';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SimpleSelect } from '@/components/ui/simple-select';
@@ -34,12 +34,10 @@ interface SettingsData {
     transferableDivisions?: DivisionRef[];
     partTimeDivisions?: { available: DivisionRef[]; selected: number[] };
     handles?: {
-        types: Array<{ id: number; label: string; hint: string | null }>;
-        current: Array<{ id: number | null; handleId: number | null; value: string; primary: boolean }>;
+        types: HandleType[];
+        current: HandleRow[];
     };
 }
-
-type HandleRow = { id: number | null; handleId: number | null; value: string; primary: boolean };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -308,54 +306,42 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
     );
 }
 
-function HandlesDialog({ types, current }: { types: Array<{ id: number; label: string; hint: string | null }>; current: HandleRow[] }) {
+function HandlesDialog({ types, current }: { types: HandleType[]; current: HandleRow[] }) {
     const [open, setOpen] = useState(false);
-    const [rows, setRows] = useState<HandleRow[]>(current);
     const [count, setCount] = useState(current.length);
     const [saving, setSaving] = useState(false);
-    const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
+    const handles = useHandleRows(current);
 
-    function update(index: number, patch: Partial<HandleRow>) {
-        setRows((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-        setRowErrors((prev) => {
-            if (!(index in prev)) return prev;
-            const next = { ...prev };
-            delete next[index];
-            return next;
-        });
-    }
-
-    function addRow() {
-        setRows((prev) => [...prev, { id: null, handleId: null, value: '', primary: false }]);
-        setRowErrors({});
-    }
-
-    function removeRow(index: number) {
-        setRows((prev) => prev.filter((_, idx) => idx !== index));
-        setRowErrors({});
+    function close() {
+        handles.discard();
+        setOpen(false);
     }
 
     async function save() {
+        if (!handles.validate()) {
+            toast.error('Finish or remove the highlighted rows.');
+            return;
+        }
         setSaving(true);
-        setRowErrors({});
-        const kept = rows.filter((r) => r.handleId && r.value.trim());
+        const kept = completeRows(handles.rows);
         try {
             await postJson('/settings/ingame-handles', {
-                handles: kept.map((r) => ({
-                    id: r.id ?? '',
-                    handle_id: r.handleId,
-                    value: r.value.trim(),
-                    primary: r.primary,
+                handles: kept.map(({ row, index }) => ({
+                    id: row.id ?? '',
+                    handle_id: row.handleId,
+                    value: row.value.trim(),
+                    primary: handles.primaries[index],
                 })),
             });
             setCount(kept.length);
+            handles.commit();
             toast.success('In-game handles updated');
             setOpen(false);
         } catch (e) {
             const message = e instanceof Error ? e.message : 'Failed to save';
             if (e instanceof ApiError && typeof e.data.index === 'number') {
-                const rowIndex = rows.indexOf(kept[e.data.index]);
-                if (rowIndex !== -1) setRowErrors({ [rowIndex]: message });
+                const failed = kept[e.data.index];
+                if (failed) handles.setErrors({ [failed.index]: message });
             }
             toast.error(message);
         } finally {
@@ -364,7 +350,7 @@ function HandlesDialog({ types, current }: { types: Array<{ id: number; label: s
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
             <SettingRow
                 icon={<Gamepad2 className="size-4 text-muted-foreground" />}
                 label="In-game handles"
@@ -376,70 +362,17 @@ function HandlesDialog({ types, current }: { types: Array<{ id: number; label: s
                     <DialogTitle>In-game handles</DialogTitle>
                 </DialogHeader>
                 <p className="text-xs text-muted-foreground">Your usernames for different games and platforms, so other members can find you.</p>
-                <div className="max-h-80 space-y-3 overflow-y-auto">
-                    {rows.length === 0 && <p className="text-sm text-muted-foreground">No handles added.</p>}
-                    {rows.map((row, i) => (
-                        <div key={i} className="space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <SimpleSelect
-                                    value={row.handleId ? String(row.handleId) : '__none'}
-                                    onChange={(v) => update(i, { handleId: v === '__none' ? null : Number(v) })}
-                                    options={[
-                                        { value: '__none', label: 'Platform…' },
-                                        ...types.map((t) => ({ value: String(t.id), label: t.label })),
-                                    ]}
-                                    size="default"
-                                    className="w-full sm:w-64 sm:shrink-0"
-                                />
-                                <Input
-                                    value={row.value}
-                                    onChange={(e) => update(i, { value: e.target.value })}
-                                    placeholder="Username"
-                                    className="h-9 min-w-0 flex-1"
-                                    aria-invalid={!!rowErrors[i]}
-                                />
-                                <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-                                    <Checkbox checked={row.primary} onCheckedChange={(v) => update(i, { primary: v === true })} />
-                                    Primary
-                                </label>
-                                <Button size="icon" variant="ghost" className="size-8 shrink-0 text-destructive" onClick={() => removeRow(i)}>
-                                    <Trash2 className="size-4" />
-                                </Button>
-                            </div>
-                            {rowErrors[i] ? (
-                                <p className="text-xs text-destructive">{rowErrors[i]}</p>
-                            ) : (
-                                <HandleHint hint={types.find((t) => t.id === row.handleId)?.hint} />
-                            )}
-                        </div>
-                    ))}
-                </div>
-                <div className="mt-2">
-                    <Button size="sm" variant="outline" onClick={addRow}>
-                        <Plus /> Add handle
-                    </Button>
-                </div>
+                <HandleFields state={handles} types={types} />
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => setOpen(false)}>
+                    <Button variant="outline" onClick={close}>
                         Cancel
                     </Button>
-                    <Button disabled={saving} onClick={save}>
+                    <Button disabled={saving || !handles.dirty} onClick={save}>
                         Save handles
                     </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
-    );
-}
-
-function HandleHint({ hint }: { hint?: string | null }) {
-    if (!hint) return null;
-
-    return (
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <Info className="mt-0.5 size-3 shrink-0" />
-            {hint}
-        </p>
     );
 }
 
