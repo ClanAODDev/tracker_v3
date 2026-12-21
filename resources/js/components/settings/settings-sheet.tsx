@@ -3,7 +3,16 @@ import { ChevronRight, Gamepad2, Loader2, Puzzle, RefreshCw } from 'lucide-react
 import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
-import { completeRows, HandleFields, useHandleRows, type HandleRow, type HandleType } from '@/components/handles/handle-fields';
+import {
+    completeRows,
+    DiscardPrompt,
+    HandleFields,
+    serverRowErrors,
+    useDiscardGuard,
+    useHandleRows,
+    type HandleRow,
+    type HandleType,
+} from '@/components/handles/handle-fields';
 import { TronSpinner } from '@/components/tron-spinner';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -317,8 +326,10 @@ function HandlesDialog({ types, current }: { types: HandleType[]; current: Handl
         setOpen(false);
     }
 
+    const guard = useDiscardGuard(handles.dirty, close);
+
     async function save() {
-        if (!handles.validate()) {
+        if (!handles.validate(types)) {
             toast.error('Finish or remove the highlighted rows.');
             return;
         }
@@ -339,10 +350,7 @@ function HandlesDialog({ types, current }: { types: HandleType[]; current: Handl
             setOpen(false);
         } catch (e) {
             const message = e instanceof Error ? e.message : 'Failed to save';
-            if (e instanceof ApiError && typeof e.data.index === 'number') {
-                const failed = kept[e.data.index];
-                if (failed) handles.setErrors({ [failed.index]: message });
-            }
+            if (e instanceof ApiError) handles.setErrors(serverRowErrors(e, kept));
             toast.error(message);
         } finally {
             setSaving(false);
@@ -350,7 +358,7 @@ function HandlesDialog({ types, current }: { types: HandleType[]; current: Handl
     }
 
     return (
-        <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+        <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : guard.requestClose())}>
             <SettingRow
                 icon={<Gamepad2 className="size-4 text-muted-foreground" />}
                 label="In-game handles"
@@ -363,14 +371,18 @@ function HandlesDialog({ types, current }: { types: HandleType[]; current: Handl
                 </DialogHeader>
                 <p className="text-xs text-muted-foreground">Your usernames for different games and platforms, so other members can find you.</p>
                 <HandleFields state={handles} types={types} />
-                <DialogFooter>
-                    <Button variant="outline" onClick={close}>
-                        Cancel
-                    </Button>
-                    <Button disabled={saving || !handles.dirty} onClick={save}>
-                        Save handles
-                    </Button>
-                </DialogFooter>
+                {guard.confirming ? (
+                    <DiscardPrompt onKeep={guard.keepEditing} onDiscard={guard.discard} />
+                ) : (
+                    <DialogFooter>
+                        <Button variant="outline" onClick={guard.discard}>
+                            Cancel
+                        </Button>
+                        <Button disabled={saving || !handles.dirty} onClick={save}>
+                            Save handles
+                        </Button>
+                    </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
     );

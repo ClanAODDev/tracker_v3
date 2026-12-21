@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { completeRows, HandleFields, useHandleRows } from '@/components/handles/handle-fields';
+import { completeRows, DiscardPrompt, HandleFields, serverRowErrors, useDiscardGuard, useHandleRows } from '@/components/handles/handle-fields';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ApiError, postJson } from '@/lib/api';
@@ -11,7 +11,13 @@ export interface DetailsManagement {
     saveUrl: string;
     canEditHandles: boolean;
     handles: Array<{ id: number; handleId: number; value: string; primary: boolean }>;
-    availableHandleTypes: Array<{ value: number; label: string; hint: string | null; enabled: boolean }>;
+    availableHandleTypes: Array<{
+        value: number;
+        label: string;
+        hint: string | null;
+        enabled: boolean;
+        pattern: { source: string; flags: string } | null;
+    }>;
 }
 
 export function HandleEditor({
@@ -26,6 +32,7 @@ export function HandleEditor({
     const [saving, setSaving] = useState(false);
     const handles = useHandleRows([]);
     const { load } = handles;
+    const guard = useDiscardGuard(handles.dirty, () => onOpenChange(false));
 
     useEffect(() => {
         if (open && management) {
@@ -37,10 +44,16 @@ export function HandleEditor({
         return null;
     }
 
-    const types = management.availableHandleTypes.map((type) => ({ id: type.value, label: type.label, hint: type.hint, enabled: type.enabled }));
+    const types = management.availableHandleTypes.map((type) => ({
+        id: type.value,
+        label: type.label,
+        hint: type.hint,
+        enabled: type.enabled,
+        pattern: type.pattern,
+    }));
 
     const save = async () => {
-        if (!handles.validate()) {
+        if (!handles.validate(types)) {
             toast.error('Finish or remove the highlighted rows.');
             return;
         }
@@ -60,7 +73,7 @@ export function HandleEditor({
             onOpenChange(false);
             router.reload({ only: ['handles', 'detailsManagement'] });
         } catch (e) {
-            const errors = e instanceof ApiError ? rowErrorsFrom(e, kept) : {};
+            const errors = e instanceof ApiError ? serverRowErrors(e, kept) : {};
             handles.setErrors(errors);
             toast.error(
                 Object.keys(errors).length > 0
@@ -75,7 +88,7 @@ export function HandleEditor({
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : guard.requestClose())}>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>Edit handles</DialogTitle>
@@ -84,27 +97,19 @@ export function HandleEditor({
 
                 <HandleFields state={handles} types={types} />
 
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>
-                        Cancel
-                    </Button>
-                    <Button onClick={save} disabled={saving || !handles.dirty}>
-                        {saving ? 'Saving...' : 'Save'}
-                    </Button>
-                </DialogFooter>
+                {guard.confirming ? (
+                    <DiscardPrompt onKeep={guard.keepEditing} onDiscard={guard.discard} />
+                ) : (
+                    <DialogFooter>
+                        <Button variant="outline" onClick={guard.discard}>
+                            Cancel
+                        </Button>
+                        <Button onClick={save} disabled={saving || !handles.dirty}>
+                            {saving ? 'Saving...' : 'Save'}
+                        </Button>
+                    </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
-    );
-}
-
-function rowErrorsFrom(error: ApiError, kept: Array<{ index: number }>): Record<number, string> {
-    const errors = (error.data.errors ?? {}) as Record<string, string[]>;
-
-    return Object.fromEntries(
-        Object.entries(errors).flatMap(([key, messages]) => {
-            const match = key.match(/^handles\.(\d+)\.value$/);
-            const rowIndex = match ? kept[Number(match[1])]?.index : undefined;
-            return rowIndex !== undefined && messages[0] ? [[rowIndex, messages[0]]] : [];
-        }),
     );
 }

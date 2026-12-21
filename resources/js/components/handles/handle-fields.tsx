@@ -1,14 +1,16 @@
-import { Check, Info, Plus, Trash2, X } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { ArrowLeftRight, Check, Info, Plus, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { ApiError } from '@/lib/api';
 
 export interface HandleType {
     id: number;
     label: string;
     hint: string | null;
     enabled: boolean;
+    pattern: { source: string; flags: string } | null;
 }
 
 export interface HandleRow {
@@ -53,6 +55,30 @@ function incompleteErrors(rows: HandleRow[]): Record<number, string> {
     );
 }
 
+export function formatError(row: HandleRow, type: HandleType | undefined): string | null {
+    if (!type?.pattern || !isComplete(row)) return null;
+
+    try {
+        return new RegExp(type.pattern.source, type.pattern.flags).test(row.value.trim())
+            ? null
+            : (type.hint ?? `The ${type.label} handle format is invalid.`);
+    } catch {
+        return null;
+    }
+}
+
+export function serverRowErrors(error: ApiError, kept: Array<{ index: number }>): Record<number, string> {
+    const errors = (error.data.errors ?? {}) as Record<string, string[]>;
+
+    return Object.fromEntries(
+        Object.entries(errors).flatMap(([key, messages]) => {
+            const match = key.match(/^handles\.(\d+)\.value$/);
+            const rowIndex = match ? kept[Number(match[1])]?.index : undefined;
+            return rowIndex !== undefined && messages[0] ? [[rowIndex, messages[0]]] : [];
+        }),
+    );
+}
+
 function snapshot(rows: HandleRow[]) {
     const primaries = resolvePrimaries(rows);
 
@@ -87,10 +113,32 @@ export function useHandleRows(initial: HandleRow[]) {
         setErrors({});
     };
 
-    const validate = () => {
+    const validate = (types: HandleType[]) => {
         const found = incompleteErrors(rows);
+        rows.forEach((row, index) => {
+            const problem = found[index]
+                ? null
+                : formatError(
+                      row,
+                      types.find((type) => type.id === row.handleId),
+                  );
+            if (problem) found[index] = problem;
+        });
         setErrors(found);
         return Object.keys(found).length === 0;
+    };
+
+    const checkFormat = (index: number, types: HandleType[]) => {
+        const problem = formatError(
+            rows[index],
+            types.find((type) => type.id === rows[index].handleId),
+        );
+        setErrors(({ [index]: _cleared, ...rest }) => (problem ? { ...rest, [index]: problem } : rest));
+    };
+
+    const changePlatform = (from: number, to: number) => {
+        setRows((prev) => prev.map((row) => (row.handleId === from ? { ...row, handleId: to } : row)));
+        setErrors({});
     };
 
     const update = (index: number, patch: Partial<HandleRow>) => {
@@ -126,6 +174,8 @@ export function useHandleRows(initial: HandleRow[]) {
         discard,
         commit,
         validate,
+        checkFormat,
+        changePlatform,
         update,
         choosePrimary,
         addRow,
@@ -139,49 +189,116 @@ function DisabledBadge() {
     return <span className="rounded bg-muted px-1 py-px text-[10px] tracking-wide text-muted-foreground uppercase">disabled</span>;
 }
 
-function PlatformPicker({
-    types,
-    used,
-    onPick,
-    onClose,
-}: {
-    types: HandleType[];
-    used: Set<number>;
-    onPick: (type: HandleType) => void;
-    onClose: () => void;
-}) {
+export function useDiscardGuard(dirty: boolean, discardAndClose: () => void) {
+    const [confirming, setConfirming] = useState(false);
+
+    return {
+        confirming,
+        requestClose: () => (dirty ? setConfirming(true) : discardAndClose()),
+        keepEditing: () => setConfirming(false),
+        discard: () => {
+            setConfirming(false);
+            discardAndClose();
+        },
+    };
+}
+
+export function DiscardPrompt({ onKeep, onDiscard }: { onKeep: () => void; onDiscard: () => void }) {
     return (
-        <div className="rounded-md border border-border">
-            <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
-                <p className="text-sm font-medium">Choose a platform</p>
-                <Button size="icon" variant="ghost" className="size-6" aria-label="Close platform list" onClick={onClose}>
-                    <X className="size-4" />
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3 py-2">
+            <p className="text-sm">Discard your unsaved changes?</p>
+            <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={onKeep}>
+                    Keep editing
                 </Button>
-            </div>
-            <div className="max-h-56 overflow-y-auto p-1">
-                {types.map((type) => (
-                    <button
-                        key={type.id}
-                        type="button"
-                        onClick={() => onPick(type)}
-                        className="flex w-full flex-col items-start gap-0.5 rounded px-2 py-1.5 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
-                    >
-                        <span className="flex w-full items-center gap-2 text-sm">
-                            {type.label}
-                            {!type.enabled && <DisabledBadge />}
-                            {used.has(type.id) && <span className="ml-auto text-xs text-muted-foreground">added</span>}
-                        </span>
-                        {type.hint && <span className="text-xs text-muted-foreground">{type.hint}</span>}
-                    </button>
-                ))}
+                <Button size="sm" variant="destructive" onClick={onDiscard}>
+                    Discard
+                </Button>
             </div>
         </div>
     );
 }
 
+function PlatformPicker({
+    title,
+    types,
+    used,
+    blockUsed,
+    onPick,
+    onClose,
+}: {
+    title: string;
+    types: HandleType[];
+    used: Set<number>;
+    blockUsed: boolean;
+    onPick: (type: HandleType) => void;
+    onClose: () => void;
+}) {
+    const list = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        list.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    }, []);
+
+    const move = (event: React.KeyboardEvent, step: number) => {
+        const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
+        const next = items[items.indexOf(document.activeElement as HTMLButtonElement) + step];
+        if (next) {
+            event.preventDefault();
+            next.focus();
+        }
+    };
+
+    return (
+        <div className="rounded-md border border-border">
+            <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
+                <p className="text-sm font-medium">{title}</p>
+                <Button size="icon" variant="ghost" className="size-6" aria-label="Close platform list" onClick={onClose}>
+                    <X className="size-4" />
+                </Button>
+            </div>
+            <div
+                ref={list}
+                role="list"
+                className="max-h-[min(50vh,26rem)] overflow-y-auto p-1"
+                onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown') move(event, 1);
+                    if (event.key === 'ArrowUp') move(event, -1);
+                }}
+            >
+                {types.map((type) => {
+                    const blocked = blockUsed && used.has(type.id);
+
+                    return (
+                        <button
+                            key={type.id}
+                            type="button"
+                            role="listitem"
+                            disabled={blocked}
+                            onClick={() => onPick(type)}
+                            className="flex w-full flex-col items-start gap-0.5 rounded px-2 py-1.5 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <span className="flex w-full items-center gap-2 text-sm">
+                                {type.label}
+                                {!type.enabled && <DisabledBadge />}
+                                {used.has(type.id) && (
+                                    <span className="ml-auto text-xs text-muted-foreground">{blocked ? 'already added' : 'added'}</span>
+                                )}
+                            </span>
+                            {type.hint && <span className="text-xs text-muted-foreground">{type.hint}</span>}
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
+type PickerMode = { kind: 'add' } | { kind: 'change'; from: number };
+
 export function HandleFields({ state, types }: { state: HandleRowsState; types: HandleType[] }) {
     const { rows, errors, primaries, lastAdded } = state;
-    const [picking, setPicking] = useState(false);
+    const [picker, setPicker] = useState<PickerMode | null>(null);
 
     const groups = new Map<number, number[]>();
     rows.forEach((row, index) => {
@@ -190,10 +307,32 @@ export function HandleFields({ state, types }: { state: HandleRowsState; types: 
 
     const hasShared = [...groups.values()].some((indexes) => indexes.filter((index) => isComplete(rows[index])).length > 1);
 
+    const firstError = Object.keys(errors)
+        .map(Number)
+        .sort((a, b) => a - b)[0];
+
+    useEffect(() => {
+        if (firstError !== undefined) document.getElementById(`handle-error-${firstError}`)?.scrollIntoView({ block: 'nearest' });
+    }, [firstError, errors]);
+
     const pick = (type: HandleType) => {
-        state.addRow(type.id);
-        setPicking(false);
+        if (picker?.kind === 'change') state.changePlatform(picker.from, type.id);
+        else state.addRow(type.id);
+        setPicker(null);
     };
+
+    if (picker) {
+        return (
+            <PlatformPicker
+                title={picker.kind === 'change' ? 'Change platform' : 'Choose a platform'}
+                types={types}
+                used={new Set(groups.keys())}
+                blockUsed={picker.kind === 'change'}
+                onPick={pick}
+                onClose={() => setPicker(null)}
+            />
+        );
+    }
 
     return (
         <>
@@ -202,22 +341,50 @@ export function HandleFields({ state, types }: { state: HandleRowsState; types: 
                 {groups.size === 0 && <p className="text-sm text-muted-foreground">No handles added.</p>}
                 {[...groups.entries()].map(([handleId, indexes]) => {
                     const type = types.find((candidate) => candidate.id === handleId);
+                    const label = type?.label ?? 'Unknown platform';
                     const completeCount = indexes.filter((index) => isComplete(rows[index])).length;
                     const ordered = [...indexes].sort((a, b) => Number(primaries[b]) - Number(primaries[a]));
+                    const hintId = `handle-hint-${handleId}`;
 
                     return (
-                        <section key={handleId} className="space-y-2 rounded-md border border-border/60 p-3">
-                            <div className="space-y-0.5">
-                                <h3 className="flex items-center gap-2 text-sm font-medium">
-                                    {type?.label ?? 'Unknown platform'}
-                                    {type && !type.enabled && <DisabledBadge />}
-                                </h3>
-                                {type?.hint && (
-                                    <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                                        <Info className="mt-0.5 size-3 shrink-0" />
-                                        {type.hint}
-                                    </p>
-                                )}
+                        <section
+                            key={handleId}
+                            aria-labelledby={`handle-group-${handleId}`}
+                            className="space-y-2 rounded-md border border-border/60 p-3"
+                        >
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="space-y-0.5">
+                                    <h3 id={`handle-group-${handleId}`} className="flex items-center gap-2 text-sm font-medium">
+                                        {label}
+                                        {type && !type.enabled && <DisabledBadge />}
+                                    </h3>
+                                    {type?.hint && (
+                                        <p id={hintId} className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                                            <Info className="mt-0.5 size-3 shrink-0" />
+                                            {type.hint}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className="flex shrink-0 gap-0.5">
+                                    <Button
+                                        size="icon-xs"
+                                        variant="ghost"
+                                        aria-label={`Add another ${label} handle`}
+                                        title="Add another"
+                                        onClick={() => state.addRow(handleId)}
+                                    >
+                                        <Plus className="size-4" />
+                                    </Button>
+                                    <Button
+                                        size="icon-xs"
+                                        variant="ghost"
+                                        aria-label={`Change platform for ${label}`}
+                                        title="Change platform"
+                                        onClick={() => setPicker({ kind: 'change', from: handleId })}
+                                    >
+                                        <ArrowLeftRight className="size-4" />
+                                    </Button>
+                                </div>
                             </div>
                             {ordered.map((i) => {
                                 const row = rows[i];
@@ -228,8 +395,10 @@ export function HandleFields({ state, types }: { state: HandleRowsState; types: 
                                             <Input
                                                 value={row.value}
                                                 onChange={(e) => state.update(i, { value: e.target.value })}
+                                                onBlur={() => state.checkFormat(i, types)}
                                                 placeholder="Username"
-                                                aria-label={`${type?.label ?? 'Platform'} username`}
+                                                aria-label={`${label} username`}
+                                                aria-describedby={errors[i] ? `handle-error-${i}` : type?.hint ? hintId : undefined}
                                                 autoFocus={i === lastAdded}
                                                 className="h-9 min-w-0 flex-1"
                                                 aria-invalid={!!errors[i]}
@@ -253,30 +422,27 @@ export function HandleFields({ state, types }: { state: HandleRowsState; types: 
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8 shrink-0 text-destructive"
-                                                aria-label="Remove handle"
+                                                aria-label={`Remove ${label} handle`}
                                                 onClick={() => state.remove(i)}
                                             >
                                                 <Trash2 className="size-4" />
                                             </Button>
                                         </div>
-                                        {errors[i] && <p className="text-xs text-destructive">{errors[i]}</p>}
+                                        {errors[i] && (
+                                            <p id={`handle-error-${i}`} role="alert" className="text-xs text-destructive">
+                                                {errors[i]}
+                                            </p>
+                                        )}
                                     </div>
                                 );
                             })}
-                            <Button size="xs" variant="ghost" className="w-fit" onClick={() => state.addRow(handleId)}>
-                                <Plus /> Add another
-                            </Button>
                         </section>
                     );
                 })}
             </div>
-            {picking ? (
-                <PlatformPicker types={types} used={new Set(groups.keys())} onPick={pick} onClose={() => setPicking(false)} />
-            ) : (
-                <Button size="sm" variant="outline" className="w-fit" onClick={() => setPicking(true)}>
-                    <Plus /> Add handle
-                </Button>
-            )}
+            <Button size="sm" variant="outline" className="w-fit" onClick={() => setPicker({ kind: 'add' })}>
+                <Plus /> Add handle
+            </Button>
         </>
     );
 }
