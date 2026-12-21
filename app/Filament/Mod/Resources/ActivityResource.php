@@ -75,9 +75,15 @@ class ActivityResource extends Resource
                     ->openUrlInNewTab(),
                 TextColumn::make('properties')
                     ->label('Details')
-                    ->formatStateUsing(function ($state) {
+                    ->getStateUsing(function ($record) {
+                        $state = $record->properties;
+
                         if (empty($state)) {
                             return '—';
+                        }
+
+                        if ($record->name === ActivityType::STRUCTURE_MOVE) {
+                            return 'From ' . ($state['from'] ?? 'Unassigned') . ' → To ' . ($state['to'] ?? 'Unassigned');
                         }
 
                         return collect($state)
@@ -85,8 +91,7 @@ class ActivityResource extends Resource
                             ->map(fn ($value, $key) => ucfirst($key) . ': ' . $value)
                             ->join(', ');
                     })
-                    ->wrap()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->wrap(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
