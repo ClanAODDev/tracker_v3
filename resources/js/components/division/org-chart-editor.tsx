@@ -291,7 +291,7 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
 
     /** The one drop rule: what a dragged member may do on a given target. */
     function dropFor(member: EditorMember, target: Target): Drop | null {
-        if (target.kind === 'blocked') return { label: "Leaders can't be moved", ok: false };
+        if (target.kind === 'blocked') return { label: 'Drop on a squad or the Members box', ok: false };
         const current = currentUnit(member, moved);
         const assign = (unitId: number | null) => setMoved((prev) => ({ ...prev, [member.guid]: unitId }));
 
