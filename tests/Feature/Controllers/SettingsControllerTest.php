@@ -152,6 +152,22 @@ class SettingsControllerTest extends TestCase
     }
 
     #[Test]
+    public function part_time_divisions_cannot_include_the_primary_or_an_excluded_division()
+    {
+        $primary  = $this->createActiveDivision();
+        $allowed  = $this->createActiveDivision();
+        $excluded = $this->createActiveDivision(['name' => 'Floater']);
+        $user     = $this->createMemberWithUser(['division_id' => $primary->id]);
+
+        $this->actingAs($user)
+            ->postJson(route('settings.part-time-divisions'), ['divisions' => [$primary->id, $excluded->id, $allowed->id]])
+            ->assertOk()
+            ->assertJson(['count' => 1]);
+
+        $this->assertSame([$allowed->id], $user->member->partTimeDivisions()->pluck('divisions.id')->all());
+    }
+
+    #[Test]
     public function settings_data_requires_authentication()
     {
         $this->getJson(route('settings.data'))->assertUnauthorized();

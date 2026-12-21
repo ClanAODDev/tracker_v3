@@ -254,10 +254,17 @@ function TransferSection({
 
 function PartTimeDialog({ available, selected }: { available: DivisionRef[]; selected: number[] }) {
     const [open, setOpen] = useState(false);
+    const [saved, setSaved] = useState<number[]>(selected);
     const [chosen, setChosen] = useState<Set<number>>(new Set(selected));
-    const [count, setCount] = useState(selected.length);
     const [saving, setSaving] = useState(false);
-    const dirty = chosen.size !== count || [...chosen].some((id) => !selected.includes(id));
+    const dirty = chosen.size !== saved.length || saved.some((id) => !chosen.has(id));
+
+    function close() {
+        setChosen(new Set(saved));
+        setOpen(false);
+    }
+
+    const guard = useDiscardGuard(dirty, close);
 
     function toggle(id: number) {
         setChosen((prev) => {
@@ -271,7 +278,7 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
         setSaving(true);
         try {
             await postJson('/settings/part-time-divisions', { divisions: [...chosen] });
-            setCount(chosen.size);
+            setSaved([...chosen]);
             toast.success('Part-time divisions updated');
             setOpen(false);
         } catch (e) {
@@ -282,11 +289,11 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : guard.requestClose())}>
             <SettingRow
                 icon={<Puzzle className="size-4 text-muted-foreground" />}
                 label="Part-time divisions"
-                count={count}
+                count={saved.length}
                 onClick={() => setOpen(true)}
             />
             <DialogContent>
@@ -294,7 +301,7 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
                     <DialogTitle>Part-time divisions</DialogTitle>
                 </DialogHeader>
                 <p className="text-xs text-muted-foreground">Divisions you participate in alongside your primary division.</p>
-                <div className="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto">
+                <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
                     {available.map((division) => (
                         <label key={division.id} className="flex items-center gap-2 rounded border border-border px-2.5 py-1.5 text-sm">
                             <Checkbox checked={chosen.has(division.id)} onCheckedChange={() => toggle(division.id)} />
@@ -302,14 +309,18 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
                         </label>
                     ))}
                 </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => setOpen(false)}>
-                        Cancel
-                    </Button>
-                    <Button disabled={!dirty || saving} onClick={save}>
-                        Save
-                    </Button>
-                </DialogFooter>
+                {guard.confirming ? (
+                    <DiscardPrompt onKeep={guard.keepEditing} onDiscard={guard.discard} />
+                ) : (
+                    <DialogFooter>
+                        <Button variant="outline" onClick={guard.requestClose}>
+                            Cancel
+                        </Button>
+                        <Button disabled={!dirty || saving} onClick={save}>
+                            Save
+                        </Button>
+                    </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
     );
