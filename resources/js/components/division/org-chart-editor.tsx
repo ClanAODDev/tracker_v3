@@ -11,12 +11,11 @@ export interface EditorUnit {
     name: string;
     levelLabel: string;
     leaderTitle: string;
-    leaderMemberId: number | null;
+    leaderGuid: string | null;
     canReceive: boolean;
 }
 
 export interface EditorMember {
-    id: number;
     guid: string;
     clanId: number;
     name: string;
@@ -55,8 +54,8 @@ const isUnit = (node: OrgNode) => (node.type === 'platoon' || node.type === 'squ
 const unitIdOf = (node: OrgNode) => Number(/-(\d+)$/.exec(node.id)?.[1]);
 
 /** The member's unit in the draft (moves override the saved unit). */
-function currentUnit(member: EditorMember, moved: Record<number, number | null>) {
-    return member.id in moved ? moved[member.id] : member.unitId;
+function currentUnit(member: EditorMember, moved: Record<string, number | null>) {
+    return member.guid in moved ? moved[member.guid] : member.unitId;
 }
 
 /**
@@ -81,12 +80,12 @@ export function draftTree(
         const leader = leaderOf(id);
         if (leader) leaderByUnit.set(id, leader);
     });
-    const leaderIds = new Set([...leaderByUnit.values()].map((m) => m.id));
+    const leaderIds = new Set([...leaderByUnit.values()].map((m) => m.guid));
 
     const rosters = new Map<number, EditorMember[]>();
     const unassigned: EditorMember[] = [];
     for (const member of members) {
-        if (leaderIds.has(member.id)) continue;
+        if (leaderIds.has(member.guid)) continue;
         const unit = unitOf(member);
         if (unit === null) unassigned.push(member);
         else rosters.set(unit, [...(rosters.get(unit) ?? []), member]);
@@ -237,7 +236,7 @@ function MemberChip({ member, onPick }: { member: EditorMember; onPick: (event: 
 
 export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
     // Draft state only: nothing is saved until "Save changes".
-    const [moved, setMoved] = useState<Record<number, number | null>>({});
+    const [moved, setMoved] = useState<Record<string, number | null>>({});
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
 
@@ -246,15 +245,15 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
         setError(null);
     }, [editor]);
 
-    const membersById = useMemo(() => new Map(editor.members.map((m) => [m.id, m])), [editor.members]);
+    const membersByGuid = useMemo(() => new Map(editor.members.map((m) => [m.guid, m])), [editor.members]);
     const membersByClan = useMemo(() => new Map(editor.members.map((m) => [m.clanId, m])), [editor.members]);
     const unitsById = useMemo(() => new Map(editor.units.map((u) => [u.id, u])), [editor.units]);
 
     // Each unit's leader. Leaders are never moved, so this is the saved leader.
     const leaderOf = useMemo(() => {
-        const map = new Map<number, number>();
+        const map = new Map<number, string>();
         editor.units.forEach((u) => {
-            if (u.leaderMemberId !== null) map.set(u.id, u.leaderMemberId);
+            if (u.leaderGuid !== null) map.set(u.id, u.leaderGuid);
         });
         return map;
     }, [editor.units]);
@@ -272,7 +271,7 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
         });
         return open;
     }, [editor, unitsById]);
-    const unassigned = editor.members.filter((m) => currentUnit(m, moved) === null && !leaderIds.has(m.id));
+    const unassigned = editor.members.filter((m) => currentUnit(m, moved) === null && !leaderIds.has(m.guid));
 
     const draft = useMemo(
         () =>
@@ -281,18 +280,18 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
                 editor.members,
                 (m) => currentUnit(m, moved),
                 (unitId) => {
-                    const id = leaderOf.get(unitId);
-                    return id === undefined ? undefined : membersById.get(id);
+                    const guid = leaderOf.get(unitId);
+                    return guid === undefined ? undefined : membersByGuid.get(guid);
                 },
             ),
-        [baseTree, editor.members, moved, leaderOf, membersById],
+        [baseTree, editor.members, moved, leaderOf, membersByGuid],
     );
 
     /** The one drop rule: what a dragged member may do on a given target. */
     function dropFor(member: EditorMember, target: Target): Drop | null {
         if (target.kind === 'blocked') return { label: "Leaders can't be moved", ok: false };
         const current = currentUnit(member, moved);
-        const assign = (unitId: number | null) => setMoved((prev) => ({ ...prev, [member.id]: unitId }));
+        const assign = (unitId: number | null) => setMoved((prev) => ({ ...prev, [member.guid]: unitId }));
 
         if (target.kind === 'unassigned') {
             // Full-scope users can unassign anyone; unit leaders can unassign members of their own units.
@@ -308,7 +307,7 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
 
     function beginDrag(event: PointerEvent, clanId: number): boolean {
         const member = membersByClan.get(clanId);
-        if (!member?.movable || leaderIds.has(member.id)) return false;
+        if (!member?.movable || leaderIds.has(member.guid)) return false;
         trackDrag(event, member.name, (x, y) => {
             const target = targetAt(x, y);
             paintDropHints(target, (t) => dropFor(member, t));
@@ -336,8 +335,8 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
         chart?.setData(draft);
     }, [chart, draft]);
 
-    const moves = Object.entries(moved).flatMap(([memberId, unitId]) => {
-        const member = membersById.get(Number(memberId));
+    const moves = Object.entries(moved).flatMap(([guid, unitId]) => {
+        const member = membersByGuid.get(guid);
         if (!member || unitId === (member.unitId ?? null)) return [];
         return [{ guid: member.guid, unit_id: unitId }];
     });
@@ -390,7 +389,7 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
                 >
                     <span className="text-sm font-medium">Unassigned ({unassigned.length})</span>
                     {unassigned.map((m) => (
-                        <MemberChip key={m.id} member={m} onPick={(event) => beginDrag(event, m.clanId)} />
+                        <MemberChip key={m.guid} member={m} onPick={(event) => beginDrag(event, m.clanId)} />
                     ))}
                     {unassigned.length === 0 && <span className="text-xs text-muted-foreground">Everyone is assigned.</span>}
                 </div>

@@ -96,11 +96,10 @@ class OrgChartEditor
                 'name'           => $unit->name,
                 'levelLabel'     => $unit->levelLabel(),
                 'leaderTitle'    => $unit->leaderTitle(),
-                'leaderMemberId' => $unit->leader_member_id,
+                'leaderGuid'     => $members->firstWhere('id', $unit->leader_member_id)?->guid,
                 'canReceive'     => $this->inScope($scope, $unit),
             ])->values()->all(),
             'members' => $members->map(fn (Member $member) => [
-                'id'        => $member->id,
                 'guid'      => $member->guid,
                 'clanId'    => $member->clan_id,
                 'name'      => $member->name,
