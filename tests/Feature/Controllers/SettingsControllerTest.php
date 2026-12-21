@@ -52,12 +52,11 @@ class SettingsControllerTest extends TestCase
 
         $response = $this->actingAs($user)->getJson(route('settings.data'))->assertOk();
 
-        $labels = collect($response->json('handles.types'))->pluck('label');
+        $types = collect($response->json('handles.types'))->keyBy('label');
 
-        $this->assertTrue($labels->contains('Steam'));
-        $this->assertTrue($labels->contains('Legacy Platform (disabled)'));
-        $this->assertFalse($labels->contains('Old Platform'));
-        $this->assertFalse($labels->contains('Old Platform (disabled)'));
+        $this->assertTrue($types['Steam']['enabled']);
+        $this->assertFalse($types['Legacy Platform']['enabled']);
+        $this->assertFalse($types->has('Old Platform'));
     }
 
     #[Test]
