@@ -23,3 +23,19 @@
 @import './components/rank-tree.css';
 @import './components/tron-spinner.css';
 @import './components/tron-flourishes.css';
+
+/* Org chart edit mode: green where a dragged member can land, red where it can't. */
+[data-drop-state='ok'] {
+    --drop-color: #22c55e;
+}
+[data-drop-state='no'] {
+    --drop-color: var(--destructive);
+}
+rect[data-drop-state] {
+    stroke: var(--drop-color);
+    stroke-width: 2px;
+    stroke-opacity: 1;
+}
+div[data-drop-state] {
+    border-color: var(--drop-color);
+}

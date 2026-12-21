@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controllers;
 
+use App\Enums\Position;
 use App\Services\Units\OrgChartEditor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
@@ -28,6 +29,7 @@ class DivisionOrgChartUpdateTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('editor.saveUrl', route('division.structure.update', $division->slug))
                 ->where('editor.full', true)
+                ->where('editor.maxMoves', OrgChartEditor::MAX_MOVES)
                 ->has('editor.units')
                 ->has('editor.members'));
     }
@@ -56,7 +58,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->actingAs($officer)
             ->post(route('division.structure.update', $division->slug), [
                 'version' => $this->version($division),
-                'moves'   => [['member_id' => $member->id, 'unit_id' => $platoon->id]],
+                'moves'   => [['guid' => $member->guid, 'unit_id' => $platoon->id]],
             ])
             ->assertSessionHasNoErrors();
 
@@ -78,7 +80,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->actingAs($officer)
             ->post(route('division.structure.update', $division->slug), [
                 'version' => $version,
-                'moves'   => [['member_id' => $member->id, 'unit_id' => null]],
+                'moves'   => [['guid' => $member->guid, 'unit_id' => null]],
             ])
             ->assertSessionHasErrors('structure');
 
@@ -102,7 +104,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->actingAs($leader)
             ->post($url, [
                 'version' => $this->version($division),
-                'moves'   => [['member_id' => $grunt->id, 'unit_id' => $theirSquad->id]],
+                'moves'   => [['guid' => $grunt->guid, 'unit_id' => $theirSquad->id]],
             ])
             ->assertSessionHasErrors('structure');
         $this->assertSame($mySquad->id, $grunt->fresh()->unit_id);
@@ -110,10 +112,31 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->actingAs($leader)
             ->post($url, [
                 'version' => $this->version($division),
-                'moves'   => [['member_id' => $grunt->id, 'unit_id' => $mine->id]],
+                'moves'   => [['guid' => $grunt->guid, 'unit_id' => $mine->id]],
             ])
             ->assertSessionHasNoErrors();
         $this->assertSame($mine->id, $grunt->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_platoon_leader_can_move_their_member_to_unassigned(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $mine     = $this->createPlatoon($division);
+        $mySquad  = $this->createSquad($mine);
+        $leader   = $this->createMemberWithUser(['division_id' => $division->id, 'unit_id' => $mine->id]);
+        $this->makeLeader($leader, $mine);
+        $grunt = $this->createMember(['division_id' => $division->id, 'unit_id' => $mySquad->id]);
+
+        $this->actingAs($leader)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['guid' => $grunt->guid, 'unit_id' => null]],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($grunt->fresh()->unit_id);
     }
 
     #[Test]
@@ -127,11 +150,57 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->actingAs($officer)
             ->post(route('division.structure.update', $division->slug), [
                 'version' => $this->version($division),
-                'moves'   => [['member_id' => $leader->id, 'unit_id' => null]],
+                'moves'   => [['guid' => $leader->guid, 'unit_id' => null]],
             ])
             ->assertSessionHasErrors('structure');
 
         $this->assertSame($platoon->id, $leader->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function command_staff_and_clan_admins_are_never_movable_or_listed(): void
+    {
+        $officer   = $this->createOfficer();
+        $division  = $officer->member->division;
+        $platoon   = $this->createPlatoon($division);
+        $commander = $this->createCommander($division, ['unit_id' => null]);
+        $clanAdmin = $this->createMember(['division_id' => $division->id, 'unit_id' => null, 'position' => Position::CLAN_ADMIN]);
+
+        $listed = collect(app(OrgChartEditor::class)->editorFor($officer, $division)['members'])->pluck('guid');
+        $this->assertNotContains($commander->guid, $listed);
+        $this->assertNotContains($clanAdmin->guid, $listed);
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['guid' => $commander->guid, 'unit_id' => $platoon->id]],
+            ])
+            ->assertSessionHasErrors('structure');
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => [['guid' => $clanAdmin->guid, 'unit_id' => $platoon->id]],
+            ])
+            ->assertSessionHasErrors('structure');
+
+        $this->assertNull($commander->fresh()->unit_id);
+        $this->assertNull($clanAdmin->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_save_cannot_exceed_the_move_cap(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $this->createPlatoon($division);
+
+        $this->actingAs($officer)
+            ->post(route('division.structure.update', $division->slug), [
+                'version' => $this->version($division),
+                'moves'   => array_fill(0, OrgChartEditor::MAX_MOVES + 1, ['guid' => 'unknown', 'unit_id' => null]),
+            ])
+            ->assertSessionHasErrors('moves');
     }
 
     #[Test]
@@ -145,7 +214,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->actingAs($member)
             ->post(route('division.structure.update', $division->slug), [
                 'version' => $this->version($division),
-                'moves'   => [['member_id' => $member->member->id, 'unit_id' => $platoon->id]],
+                'moves'   => [['guid' => $member->member->guid, 'unit_id' => $platoon->id]],
             ])
             ->assertForbidden();
     }

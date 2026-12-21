@@ -65,6 +65,8 @@ export interface SearchMatch {
 export interface EditConfig {
     /** Return true to take over the gesture; the chart then stops panning. */
     onPick(event: PointerEvent, clanId: number): boolean;
+    /** Units that open when editing starts; other platoons and squads stay collapsed. Omit to open them all. */
+    openUnitIds?: ReadonlySet<number>;
 }
 
 export interface OrgChartHandle {
@@ -749,6 +751,17 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
         });
     }
 
+    /** Collapses every platoon and squad box whose unit isn't in `open`, so their members stay hidden. */
+    function collapseUnitsOutside(open: ReadonlySet<number>) {
+        if (!root) return;
+        root.descendants().forEach((d: any) => {
+            const match = /^(platoon|squad)-(\d+)$/.exec(d.data.id);
+            if (match && !open.has(Number(match[2])) && d.data.children?.length > 0) {
+                collapsed.add(d.data.id);
+            }
+        });
+    }
+
     function expandToHighlighted() {
         if (!searchTerm || !root) return;
         root.descendants().forEach((d: any) => {
@@ -918,6 +931,7 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
             if (config && !editConfig) {
                 savedCollapsed = new Set(collapsed);
                 collapsed.clear();
+                if (config.openUnitIds) collapseUnitsOutside(config.openUnitIds);
             } else if (!config && savedCollapsed) {
                 collapsed.clear();
                 savedCollapsed.forEach((id) => collapsed.add(id));

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Position;
 use App\Models\Division;
 use App\Services\Units\OrgChartEditor;
 use App\Transformers\OrgChartTransformer;
@@ -34,10 +33,10 @@ class DivisionOrgChartController extends Controller
     public function update(Request $request, Division $division, OrgChartEditor $editor): RedirectResponse
     {
         $validated = $request->validate([
-            'version'           => ['required', 'string'],
-            'moves'             => ['present', 'array'],
-            'moves.*.member_id' => ['required', 'integer'],
-            'moves.*.unit_id'   => ['nullable', 'integer'],
+            'version'         => ['required', 'string'],
+            'moves'           => ['present', 'array', 'max:' . OrgChartEditor::MAX_MOVES],
+            'moves.*.guid'    => ['required', 'string'],
+            'moves.*.unit_id' => ['nullable', 'integer'],
         ]);
 
         $editor->save(
@@ -45,8 +44,8 @@ class DivisionOrgChartController extends Controller
             $division,
             $validated['version'],
             array_map(fn (array $move) => [
-                'member_id' => (int) $move['member_id'],
-                'unit_id'   => $move['unit_id'] === null ? null : (int) $move['unit_id'],
+                'guid'    => $move['guid'],
+                'unit_id' => $move['unit_id'] === null ? null : (int) $move['unit_id'],
             ], $validated['moves']),
         );
 
@@ -77,7 +76,7 @@ class DivisionOrgChartController extends Controller
 
         $roster = $division->isFlat()
             ? $division->members()
-                ->whereNotIn('position', [Position::COMMANDING_OFFICER, Position::EXECUTIVE_OFFICER])
+                ->whereNotIn('position', OrgChartEditor::UNMOVABLE_POSITIONS)
                 ->with(['handles' => $handleFilter])
                 ->get()
             : null;

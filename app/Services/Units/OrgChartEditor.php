@@ -15,6 +15,16 @@ use Illuminate\Validation\ValidationException;
 
 class OrgChartEditor
 {
+    /** Most member moves accepted in one save. */
+    public const MAX_MOVES = 50;
+
+    /** Positions that never appear on the editable chart and can never be moved. */
+    public const UNMOVABLE_POSITIONS = [
+        Position::COMMANDING_OFFICER,
+        Position::EXECUTIVE_OFFICER,
+        Position::CLAN_ADMIN,
+    ];
+
     public function __construct(private readonly UnitAssignment $units) {}
 
     /**
@@ -67,19 +77,20 @@ class OrgChartEditor
         }
 
         $leaderIds = $units->pluck('leader_member_id')->filter()->all();
-        // CO/XO stay out of the roster, but a unit they lead still needs its leader in the payload.
+        // Unmovable positions stay out of the roster, but a unit they lead still needs its leader in the payload.
         $members = $division->members()
-            ->where(fn ($q) => $q->whereNotIn('position', [Position::COMMANDING_OFFICER, Position::EXECUTIVE_OFFICER])
+            ->where(fn ($q) => $q->whereNotIn('position', self::UNMOVABLE_POSITIONS)
                 ->orWhereIn('id', $leaderIds))
             ->orderByDesc('rank')
             ->orderBy('name')
             ->get();
 
         return [
-            'version' => $this->fingerprint($division),
-            'full'    => $scope['full'],
-            'saveUrl' => route('division.structure.update', $division->slug),
-            'units'   => $units->map(fn (Unit $unit) => [
+            'version'  => $this->fingerprint($division),
+            'full'     => $scope['full'],
+            'maxMoves' => self::MAX_MOVES,
+            'saveUrl'  => route('division.structure.update', $division->slug),
+            'units'    => $units->map(fn (Unit $unit) => [
                 'id'             => $unit->id,
                 'parentId'       => $unit->parent_id,
                 'name'           => $unit->name,
@@ -90,22 +101,22 @@ class OrgChartEditor
             ])->values()->all(),
             'members' => $members->map(fn (Member $member) => [
                 'id'        => $member->id,
+                'guid'      => $member->guid,
                 'clanId'    => $member->clan_id,
                 'name'      => $member->name,
                 'handle'    => $division->handleSummaryFor($member),
                 'rankName'  => $member->present()->rankName(),
                 'rankColor' => $member->rank->getColorHex(),
                 'unitId'    => $member->unit_id,
-                'movable'   => ! in_array($member->id, $leaderIds, true)
-                    && ($scope['full'] || $member->unit_id === null || $this->inScope($scope, $units->get($member->unit_id))),
+                'movable'   => $this->blockedReason($member, $leaderIds, $scope, $units) === null,
             ])->values()->all(),
         ];
     }
 
     /**
-     * Leaders never move and nobody is appointed here: only plain member moves are saved.
+     * Leaders, CO/XO and clan admins never move and nobody is appointed here: only plain member moves are saved.
      *
-     * @param  list<array{member_id: int, unit_id: ?int}>  $moves
+     * @param  list<array{guid: string, unit_id: ?int}>  $moves
      */
     public function save(User $user, Division $division, string $version, array $moves): void
     {
@@ -124,42 +135,39 @@ class OrgChartEditor
 
             $units   = $this->unitsOf($division);
             $leaders = $units->pluck('leader_member_id')->filter()->all();
-            $members = $division->members()->get()->keyBy('id');
+            $members = $division->members()->get()->keyBy('guid');
 
             $target = [];
 
             foreach ($moves as $move) {
-                $this->assertKnown($move['member_id'], $move['unit_id'], $members, $units);
+                $this->assertKnown($move['guid'], $move['unit_id'], $members, $units);
 
-                if (array_key_exists($move['member_id'], $target)) {
+                if (array_key_exists($move['guid'], $target)) {
                     $this->fail('A member can only be moved once per save.');
                 }
 
-                $target[$move['member_id']] = $move['unit_id'];
+                $target[$move['guid']] = $move['unit_id'];
             }
 
             $plan = [];
 
-            foreach ($target as $memberId => $unitId) {
-                $member = $members->get($memberId);
+            foreach ($target as $guid => $unitId) {
+                /** @var Member $member */
+                $member = $members->get($guid);
 
-                if (in_array($memberId, $leaders, true)) {
-                    $this->fail("{$member->name} leads a unit and can't be moved.");
+                if ($reason = $this->blockedReason($member, $leaders, $scope, $units)) {
+                    $this->fail($reason);
                 }
 
                 if ($member->unit_id === $unitId) {
                     continue;
                 }
 
-                if (! $scope['full']) {
-                    foreach ([$member->unit_id, $unitId] as $side) {
-                        if ($side !== null && ! $this->inScope($scope, $units->get($side))) {
-                            $this->fail("{$member->name} is outside the units you manage.");
-                        }
-                    }
+                if ($unitId !== null && ! $this->inScope($scope, $units->get($unitId))) {
+                    $this->fail("{$member->name} can't be moved to a unit you don't manage.");
                 }
 
-                $plan[$memberId] = ['member' => $member, 'from' => $member->unit_id, 'to' => $unitId];
+                $plan[$member->id] = ['member' => $member, 'from' => $member->unit_id, 'to' => $unitId];
             }
 
             foreach ($plan as $entry) {
@@ -192,6 +200,29 @@ class OrgChartEditor
     }
 
     /**
+     * Why this member can't be moved, or null when they can.
+     *
+     * @param  list<int>  $leaderIds
+     * @param  array{full: bool, paths: list<string>}  $scope
+     */
+    private function blockedReason(Member $member, array $leaderIds, array $scope, Collection $units): ?string
+    {
+        if (in_array($member->id, $leaderIds, true)) {
+            return "{$member->name} leads a unit and can't be moved.";
+        }
+
+        if (in_array($member->position, self::UNMOVABLE_POSITIONS, true)) {
+            return "{$member->name} can't be moved.";
+        }
+
+        if (! $scope['full'] && $member->unit_id !== null && ! $this->inScope($scope, $units->get($member->unit_id))) {
+            return "{$member->name} is outside the units you manage.";
+        }
+
+        return null;
+    }
+
+    /**
      * @return Collection<int, Unit>
      */
     private function unitsOf(Division $division): Collection
@@ -205,6 +236,9 @@ class OrgChartEditor
             ->keyBy('id');
     }
 
+    /**
+     * @param  array{full: bool, paths: list<string>}  $scope
+     */
     private function inScope(array $scope, ?Unit $unit): bool
     {
         if ($unit === null) {
@@ -224,9 +258,9 @@ class OrgChartEditor
         return false;
     }
 
-    private function assertKnown(int $memberId, ?int $unitId, Collection $members, Collection $units): void
+    private function assertKnown(string $guid, ?int $unitId, Collection $members, Collection $units): void
     {
-        if (! $members->has($memberId)) {
+        if (! $members->has($guid)) {
             $this->fail('One of the members is not in this division.');
         }
 
