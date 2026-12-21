@@ -52,12 +52,11 @@ class SettingsControllerTest extends TestCase
 
         $response = $this->actingAs($user)->getJson(route('settings.data'))->assertOk();
 
-        $labels = collect($response->json('handles.types'))->pluck('label');
+        $types = collect($response->json('handles.types'))->keyBy('label');
 
-        $this->assertTrue($labels->contains('Steam'));
-        $this->assertTrue($labels->contains('Legacy Platform (disabled)'));
-        $this->assertFalse($labels->contains('Old Platform'));
-        $this->assertFalse($labels->contains('Old Platform (disabled)'));
+        $this->assertTrue($types['Steam']['enabled']);
+        $this->assertFalse($types['Legacy Platform']['enabled']);
+        $this->assertFalse($types->has('Old Platform'));
     }
 
     #[Test]
@@ -153,6 +152,22 @@ class SettingsControllerTest extends TestCase
     }
 
     #[Test]
+    public function part_time_divisions_cannot_include_the_primary_or_an_excluded_division()
+    {
+        $primary  = $this->createActiveDivision();
+        $allowed  = $this->createActiveDivision();
+        $excluded = $this->createActiveDivision(['name' => 'Floater']);
+        $user     = $this->createMemberWithUser(['division_id' => $primary->id]);
+
+        $this->actingAs($user)
+            ->postJson(route('settings.part-time-divisions'), ['divisions' => [$primary->id, $excluded->id, $allowed->id]])
+            ->assertOk()
+            ->assertJson(['count' => 1]);
+
+        $this->assertSame([$allowed->id], $user->member->partTimeDivisions()->pluck('divisions.id')->all());
+    }
+
+    #[Test]
     public function settings_data_requires_authentication()
     {
         $this->getJson(route('settings.data'))->assertUnauthorized();
@@ -244,5 +259,42 @@ class SettingsControllerTest extends TestCase
             'member_id' => $user->member->id,
             'value'     => '76561197968443902',
         ]);
+    }
+
+    #[Test]
+    public function ingame_handles_error_lists_every_failing_row()
+    {
+        $user  = $this->createMemberWithUser();
+        $steam = Handle::create(['label' => 'Steam', 'regex' => '/^[0-9]+$/', 'regex_hint' => 'Steam ID must be numeric.']);
+
+        $response = $this->actingAs($user)
+            ->postJson(route('settings.ingame-handles'), [
+                'handles' => [
+                    ['id' => '', 'handle_id' => $steam->id, 'value' => 'bad-one', 'primary' => true],
+                    ['id' => '', 'handle_id' => $steam->id, 'value' => '12345', 'primary' => false],
+                    ['id' => '', 'handle_id' => $steam->id, 'value' => 'bad-two', 'primary' => false],
+                ],
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonPath('errors', [
+            'handles.0.value' => ['Steam ID must be numeric.'],
+            'handles.2.value' => ['Steam ID must be numeric.'],
+        ]);
+    }
+
+    #[Test]
+    public function the_settings_payload_gives_the_client_a_pattern_only_where_it_is_safe()
+    {
+        $user = $this->createMemberWithUser();
+        Handle::create(['label' => 'Tagged', 'enabled' => true, 'regex' => '/^[a-z]{3,8}\z/']);
+        Handle::create(['label' => 'Steam', 'enabled' => true, 'type' => Handle::STEAM_PROFILE, 'regex' => '/^7656119[0-9]{10}$/']);
+        Handle::create(['label' => 'Free', 'enabled' => true]);
+
+        $types = collect($this->actingAs($user)->getJson(route('settings.data'))->json('handles.types'))->keyBy('label');
+
+        $this->assertSame(['source' => '^[a-z]{3,8}$', 'flags' => ''], $types['Tagged']['pattern']);
+        $this->assertNull($types['Steam']['pattern']);
+        $this->assertNull($types['Free']['pattern']);
     }
 }

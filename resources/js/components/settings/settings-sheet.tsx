@@ -1,13 +1,22 @@
 import { router } from '@inertiajs/react';
-import { ChevronRight, Gamepad2, Loader2, Plus, Puzzle, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronRight, Gamepad2, Loader2, Puzzle, RefreshCw } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
+import {
+    completeRows,
+    DiscardPrompt,
+    HandleFields,
+    serverRowErrors,
+    useDiscardGuard,
+    useHandleRows,
+    type HandleRow,
+    type HandleType,
+} from '@/components/handles/handle-fields';
 import { TronSpinner } from '@/components/tron-spinner';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SimpleSelect } from '@/components/ui/simple-select';
@@ -19,6 +28,7 @@ import type { Accent } from '@/types';
 interface DivisionRef {
     id: number;
     name: string;
+    logo?: string;
 }
 
 interface SettingsData {
@@ -34,12 +44,10 @@ interface SettingsData {
     transferableDivisions?: DivisionRef[];
     partTimeDivisions?: { available: DivisionRef[]; selected: number[] };
     handles?: {
-        types: Array<{ id: number; label: string; hint: string | null }>;
-        current: Array<{ id: number | null; handleId: number | null; value: string; primary: boolean }>;
+        types: HandleType[];
+        current: HandleRow[];
     };
 }
-
-type HandleRow = { id: number | null; handleId: number | null; value: string; primary: boolean };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -247,10 +255,17 @@ function TransferSection({
 
 function PartTimeDialog({ available, selected }: { available: DivisionRef[]; selected: number[] }) {
     const [open, setOpen] = useState(false);
+    const [saved, setSaved] = useState<number[]>(selected);
     const [chosen, setChosen] = useState<Set<number>>(new Set(selected));
-    const [count, setCount] = useState(selected.length);
     const [saving, setSaving] = useState(false);
-    const dirty = chosen.size !== count || [...chosen].some((id) => !selected.includes(id));
+    const dirty = chosen.size !== saved.length || saved.some((id) => !chosen.has(id));
+
+    function close() {
+        setChosen(new Set(saved));
+        setOpen(false);
+    }
+
+    const guard = useDiscardGuard(dirty, close);
 
     function toggle(id: number) {
         setChosen((prev) => {
@@ -264,7 +279,7 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
         setSaving(true);
         try {
             await postJson('/settings/part-time-divisions', { divisions: [...chosen] });
-            setCount(chosen.size);
+            setSaved([...chosen]);
             toast.success('Part-time divisions updated');
             setOpen(false);
         } catch (e) {
@@ -275,88 +290,91 @@ function PartTimeDialog({ available, selected }: { available: DivisionRef[]; sel
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : guard.requestClose())}>
             <SettingRow
                 icon={<Puzzle className="size-4 text-muted-foreground" />}
                 label="Part-time divisions"
-                count={count}
+                count={saved.length}
                 onClick={() => setOpen(true)}
             />
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Part-time divisions</DialogTitle>
                 </DialogHeader>
-                <p className="text-xs text-muted-foreground">Divisions you participate in alongside your primary division.</p>
-                <div className="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto">
+                <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs text-muted-foreground">Divisions you participate in alongside your primary division.</p>
+                    <p className="shrink-0 text-xs text-muted-foreground" aria-live="polite">
+                        {chosen.size} selected
+                    </p>
+                </div>
+                <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
                     {available.map((division) => (
-                        <label key={division.id} className="flex items-center gap-2 rounded border border-border px-2.5 py-1.5 text-sm">
+                        <label
+                            key={division.id}
+                            className={cn(
+                                'flex cursor-pointer items-center gap-2.5 rounded-md border px-2.5 py-2 text-sm transition-colors hover:border-primary/30',
+                                chosen.has(division.id) ? 'border-primary/40 bg-primary/5' : 'border-border',
+                            )}
+                        >
                             <Checkbox checked={chosen.has(division.id)} onCheckedChange={() => toggle(division.id)} />
-                            {division.name}
+                            {division.logo && <img src={division.logo} alt="" className="size-6 shrink-0" />}
+                            <span className="min-w-0 truncate">{division.name}</span>
                         </label>
                     ))}
                 </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => setOpen(false)}>
-                        Cancel
-                    </Button>
-                    <Button disabled={!dirty || saving} onClick={save}>
-                        Save
-                    </Button>
-                </DialogFooter>
+                {guard.confirming ? (
+                    <DiscardPrompt onKeep={guard.keepEditing} onDiscard={guard.discard} />
+                ) : (
+                    <DialogFooter>
+                        <Button variant="outline" onClick={guard.requestClose}>
+                            Cancel
+                        </Button>
+                        <Button disabled={!dirty || saving} onClick={save}>
+                            Save
+                        </Button>
+                    </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
     );
 }
 
-function HandlesDialog({ types, current }: { types: Array<{ id: number; label: string; hint: string | null }>; current: HandleRow[] }) {
+function HandlesDialog({ types, current }: { types: HandleType[]; current: HandleRow[] }) {
     const [open, setOpen] = useState(false);
-    const [rows, setRows] = useState<HandleRow[]>(current);
     const [count, setCount] = useState(current.length);
     const [saving, setSaving] = useState(false);
-    const [rowErrors, setRowErrors] = useState<Record<number, string>>({});
+    const handles = useHandleRows(current);
 
-    function update(index: number, patch: Partial<HandleRow>) {
-        setRows((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-        setRowErrors((prev) => {
-            if (!(index in prev)) return prev;
-            const next = { ...prev };
-            delete next[index];
-            return next;
-        });
+    function close() {
+        handles.discard();
+        setOpen(false);
     }
 
-    function addRow() {
-        setRows((prev) => [...prev, { id: null, handleId: null, value: '', primary: false }]);
-        setRowErrors({});
-    }
-
-    function removeRow(index: number) {
-        setRows((prev) => prev.filter((_, idx) => idx !== index));
-        setRowErrors({});
-    }
+    const guard = useDiscardGuard(handles.dirty, close);
 
     async function save() {
+        if (!handles.validate(types)) {
+            toast.error('Finish or remove the highlighted rows.');
+            return;
+        }
         setSaving(true);
-        setRowErrors({});
-        const kept = rows.filter((r) => r.handleId && r.value.trim());
+        const kept = completeRows(handles.rows);
         try {
             await postJson('/settings/ingame-handles', {
-                handles: kept.map((r) => ({
-                    id: r.id ?? '',
-                    handle_id: r.handleId,
-                    value: r.value.trim(),
-                    primary: r.primary,
+                handles: kept.map(({ row, index }) => ({
+                    id: row.id ?? '',
+                    handle_id: row.handleId,
+                    value: row.value.trim(),
+                    primary: handles.primaries[index],
                 })),
             });
             setCount(kept.length);
+            handles.commit();
             toast.success('In-game handles updated');
             setOpen(false);
         } catch (e) {
             const message = e instanceof Error ? e.message : 'Failed to save';
-            if (e instanceof ApiError && typeof e.data.index === 'number') {
-                const rowIndex = rows.indexOf(kept[e.data.index]);
-                if (rowIndex !== -1) setRowErrors({ [rowIndex]: message });
-            }
+            if (e instanceof ApiError) handles.setErrors(serverRowErrors(e, kept));
             toast.error(message);
         } finally {
             setSaving(false);
@@ -364,72 +382,34 @@ function HandlesDialog({ types, current }: { types: Array<{ id: number; label: s
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : guard.requestClose())}>
             <SettingRow
                 icon={<Gamepad2 className="size-4 text-muted-foreground" />}
                 label="In-game handles"
                 count={count}
                 onClick={() => setOpen(true)}
             />
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>In-game handles</DialogTitle>
                 </DialogHeader>
                 <p className="text-xs text-muted-foreground">Your usernames for different games and platforms, so other members can find you.</p>
-                <div className="max-h-80 space-y-2 overflow-y-auto">
-                    {rows.length === 0 && <p className="text-sm text-muted-foreground">No handles added.</p>}
-                    {rows.map((row, i) => (
-                        <div key={i} className="flex flex-wrap items-start gap-2">
-                            <SimpleSelect
-                                value={row.handleId ? String(row.handleId) : '__none'}
-                                onChange={(v) => update(i, { handleId: v === '__none' ? null : Number(v) })}
-                                options={[{ value: '__none', label: 'Platform…' }, ...types.map((t) => ({ value: String(t.id), label: t.label }))]}
-                                className="w-32"
-                            />
-                            <div className="min-w-0 flex-1">
-                                <Input
-                                    value={row.value}
-                                    onChange={(e) => update(i, { value: e.target.value })}
-                                    placeholder="Username"
-                                    className="h-9"
-                                    aria-invalid={!!rowErrors[i]}
-                                />
-                                {rowErrors[i] ? (
-                                    <p className="mt-1 text-xs text-destructive">{rowErrors[i]}</p>
-                                ) : (
-                                    <HandleHint hint={types.find((t) => t.id === row.handleId)?.hint} />
-                                )}
-                            </div>
-                            <label className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Checkbox checked={row.primary} onCheckedChange={(v) => update(i, { primary: v === true })} />
-                                Primary
-                            </label>
-                            <Button size="icon" variant="ghost" className="size-8 text-destructive" onClick={() => removeRow(i)}>
-                                <Trash2 className="size-4" />
-                            </Button>
-                        </div>
-                    ))}
-                </div>
-                <div className="mt-2">
-                    <Button size="sm" variant="outline" onClick={addRow}>
-                        <Plus /> Add handle
-                    </Button>
-                </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => setOpen(false)}>
-                        Cancel
-                    </Button>
-                    <Button disabled={saving} onClick={save}>
-                        Save handles
-                    </Button>
-                </DialogFooter>
+                <HandleFields state={handles} types={types} />
+                {guard.confirming ? (
+                    <DiscardPrompt onKeep={guard.keepEditing} onDiscard={guard.discard} />
+                ) : (
+                    <DialogFooter>
+                        <Button variant="outline" onClick={guard.discard}>
+                            Cancel
+                        </Button>
+                        <Button disabled={saving || !handles.dirty} onClick={save}>
+                            Save handles
+                        </Button>
+                    </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
     );
-}
-
-function HandleHint({ hint }: { hint?: string | null }) {
-    return hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null;
 }
 
 const ACCENTS: Accent[] = ['crimson', 'violet', 'emerald'];
