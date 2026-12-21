@@ -4,10 +4,14 @@ namespace Tests\Feature\Controllers;
 
 use App\Models\Member;
 use App\Models\User;
+use App\Notifications\Channel\NotifyAdminDuplicateEmailLogin;
 use App\Services\AODForumService;
 use App\Services\ForumProcedureService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
+use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -45,9 +49,10 @@ class ForumLoginTest extends TestCase
     {
         User::factory()->create();
 
-        $this->mock(AODForumService::class)
-            ->shouldReceive('authenticate')
-            ->andReturn(null);
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')->andReturnUsing(fn ($u) => $u);
+            $mock->shouldReceive('authenticate')->andReturn(null);
+        });
 
         $this->from('/login')
             ->post('/login', ['username' => 'nobody', 'password' => 'wrong'])
@@ -62,9 +67,10 @@ class ForumLoginTest extends TestCase
     {
         User::factory()->create();
 
-        $this->mock(AODForumService::class)
-            ->shouldReceive('authenticate')
-            ->andReturn(null);
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')->andReturnUsing(fn ($u) => $u);
+            $mock->shouldReceive('authenticate')->andReturn(null);
+        });
 
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', ['username' => 'spammer', 'password' => 'wrong']);
@@ -96,13 +102,14 @@ class ForumLoginTest extends TestCase
         $user1 = User::factory()->create(['member_id' => $member1->id]);
         $user2 = User::factory()->create(['member_id' => $member2->id]);
 
-        $this->mock(AODForumService::class)
-            ->shouldReceive('authenticate')
-            ->andReturn([
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')->andReturnUsing(fn ($u) => $u);
+            $mock->shouldReceive('authenticate')->andReturn([
                 'clan_id' => 22222,
                 'email'   => 'test@example.com',
                 'roles'   => [2],
             ]);
+        });
 
         $this->post('/login', [
             'username' => 'DuplicateName',
@@ -118,14 +125,53 @@ class ForumLoginTest extends TestCase
         $member = Member::factory()->create(['clan_id' => 33333]);
         $user   = User::factory()->create(['member_id' => $member->id]);
 
-        $this->mock(AODForumService::class)
-            ->shouldReceive('authenticate')
-            ->andReturn(['clan_id' => 33333, 'email' => 'test@example.com', 'roles' => [2]]);
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')->andReturnUsing(fn ($u) => $u);
+            $mock->shouldReceive('authenticate')->andReturn(['clan_id' => 33333, 'email' => 'test@example.com', 'roles' => [2]]);
+        });
 
         $this->post('/login', ['username' => 'someone', 'password' => 'password'])
             ->assertCookie(auth()->guard()->getRecallerName());
 
         $this->assertNotNull($user->fresh()->remember_token);
+    }
+
+    #[Test]
+    public function login_accepts_a_forum_email_and_resolves_the_username(): void
+    {
+        $member = Member::factory()->create(['clan_id' => 55555]);
+        $user   = User::factory()->create(['member_id' => $member->id]);
+
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')
+                ->with('Player@Example.com', '127.0.0.1')
+                ->andReturn('PlayerOne');
+            $mock->shouldReceive('authenticate')
+                ->with('PlayerOne', 'password')
+                ->andReturn(['clan_id' => 55555, 'email' => 'player@example.com', 'roles' => [2]]);
+        });
+
+        $this->post('/login', ['username' => 'Player@Example.com', 'password' => 'password']);
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    #[Test]
+    public function login_rejects_an_email_matching_multiple_forum_accounts(): void
+    {
+        User::factory()->create();
+
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')->andReturn(null);
+            $mock->shouldNotReceive('authenticate');
+        });
+
+        $this->from('/login')
+            ->post('/login', ['username' => 'shared@example.com', 'password' => 'password'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('username');
+
+        $this->assertGuest();
     }
 
     #[Test]
@@ -141,5 +187,61 @@ class ForumLoginTest extends TestCase
             ->assertOk();
 
         $this->assertGuest();
+    }
+
+    #[Test]
+    public function duplicate_email_login_alerts_the_msgt_channel_once_per_hour(): void
+    {
+        config(['aod.msgt-channel' => '987654321']);
+        Notification::fake();
+        User::factory()->create();
+
+        $this->mockForumEmailLookup([
+            (object) ['username' => 'FirstAccount'],
+            (object) ['username' => 'SecondAccount'],
+        ]);
+
+        for ($i = 0; $i < 2; $i++) {
+            $this->from('/login')
+                ->post('/login', ['username' => 'shared@example.com', 'password' => 'password'])
+                ->assertSessionHasErrors('username');
+        }
+
+        $this->assertGuest();
+
+        Notification::assertSentOnDemandTimes(NotifyAdminDuplicateEmailLogin::class, 1);
+        Notification::assertSentOnDemand(
+            NotifyAdminDuplicateEmailLogin::class,
+            fn ($notification, $channels, $notifiable) => $notifiable->routes['admin'] === '987654321'
+        );
+    }
+
+    #[Test]
+    public function duplicate_email_alert_does_not_include_the_raw_email(): void
+    {
+        config(['aod.msgt-channel' => '987654321']);
+        Notification::fake();
+        User::factory()->create();
+
+        $this->mockForumEmailLookup([
+            (object) ['username' => 'FirstAccount'],
+            (object) ['username' => 'SecondAccount'],
+        ]);
+
+        $this->post('/login', ['username' => 'shared@example.com', 'password' => 'password']);
+
+        Notification::assertSentOnDemand(
+            NotifyAdminDuplicateEmailLogin::class,
+            fn ($notification) => $notification->usernames === ['FirstAccount', 'SecondAccount']
+                && ! str_contains(json_encode($notification->usernames), 'shared@example.com')
+        );
+    }
+
+    private function mockForumEmailLookup(array $rows): void
+    {
+        $connection = Mockery::mock();
+        $connection->shouldReceive('select')->andReturn($rows);
+
+        DB::shouldReceive('connection')->with('aod_forums')->andReturn($connection);
     }
 }

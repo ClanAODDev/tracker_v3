@@ -15,8 +15,16 @@ trait AuthenticatesWithAOD
 
     protected function validatesCredentials(Request $request): bool
     {
-        $result = app(AODForumService::class)->authenticate(
-            $request->input('username'),
+        $forum = app(AODForumService::class);
+
+        $username = $forum->resolveLoginUsername((string) $request->input('username'), $request->ip());
+
+        if ($username === null) {
+            return false;
+        }
+
+        $result = $forum->authenticate(
+            $username,
             $request->input('password')
         );
 

@@ -47,11 +47,11 @@ export default function Login({ discordEnabled, expired }: LoginProps) {
 
                 <form onSubmit={submit} className="tron-corners space-y-4 rounded-sm border border-border bg-card p-6">
                     <p className="text-sm text-muted-foreground">
-                        Enter your <strong className="text-foreground">AOD forum credentials</strong>.
+                        Enter your <strong className="text-foreground">AOD forum username or email</strong> and password.
                     </p>
 
                     <div className="grid gap-1.5">
-                        <Label htmlFor="username">Username</Label>
+                        <Label htmlFor="username">Username or email</Label>
                         <Input
                             id="username"
                             className="rounded-sm"

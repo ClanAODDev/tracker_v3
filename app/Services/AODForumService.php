@@ -4,10 +4,13 @@ namespace App\Services;
 
 use App\Enums\ForumGroup;
 use App\Models\Member;
+use App\Notifications\Channel\NotifyAdminDuplicateEmailLogin;
 use Exception;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Log;
 use RuntimeException;
 
@@ -238,6 +241,61 @@ class AODForumService
                 [(int) $member->usergroupid]
             ),
         ];
+    }
+
+    /**
+     * Resolve a login identifier (forum username or email) to a forum username.
+     *
+     * Returns null when the identifier matches no account, or when an email
+     * matches more than one forum account (logged for review).
+     */
+    public function resolveLoginUsername(string $identifier, ?string $ip = null): ?string
+    {
+        $identifier = trim($identifier);
+
+        if (! filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return $identifier;
+        }
+
+        try {
+            $results = DB::connection('aod_forums')
+                ->select('CALL get_user_by_email(:email)', ['email' => $identifier]);
+        } catch (Exception $exception) {
+            Log::error('resolveLoginUsername failed: ' . $exception->getMessage());
+
+            return null;
+        }
+
+        if (count($results) > 1) {
+            $emailHash = hash('sha256', strtolower($identifier));
+
+            Log::warning('Forum login rejected: email matches multiple forum accounts', [
+                'email_hash'  => $emailHash,
+                'match_count' => count($results),
+            ]);
+
+            $this->alertDuplicateEmailLogin($emailHash, $results, $ip);
+
+            return null;
+        }
+
+        return array_first($results)?->username ?? null;
+    }
+
+    /**
+     * Alert the admin channel once per email per hour so repeated attempts don't flood Discord.
+     */
+    private function alertDuplicateEmailLogin(string $emailHash, array $results, ?string $ip): void
+    {
+        if (! Cache::add('forum-duplicate-email-alert:' . $emailHash, true, now()->addHour())) {
+            return;
+        }
+
+        Notification::route('admin', config('aod.msgt-channel'))
+            ->notify(new NotifyAdminDuplicateEmailLogin(
+                array_map(fn ($row) => $row->username, $results),
+                $ip,
+            ));
     }
 
     public function getUserByEmail(string $email): ?object
