@@ -39,6 +39,18 @@ class HandleResourceTest extends TestCase
     }
 
     #[Test]
+    public function a_handle_label_cannot_repeat_an_existing_label_in_another_case(): void
+    {
+        Handle::create(['label' => 'Battle Tag', 'type' => 'battle_tag']);
+        $this->actingAs($this->createAdmin());
+
+        Livewire::test(CreateHandle::class)
+            ->fillForm(['label' => 'battle tag', 'type' => 'battle-tag-two'])
+            ->call('create')
+            ->assertHasFormErrors(['label']);
+    }
+
+    #[Test]
     public function admin_cannot_save_an_invalid_regex_pattern(): void
     {
         $this->actingAs($this->createAdmin());

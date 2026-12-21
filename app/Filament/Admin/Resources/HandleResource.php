@@ -46,6 +46,7 @@ class HandleResource extends Resource
                         TextInput::make('label')
                             ->required()
                             ->maxLength(255)
+                            ->unique(ignoreRecord: true)
                             ->live(onBlur: true)
                             ->afterStateUpdated(function (string $operation, Get $get, Set $set, ?string $old, ?string $state): void {
                                 if ($operation !== 'create') {
