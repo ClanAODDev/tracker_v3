@@ -76,7 +76,7 @@ export function HandleEditor({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>Edit handles</DialogTitle>
                     <DialogDescription className="sr-only">Manage this member's in-game handles</DialogDescription>

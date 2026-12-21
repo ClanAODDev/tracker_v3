@@ -357,7 +357,7 @@ function HandlesDialog({ types, current }: { types: HandleType[]; current: Handl
                 count={count}
                 onClick={() => setOpen(true)}
             />
-            <DialogContent className="sm:max-w-2xl">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>In-game handles</DialogTitle>
                 </DialogHeader>
