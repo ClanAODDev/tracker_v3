@@ -425,8 +425,7 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
         const unitId = unitOfNode(d);
         const editing = editConfig !== null;
         const movable = editing && data.type === 'member' && data.clanId != null;
-        // Leader boxes take no drops. A squad's leader box is its whole group; a platoon's is its rect.
-        const leaderBox = editing && (data.type === 'platoon' || data.type === 'squad') && !data.roster;
+        const leaderBox = editing && data.type === 'platoon';
         ng.attr('data-member-id', movable ? data.clanId : null)
             .attr('data-drop-unit', editing && unitId !== null ? unitId : null)
             .style('cursor', movable ? 'grab' : null);
