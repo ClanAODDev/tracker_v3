@@ -30,6 +30,7 @@ class DiscordTimeoutService
     {
         if ($until === null || $until->isPast()) {
             DiscordTimeout::query()->where('discord_id', $discordId)->delete();
+            $this->mirrorOnMembers($discordId, null);
 
             return;
         }
@@ -37,6 +38,7 @@ class DiscordTimeoutService
         $wasActive = $this->isTimedOut($discordId);
 
         DiscordTimeout::query()->updateOrCreate(['discord_id' => $discordId], ['until' => $until]);
+        $this->mirrorOnMembers($discordId, $until);
 
         if (! $wasActive) {
             $this->rotateRememberToken($discordId);
@@ -54,6 +56,11 @@ class DiscordTimeoutService
     public function refusal(string $discordId): RedirectResponse
     {
         return redirect()->route('login')->withErrors(['discord' => $this->messageFor($discordId)]);
+    }
+
+    private function mirrorOnMembers(string $discordId, ?CarbonInterface $until): void
+    {
+        Member::query()->where('discord_id', $discordId)->update(['discord_timeout_until' => $until]);
     }
 
     private function rotateRememberToken(string $discordId): void
