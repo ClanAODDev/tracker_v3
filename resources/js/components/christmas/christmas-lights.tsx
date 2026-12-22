@@ -30,7 +30,7 @@ export function ChristmasCandyCane({ className }: { className?: string }) {
     const stripeId = `candy-${useId().replace(/:/g, '')}`;
 
     return (
-        <svg aria-hidden viewBox="0 0 60 16" className={cn('pointer-events-none absolute right-4 bottom-0 h-auto w-16', className)}>
+        <svg aria-hidden viewBox="0 0 240 14" className={cn('pointer-events-none absolute inset-x-0 -bottom-1.5 h-auto w-full', className)}>
             <defs>
                 <pattern id={stripeId} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                     <rect width={4} height={4} fill="#ffffff" />
@@ -38,7 +38,7 @@ export function ChristmasCandyCane({ className }: { className?: string }) {
                 </pattern>
             </defs>
             <path
-                d="M4 13H45Q53 13 53 7Q53 3.5 49 3.5Q45.5 3.5 45.5 6.5"
+                d="M4 10H212Q230 10 230 4.5Q230 3.5 226 3.5Q222 3.5 222 6.5"
                 fill="none"
                 stroke={`url(#${stripeId})`}
                 strokeWidth={5}
