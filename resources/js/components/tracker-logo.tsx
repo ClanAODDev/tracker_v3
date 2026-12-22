@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
 
+import { ChristmasWreath } from '@/components/christmas/christmas-lights';
+import { useChristmasTheme } from '@/hooks/use-christmas-theme';
 import { cn } from '@/lib/utils';
 
 const BAND: Record<number, string> = {
@@ -34,9 +36,14 @@ export function TrackerLogo({ className }: { className?: string }) {
 }
 
 export function TrackerHomeLink({ className, markClassName }: { className?: string; markClassName?: string }) {
+    const { active } = useChristmasTheme();
+
     return (
         <Link href="/" aria-label="AOD Tracker home" className={cn('flex items-center gap-2.5 transition-opacity hover:opacity-80', className)}>
-            <TrackerMark className={cn('size-5', markClassName)} />
+            <span className="relative flex shrink-0">
+                <TrackerMark className={cn('size-5', markClassName)} />
+                {active && <ChristmasWreath />}
+            </span>
             <span className="font-mono text-sm font-semibold tracking-[0.3em] text-foreground">TRACKER</span>
         </Link>
     );

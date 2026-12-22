@@ -1,0 +1,158 @@
+/* Christmas theme — string lights, falling snow, and the tree's snow shake.
+   Only rendered on 25 December for logged-in users who have not opted out
+   (see resources/js/hooks/use-christmas-theme.ts). Every animation has a
+   reduced-motion fallback: the lights stay lit, no snow falls, and the tree
+   still reacts to clicks. */
+
+/* --- String lights ----------------------------------------------------------
+   A wire along the bottom edge of the header with evenly spaced bulbs. */
+
+.xmas-lights {
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.35rem;
+    height: 0.75rem;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.xmas-lights::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0.2rem;
+    height: 1px;
+    background: color-mix(in srgb, var(--foreground) 35%, transparent);
+}
+
+.xmas-bulb {
+    position: relative;
+    width: 0.4rem;
+    height: 0.55rem;
+    margin-top: 0.2rem;
+    border-radius: 9999px 9999px 60% 60%;
+    background: var(--bulb);
+    box-shadow: 0 0 6px 1px var(--bulb);
+    animation: xmas-flash 1.8s ease-in-out infinite;
+}
+
+@keyframes xmas-flash {
+    0%,
+    100% {
+        opacity: 1;
+        filter: brightness(1.15);
+    }
+    50% {
+        opacity: 0.35;
+        filter: brightness(0.7);
+    }
+}
+
+/* --- Snow on the tree -------------------------------------------------------- */
+
+.xmas-tree-snow {
+    transition: opacity 1.8s ease-out;
+}
+
+.xmas-tree-light {
+    fill: var(--bulb);
+    animation: xmas-flash 1.4s ease-in-out infinite;
+}
+
+/* One-shot wobble when the snow is knocked off. */
+.xmas-tree-shake {
+    transform-origin: 50% 100%;
+    animation: xmas-shake 0.5s ease-in-out;
+}
+
+@keyframes xmas-shake {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(-3deg);
+    }
+    50% {
+        transform: rotate(2.5deg);
+    }
+    75% {
+        transform: rotate(-1.5deg);
+    }
+}
+
+/* --- Falling snow -----------------------------------------------------------
+   A fixed, non-interactive layer of flakes behind the page content. */
+
+.xmas-snowfall {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 30;
+}
+
+.xmas-flake {
+    position: absolute;
+    top: -2vh;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 9999px;
+    background: #fff;
+    opacity: 0.8;
+    animation: xmas-fall var(--duration) linear var(--delay) infinite;
+}
+
+@keyframes xmas-fall {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(2rem, 105vh, 0);
+    }
+}
+
+/* --- Reduced motion ---------------------------------------------------------
+   Only the in-app "reduce animations" preference (data-reduce-motion) stops the
+   effects; the lights stay steadily lit and snow does not fall. The OS setting is
+   deliberately ignored, and the !important timings below stop the global
+   prefers-reduced-motion rule in base.css from shortening these animations. */
+
+:root[data-reduce-motion='true'] .xmas-bulb,
+:root[data-reduce-motion='true'] .xmas-tree-light,
+:root[data-reduce-motion='true'] .xmas-tree-shake {
+    animation: none;
+}
+
+:root[data-reduce-motion='true'] .xmas-snowfall {
+    display: none;
+}
+
+.xmas-bulb,
+.xmas-tree-light,
+.xmas-flake {
+    animation-iteration-count: infinite !important;
+}
+
+.xmas-tree-shake {
+    animation-iteration-count: 1 !important;
+}
+
+.xmas-bulb {
+    animation-duration: 1.8s !important;
+}
+
+.xmas-tree-light {
+    animation-duration: 1.4s !important;
+}
+
+.xmas-tree-shake {
+    animation-duration: 0.5s !important;
+}
+
+.xmas-flake {
+    animation-duration: var(--duration) !important;
+}

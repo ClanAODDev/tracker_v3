@@ -51,6 +51,7 @@ class CodeAbilityMap implements AbilityMap
             Ability::ManagePermissions => [$admin],
 
             Ability::ViewLogs,
+            Ability::ManageChristmasTheme,
             Ability::DeleteDivisions,
             Ability::DeleteAwards => [],
 

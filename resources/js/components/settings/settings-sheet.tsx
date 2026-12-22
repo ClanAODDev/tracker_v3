@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { SimpleSelect } from '@/components/ui/simple-select';
 import { Switch } from '@/components/ui/switch';
 import { ApiError, getJson, postJson } from '@/lib/api';
+import { christmasToday } from '@/lib/christmas';
 import { cn } from '@/lib/utils';
 import type { Accent } from '@/types';
 
@@ -22,7 +23,13 @@ interface DivisionRef {
 }
 
 interface SettingsData {
-    settings: { disable_animations: boolean; mobile_nav_side: 'left' | 'right'; theme: 'light' | 'dark'; accent: Accent };
+    settings: {
+        disable_animations: boolean;
+        mobile_nav_side: 'left' | 'right';
+        theme: 'light' | 'dark';
+        accent: Accent;
+        christmas_theme_off_year: number | null;
+    };
     member: {
         name: string;
         avatarUrl: string | null;
@@ -445,6 +452,8 @@ function AppearanceSection({ settings }: { settings: SettingsData['settings'] })
     const [navSide, setNavSide] = useState<'left' | 'right'>(settings.mobile_nav_side);
     const [theme, setTheme] = useState<'light' | 'dark'>(settings.theme);
     const [accent, setAccent] = useState<Accent>(settings.accent);
+    const currentYear = christmasToday().getFullYear();
+    const [christmasOn, setChristmasOn] = useState(settings.christmas_theme_off_year !== currentYear);
 
     async function persist(patch: Record<string, unknown>) {
         try {
@@ -512,6 +521,22 @@ function AppearanceSection({ settings }: { settings: SettingsData['settings'] })
                         setReduce(v);
                         document.documentElement.dataset.reduceMotion = v ? 'true' : 'false';
                         persist({ disable_animations: v });
+                    }}
+                />
+            </label>
+
+            <label className="flex items-center justify-between gap-3 text-sm">
+                <span>
+                    Christmas theme
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                        Shown when an admin turns the theme on. Turning it off stays off until next year.
+                    </span>
+                </span>
+                <Switch
+                    checked={christmasOn}
+                    onCheckedChange={(v) => {
+                        setChristmasOn(v);
+                        persist({ christmas_theme_off_year: v ? null : currentYear });
                     }}
                 />
             </label>

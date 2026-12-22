@@ -93,6 +93,7 @@ export default function InactiveMembers({ division, stats, activePlatoon, platoo
         <AppLayout
             width="wide"
             header={{
+                christmasWreath: true,
                 eyebrow: 'Division',
                 title: `${division.name} — inactive members`,
                 breadcrumbs: [{ label: 'Divisions' }, { label: division.name, href: `/divisions/${division.slug}` }, { label: 'Inactive members' }],

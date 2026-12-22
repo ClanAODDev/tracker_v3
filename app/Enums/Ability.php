@@ -83,6 +83,8 @@ enum Ability: string
 
     case ManagePermissions = 'ability:manage_permissions';
 
+    case ManageChristmasTheme = 'ability:manage_christmas_theme';
+
     public function label(): string
     {
         return str_replace('Api ', 'API ', Str::headline($this->name));
@@ -188,6 +190,9 @@ enum Ability: string
             'Permissions' => [
                 self::ManagePermissions,
             ],
+            'Themes' => [
+                self::ManageChristmasTheme,
+            ],
         ];
     }
 
@@ -275,6 +280,7 @@ enum Ability: string
             self::UseOfficerTags              => 'See and use officer-only tags',
             self::ManageAllTickets            => 'Work every ticket, including untyped ones',
             self::ManagePermissions           => 'Edit role permissions and grant abilities to users',
+            self::ManageChristmasTheme        => 'Turn the site-wide Christmas theme on or off',
         };
     }
 }

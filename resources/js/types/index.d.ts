@@ -12,6 +12,7 @@ export interface AuthUser {
         mobileNavSide: 'left' | 'right';
         theme: 'light' | 'dark';
         accent: Accent;
+        christmasThemeOffYear: number | null;
     };
 }
 
@@ -62,6 +63,7 @@ export interface SharedProps {
     };
     nav: NavItem[];
     memberSearch: { minChars: number };
+    christmasThemeEnabled: boolean;
     flash: {
         toasts: Toast[];
     };

@@ -68,6 +68,7 @@ export default function DivisionNotes({ division, noteTypes, tags, filters, note
     return (
         <AppLayout
             header={{
+                christmasWreath: true,
                 eyebrow: 'Division',
                 title: `${division.name} — member notes`,
                 breadcrumbs: [{ label: 'Divisions' }, { label: division.name, href: `/divisions/${division.slug}` }, { label: 'Notes' }],

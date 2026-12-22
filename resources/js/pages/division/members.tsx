@@ -135,6 +135,7 @@ export default function MembersPage({
         <AppLayout
             width="wide"
             header={{
+                christmasWreath: true,
                 eyebrow: scope.kind === 'division' ? 'Division' : scope.unitLabel,
                 title,
                 breadcrumbs,

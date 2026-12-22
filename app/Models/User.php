@@ -58,11 +58,12 @@ class User extends Authenticatable implements Commenter, FilamentUser, HasAvatar
     use Notifiable;
 
     public array $defaultSettings = [
-        'ticket_notifications' => true,
-        'disable_animations'   => false,
-        'mobile_nav_side'      => 'left',
-        'theme'                => 'dark',
-        'accent'               => 'crimson',
+        'ticket_notifications'     => true,
+        'disable_animations'       => false,
+        'mobile_nav_side'          => 'left',
+        'theme'                    => 'dark',
+        'accent'                   => 'crimson',
+        'christmas_theme_off_year' => null,
     ];
 
     protected $casts = [

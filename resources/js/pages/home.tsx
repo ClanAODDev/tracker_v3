@@ -2,6 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Headset, Settings, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
+import { ChristmasCardWreath } from '@/components/christmas/christmas-lights';
+import { SnowTree } from '@/components/christmas/snow-tree';
 import { CountUp } from '@/components/count-up';
 import { PendingActionIcon } from '@/components/dashboard/pending-action-icon';
 import { Leaderboard, type LeaderEntry } from '@/components/dashboard/leaderboard';
@@ -9,6 +11,7 @@ import { DivisionToolbar, type DivisionTool } from '@/components/division/divisi
 import { NoSquadModal, noLevelFromKey } from '@/components/division/no-squad-modal';
 import { TronIdPlate, TronFlash } from '@/components/tron/flourishes';
 import { Button } from '@/components/ui/button';
+import { useChristmasTheme } from '@/hooks/use-christmas-theme';
 import { cn } from '@/lib/utils';
 import AppLayout from '@/layouts/AppLayout';
 
@@ -70,6 +73,7 @@ const STYLE_CLASS: Record<string, string> = {
 
 export default function Home({ myDivision, toolbar, pendingActions, leaderboard, divisions }: HomeProps) {
     const d = myDivision;
+    const { active: christmas } = useChristmasTheme();
     const [noLevel, setNoLevel] = useState<{ level: number; label: string } | null>(null);
     const [noLevelShown, setNoLevelShown] = useState({ level: 2, label: 'Squad' });
     const openNoLevel = (level: number, actionLabel: string) => {
@@ -84,34 +88,36 @@ export default function Home({ myDivision, toolbar, pendingActions, leaderboard,
 
             <div className="tron-stagger space-y-8">
                 {/* My division */}
-                <div className="tron-corners rounded-md border border-border bg-card p-5">
-                    <TronFlash />
-                    <TronIdPlate label={`DIV · ${d.abbr}`} live className="absolute -top-2 left-3" />
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                            {d.logo && <img src={d.logo} alt="" className="size-12 rounded" />}
-                            <div>
-                                <Link href={`/divisions/${d.slug}`} className="text-lg font-semibold hover:text-primary">
-                                    {d.name}
-                                </Link>
-                                <p className="numeric text-sm text-muted-foreground">
-                                    <CountUp value={d.memberCount} /> members
-                                </p>
+                <ChristmasCardWreath enabled={christmas}>
+                    <div className="tron-corners rounded-md border border-border bg-card p-5">
+                        <TronFlash />
+                        <TronIdPlate label={`DIV · ${d.abbr}`} live className="absolute -top-2 left-3" />
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <div className="flex items-center gap-4">
+                                {d.logo && <img src={d.logo} alt="" className="size-12 rounded" />}
+                                <div>
+                                    <Link href={`/divisions/${d.slug}`} className="text-lg font-semibold hover:text-primary">
+                                        {d.name}
+                                    </Link>
+                                    <p className="numeric text-sm text-muted-foreground">
+                                        <CountUp value={d.memberCount} /> members
+                                    </p>
+                                </div>
                             </div>
+                            {d.canManage && (
+                                <Button variant="outline" size="sm" asChild>
+                                    <a href={d.manageUrl}>
+                                        <Settings /> Manage
+                                    </a>
+                                </Button>
+                            )}
                         </div>
-                        {d.canManage && (
-                            <Button variant="outline" size="sm" asChild>
-                                <a href={d.manageUrl}>
-                                    <Settings /> Manage
-                                </a>
-                            </Button>
-                        )}
-                    </div>
 
-                    <div className="tron-hatch -mx-5 mt-4 -mb-5 rounded-b-md border-t border-border px-5 pt-4 pb-5">
-                        <DivisionToolbar tools={toolbar} />
+                        <div className="tron-hatch -mx-5 mt-4 -mb-5 rounded-b-md border-t border-border px-5 pt-4 pb-5">
+                            <DivisionToolbar tools={toolbar} />
+                        </div>
                     </div>
-                </div>
+                </ChristmasCardWreath>
 
                 {/* Pending actions */}
                 {pendingActions.length > 0 && (
@@ -208,6 +214,14 @@ export default function Home({ myDivision, toolbar, pendingActions, leaderboard,
                     </div>
                 </div>
             </div>
+
+            {christmas && (
+                <div className="pointer-events-none fixed right-6 bottom-0 z-30">
+                    <div className="pointer-events-auto">
+                        <SnowTree />
+                    </div>
+                </div>
+            )}
 
             {d.canManageUnassigned && (
                 <NoSquadModal

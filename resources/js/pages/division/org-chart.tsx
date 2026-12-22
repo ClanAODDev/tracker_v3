@@ -43,6 +43,7 @@ export default function OrgChart({ division, tree }: OrgChartProps) {
         <AppLayout
             width="full"
             header={{
+                christmasWreath: true,
                 title: 'Organization chart',
                 eyebrow: `${division.name} Division`,
                 breadcrumbs: [{ label: 'Divisions' }, { label: division.name, href: `/divisions/${division.slug}` }, { label: 'Structure' }],

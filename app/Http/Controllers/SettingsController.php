@@ -27,10 +27,11 @@ class SettingsController extends Controller
 
         $payload = [
             'settings' => [
-                'disable_animations' => (bool) $settings->get('disable_animations', false),
-                'mobile_nav_side'    => $settings->get('mobile_nav_side', 'left'),
-                'theme'              => $settings->get('theme', 'dark'),
-                'accent'             => $user->accent()->value,
+                'disable_animations'       => (bool) $settings->get('disable_animations', false),
+                'mobile_nav_side'          => $settings->get('mobile_nav_side', 'left'),
+                'theme'                    => $settings->get('theme', 'dark'),
+                'accent'                   => $user->accent()->value,
+                'christmas_theme_off_year' => $settings->get('christmas_theme_off_year'),
             ],
             'member' => null,
         ];
@@ -89,10 +90,11 @@ class SettingsController extends Controller
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'disable_animations' => ['sometimes', 'boolean'],
-            'mobile_nav_side'    => ['sometimes', 'in:left,right'],
-            'theme'              => ['sometimes', 'in:light,dark'],
-            'accent'             => ['sometimes', Rule::enum(Accent::class)],
+            'disable_animations'       => ['sometimes', 'boolean'],
+            'mobile_nav_side'          => ['sometimes', 'in:left,right'],
+            'theme'                    => ['sometimes', 'in:light,dark'],
+            'accent'                   => ['sometimes', Rule::enum(Accent::class)],
+            'christmas_theme_off_year' => ['sometimes', 'nullable', 'integer', 'between:2000,2999'],
         ]);
 
         $user           = $request->user();

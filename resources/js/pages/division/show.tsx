@@ -208,6 +208,7 @@ export default function DivisionShow({
     return (
         <AppLayout
             header={{
+                christmasWreath: true,
                 eyebrow: 'Division',
                 title: d.name,
                 breadcrumbs: [{ label: 'Divisions' }, { label: d.name }],

@@ -101,6 +101,24 @@ class SettingsControllerTest extends TestCase
     }
 
     #[Test]
+    public function christmas_theme_opt_out_stores_the_year_and_can_be_cleared()
+    {
+        $user = $this->createMemberWithUser();
+
+        $this->actingAs($user)
+            ->postJson(route('settings.update'), ['christmas_theme_off_year' => 2026])
+            ->assertOk();
+
+        $this->assertSame(2026, $user->fresh()->settings()->get('christmas_theme_off_year'));
+
+        $this->actingAs($user)
+            ->postJson(route('settings.update'), ['christmas_theme_off_year' => null])
+            ->assertOk();
+
+        $this->assertNull($user->fresh()->settings()->get('christmas_theme_off_year'));
+    }
+
+    #[Test]
     public function accent_can_be_switched_to_a_supported_colour()
     {
         $user = $this->createMemberWithUser();

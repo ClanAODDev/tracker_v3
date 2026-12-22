@@ -42,6 +42,7 @@ export default function CreatePm({ division, groups, recipientCount, omitted, ca
     return (
         <AppLayout
             header={{
+                christmasWreath: true,
                 eyebrow: division.name,
                 title: 'Bulk messaging',
                 breadcrumbs: [

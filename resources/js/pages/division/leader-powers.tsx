@@ -92,6 +92,7 @@ export default function LeaderPowers({ division, levels, tiers, examples }: Prop
         <AppLayout
             width="wide"
             header={{
+                christmasWreath: true,
                 title: 'Leader powers',
                 eyebrow: `${division.name} Division`,
                 breadcrumbs: [{ label: 'Divisions' }, { label: division.name, href: `/divisions/${division.slug}` }, { label: 'Leader powers' }],

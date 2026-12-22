@@ -67,6 +67,7 @@ export default function PartTime({ division, members, stats, canManage, addUrl }
     return (
         <AppLayout
             header={{
+                christmasWreath: true,
                 eyebrow: division.name,
                 title: 'Part-timers',
                 breadcrumbs: [{ label: 'Divisions' }, { label: division.name, href: `/divisions/${division.slug}` }, { label: 'Part-timers' }],

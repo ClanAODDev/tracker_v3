@@ -1,8 +1,11 @@
 import { usePage } from '@inertiajs/react';
 import { XIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import { type PropsWithChildren, type ReactNode, useEffect, useState } from 'react';
 
 import { AppTopbar } from '@/components/app-topbar';
+import { FallingSnow } from '@/components/christmas/falling-snow';
+import { ChristmasLights } from '@/components/christmas/christmas-lights';
 import { FlashToaster } from '@/components/flash-toaster';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
 import { NavSidebar } from '@/components/nav-sidebar';
@@ -10,6 +13,8 @@ import { PageHeader, type PageHeaderProps } from '@/components/page-header';
 import { TrackerHomeLink } from '@/components/tracker-logo';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useChristmasTheme } from '@/hooks/use-christmas-theme';
+import { randomGrinchQuote } from '@/lib/christmas';
 import { LAYOUT_MAX_WIDTH, type LayoutWidth } from '@/lib/layout';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -26,6 +31,8 @@ interface AppLayoutProps {
 }
 
 let appearanceAppliedFor: number | null | undefined;
+/** One "Hello Grinch" toast per page load, not per Inertia navigation. */
+let grinchToastShown = false;
 
 export default function AppLayout({ header, width = 'default', children }: PropsWithChildren<AppLayoutProps>) {
     const page = usePage<SharedProps>();
@@ -37,6 +44,13 @@ export default function AppLayout({ header, width = 'default', children }: Props
     const accent = page.props.auth.user?.settings.accent ?? 'crimson';
     const userId = page.props.auth.user?.id ?? null;
     const [navOpen, setNavOpen] = useState(false);
+    const christmas = useChristmasTheme();
+
+    useEffect(() => {
+        if (!christmas.grinch || grinchToastShown) return;
+        grinchToastShown = true;
+        toast('Hello Grinch', { description: randomGrinchQuote(), duration: 8000 });
+    }, [christmas.grinch]);
 
     useEffect(() => {
         if (appearanceAppliedFor === userId) {
@@ -54,7 +68,8 @@ export default function AppLayout({ header, width = 'default', children }: Props
         <div className="min-h-screen bg-background text-foreground">
             <div className="lg:grid lg:grid-cols-[15rem_1fr]">
                 <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-border bg-card/30 lg:block">
-                    <div className="flex h-14 items-center border-b border-border px-5">
+                    <div className="relative flex h-14 items-center border-b border-border px-5">
+                        {christmas.active && <ChristmasLights />}
                         <TrackerHomeLink markClassName="drop-shadow-[0_0_6px_var(--primary-glow)]" />
                     </div>
                     <ScrollArea className="h-[calc(100vh-3.5rem)]">{sidebar}</ScrollArea>
@@ -63,7 +78,7 @@ export default function AppLayout({ header, width = 'default', children }: Props
                 <div className="lg:col-start-2">
                     <AppTopbar onOpenNav={() => setNavOpen(true)} navSide={navSide} />
                     <ImpersonationBanner />
-                    {header && <PageHeader {...header} width={width} />}
+                    {header && <PageHeader {...header} width={width} christmasWreath={christmas.active && header.christmasWreath} />}
                     <div className="tron-contours min-h-[calc(100vh-3.5rem)]">
                         <main className={WIDTH_CLASS[width]}>{children}</main>
                     </div>
@@ -90,6 +105,7 @@ export default function AppLayout({ header, width = 'default', children }: Props
                 </SheetContent>
             </Sheet>
 
+            {christmas.active && <FallingSnow />}
             <FlashToaster />
         </div>
     );
