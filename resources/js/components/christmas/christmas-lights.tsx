@@ -25,19 +25,25 @@ export function ChristmasLights() {
     );
 }
 
-/** A red-and-white candy cane hung at the right of a header. Place it inside a `relative` parent. */
+/** A thick, horizontal red-and-white candy cane resting on the bottom edge of a header. Place it inside a `relative` parent. */
 export function ChristmasCandyCane({ className }: { className?: string }) {
     const stripeId = `candy-${useId().replace(/:/g, '')}`;
 
     return (
-        <svg aria-hidden viewBox="0 0 24 40" className={cn('pointer-events-none absolute top-1/2 right-4 h-8 w-5 -translate-y-1/2', className)}>
+        <svg aria-hidden viewBox="0 0 60 18" className={cn('pointer-events-none absolute right-4 bottom-0.5 h-5 w-16', className)}>
             <defs>
                 <pattern id={stripeId} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                     <rect width={4} height={4} fill="#ffffff" />
                     <rect width={2} height={4} fill="#e11d2e" />
                 </pattern>
             </defs>
-            <path d="M8 37V13C8 8 11 5 15 5S20 8 20 12" fill="none" stroke={`url(#${stripeId})`} strokeWidth={4.5} strokeLinecap="round" />
+            <path
+                d="M4 13H45Q53 13 53 7Q53 3.5 49 3.5Q45.5 3.5 45.5 6.5"
+                fill="none"
+                stroke={`url(#${stripeId})`}
+                strokeWidth={5}
+                strokeLinecap="round"
+            />
         </svg>
     );
 }
