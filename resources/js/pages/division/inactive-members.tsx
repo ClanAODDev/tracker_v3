@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { StatTiles } from '@/components/reports/stat-tiles';
+import { ReminderButton } from '@/components/members/reminder-button';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -171,7 +172,7 @@ export default function InactiveMembers({ division, stats, activePlatoon, platoo
                                                 <TableCell title={row.voice.iso ?? undefined}>{row.voice.label}</TableCell>
                                                 {can.remind && (
                                                     <TableCell>
-                                                        <ReminderButton row={row} />
+                                                        <MemberReminder row={row} />
                                                     </TableCell>
                                                 )}
                                                 {tab === 'inactive' && <TableCell className="text-muted-foreground">{row.status}</TableCell>}
@@ -311,17 +312,16 @@ export default function InactiveMembers({ division, stats, activePlatoon, platoo
     );
 }
 
-function ReminderButton({ row }: { row: InactiveRow }) {
+function MemberReminder({ row }: { row: InactiveRow }) {
     const [date, setDate] = useState(row.reminder.date);
     const [done, setDone] = useState(row.reminder.remindedToday);
 
     return (
-        <Button
-            size="xs"
-            variant={done ? 'outline' : 'default'}
-            disabled={done}
+        <ReminderButton
+            date={date}
             title={row.reminder.human}
-            onClick={async () => {
+            done={done}
+            onConfirm={async () => {
                 try {
                     const res = await postJson<{ date: string }>(`/members/${row.id}/set-activity-reminder`, {});
                     setDate(res.date);
@@ -331,9 +331,6 @@ function ReminderButton({ row }: { row: InactiveRow }) {
                     toast.error(e instanceof Error ? e.message : 'Failed');
                 }
             }}
-        >
-            <Bell />
-            {date && <span className="numeric">{date}</span>}
-        </Button>
+        />
     );
 }
