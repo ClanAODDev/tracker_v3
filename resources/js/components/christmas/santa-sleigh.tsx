@@ -9,6 +9,9 @@ const MAX_FLIGHT_MS = 12_000;
 
 type Flight = { id: number; top: number; leftToRight: boolean; duration: number };
 
+/** Window event that sends Santa across the screen now, e.g. when the sidebar candy cane is clicked. */
+export const SANTA_FLY_EVENT = 'xmas:santa-fly';
+
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
 /** Santa in his sleigh, pulled by three reindeer, flying across the screen at random times. Renders nothing when the in-app "reduce animations" setting is on. */
@@ -17,6 +20,7 @@ export function SantaSleigh() {
 
     useEffect(() => {
         let count = 0;
+        let flying = false;
         let startTimer = 0;
         let endTimer = 0;
 
@@ -25,20 +29,28 @@ export function SantaSleigh() {
         };
 
         const launch = () => {
+            // A flight is already crossing the screen; the schedule resumes when it ends.
+            if (flying) return;
+            window.clearTimeout(startTimer);
             // Skip flights while the in-app setting is on, but keep the schedule going.
             if (document.documentElement.dataset.reduceMotion === 'true') return scheduleNext();
 
-            const duration = randomBetween(MIN_FLIGHT_MS, MAX_FLIGHT_MS);
-            setFlight({ id: ++count, top: randomBetween(5, 40), leftToRight: Math.random() < 0.5, duration: duration * 1000 });
+            flying = true;
+            const duration = randomBetween(MIN_FLIGHT_MS, MAX_FLIGHT_MS) * 1000;
+            setFlight({ id: ++count, top: randomBetween(5, 40), leftToRight: Math.random() < 0.5, duration });
             endTimer = window.setTimeout(() => {
+                flying = false;
                 setFlight(null);
                 scheduleNext();
-            }, duration * 1000);
+            }, duration);
         };
 
+        // The sidebar candy cane requests a flight on demand.
+        window.addEventListener(SANTA_FLY_EVENT, launch);
         scheduleNext();
 
         return () => {
+            window.removeEventListener(SANTA_FLY_EVENT, launch);
             window.clearTimeout(startTimer);
             window.clearTimeout(endTimer);
         };

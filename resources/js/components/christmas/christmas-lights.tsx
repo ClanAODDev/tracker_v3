@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
+import { SANTA_FLY_EVENT } from '@/components/christmas/santa-sleigh';
 import { cn } from '@/lib/utils';
 
 const BULB_COLORS = ['#e11d2e', '#22c55e', '#facc15', '#3b82f6', '#fb923c'];
@@ -30,21 +31,32 @@ export function ChristmasCandyCane({ className }: { className?: string }) {
     const stripeId = `candy-${useId().replace(/:/g, '')}`;
 
     return (
-        <svg aria-hidden viewBox="0 0 240 24" className={cn('pointer-events-none absolute inset-x-0 -bottom-1.5 h-auto w-full', className)}>
-            <defs>
-                <pattern id={stripeId} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                    <rect width={4} height={4} fill="#ffffff" />
-                    <rect width={2} height={4} fill="#e11d2e" />
-                </pattern>
-            </defs>
-            <path
-                d="M6 16H210Q232 16 232 10Q232 5 226 5Q220 5 220 9"
-                fill="none"
-                stroke={`url(#${stripeId})`}
-                strokeWidth={8}
-                strokeLinecap="round"
-            />
-        </svg>
+        <button
+            type="button"
+            title="Send Santa across the screen"
+            aria-label="Send Santa across the screen"
+            onClick={() => window.dispatchEvent(new Event(SANTA_FLY_EVENT))}
+            className={cn(
+                'absolute inset-x-0 -bottom-1.5 cursor-pointer rounded-full bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                className,
+            )}
+        >
+            <svg aria-hidden viewBox="0 0 240 24" className="block h-auto w-full">
+                <defs>
+                    <pattern id={stripeId} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                        <rect width={4} height={4} fill="#ffffff" />
+                        <rect width={2} height={4} fill="#e11d2e" />
+                    </pattern>
+                </defs>
+                <path
+                    d="M6 16H210Q232 16 232 10Q232 5 226 5Q220 5 220 9"
+                    fill="none"
+                    stroke={`url(#${stripeId})`}
+                    strokeWidth={8}
+                    strokeLinecap="round"
+                />
+            </svg>
+        </button>
     );
 }
 

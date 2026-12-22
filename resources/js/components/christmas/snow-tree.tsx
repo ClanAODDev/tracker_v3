@@ -25,6 +25,13 @@ const TREE_LIGHTS = [
     { x: 20, y: 39, color: '#3b82f6' },
 ];
 
+/** Gift boxes at the tree's base, sitting on the snowy dirt. Ribbons run across the box and over the top. */
+const PRESENTS = [
+    { x: 3, y: 46, w: 7, h: 6.5, color: '#dc2626', ribbon: '#facc15' },
+    { x: 12, y: 47.5, w: 5, h: 5, color: '#16a34a', ribbon: '#f8fafc' },
+    { x: 28, y: 45.5, w: 6, h: 7, color: '#2563eb', ribbon: '#f8fafc' },
+];
+
 /** A scalloped band of snow, drawn at each tier's top and clipped to the tier's triangle. */
 const SNOW_BAND = 'M0 0H40V7Q36 11 32 7T24 7T16 7T8 7T0 7Z';
 
@@ -83,6 +90,19 @@ export function SnowTree() {
                         d="M1 49.5Q4 46.4 8 47.6Q11 45.6 15 47.2Q18 45.4 22 47Q26 45.6 30 47.4Q34 46 37 47.8Q39.5 48.6 39 50Q20 52.2 1 50Z"
                         fill="#f8fafc"
                     />
+
+                    {PRESENTS.map((gift) => {
+                        const cx = gift.x + gift.w / 2;
+                        return (
+                            <g key={gift.x}>
+                                <rect x={gift.x} y={gift.y} width={gift.w} height={gift.h} fill={gift.color} />
+                                <rect x={cx - 0.5} y={gift.y} width={1} height={gift.h} fill={gift.ribbon} />
+                                <rect x={gift.x} y={gift.y + gift.h / 2 - 0.5} width={gift.w} height={1} fill={gift.ribbon} />
+                                <circle cx={cx - 0.9} cy={gift.y - 0.4} r={0.9} fill={gift.ribbon} />
+                                <circle cx={cx + 0.9} cy={gift.y - 0.4} r={0.9} fill={gift.ribbon} />
+                            </g>
+                        );
+                    })}
 
                     <g className="xmas-tree-snow" style={{ opacity: snow }}>
                         {TIERS.map((tier, i) => (
