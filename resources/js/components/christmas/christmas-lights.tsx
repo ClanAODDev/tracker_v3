@@ -30,7 +30,7 @@ export function ChristmasCandyCane({ className }: { className?: string }) {
     const stripeId = `candy-${useId().replace(/:/g, '')}`;
 
     return (
-        <svg aria-hidden viewBox="0 0 60 18" className={cn('pointer-events-none absolute right-4 bottom-0.5 h-5 w-16', className)}>
+        <svg aria-hidden viewBox="0 0 60 16" className={cn('pointer-events-none absolute right-4 bottom-0 h-auto w-16', className)}>
             <defs>
                 <pattern id={stripeId} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                     <rect width={4} height={4} fill="#ffffff" />
