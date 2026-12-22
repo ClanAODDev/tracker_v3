@@ -35,6 +35,8 @@ class DiscordTimeoutService
             return;
         }
 
+        $until = $until->copy()->setTimezone(config('app.timezone'));
+
         $wasActive = $this->isTimedOut($discordId);
 
         DiscordTimeout::query()->updateOrCreate(['discord_id' => $discordId], ['until' => $until]);
