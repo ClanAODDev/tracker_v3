@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { type OrgChartHandle, type OrgNode } from '@/lib/org-chart';
+import { DROP_ATTR, type OrgChartHandle, type OrgNode, unitIdFromNodeId } from '@/lib/org-chart';
 import { cn } from '@/lib/utils';
 
 export interface EditorUnit {
@@ -51,7 +51,7 @@ interface Drop {
 }
 
 const isUnit = (node: OrgNode) => (node.type === 'platoon' || node.type === 'squad') && !node.roster;
-const unitIdOf = (node: OrgNode) => Number(/-(\d+)$/.exec(node.id)?.[1]);
+const unitIdOf = (node: OrgNode) => unitIdFromNodeId(node.id, ['platoon', 'squad']) ?? NaN;
 
 /** The member's unit in the draft (moves override the saved unit). */
 function currentUnit(member: EditorMember, moved: Record<string, number | null>) {
@@ -144,10 +144,10 @@ export function draftTree(
 /** The drop target under a pointer, from the chart's and strip's data attributes. */
 function targetAt(x: number, y: number): Target | null {
     for (const el of document.elementsFromPoint(x, y)) {
-        const hit = el.closest('[data-drop-none],[data-drop-unit],[data-drop-unassigned]');
+        const hit = el.closest(`[${DROP_ATTR.none}],[${DROP_ATTR.unit}],[${DROP_ATTR.unassigned}]`);
         if (!hit) continue;
-        if (hit.hasAttribute('data-drop-none')) return { kind: 'blocked', el: hit };
-        if (hit.hasAttribute('data-drop-unit')) return { kind: 'unit', unitId: Number(hit.getAttribute('data-drop-unit')) };
+        if (hit.hasAttribute(DROP_ATTR.none)) return { kind: 'blocked', el: hit };
+        if (hit.hasAttribute(DROP_ATTR.unit)) return { kind: 'unit', unitId: Number(hit.getAttribute(DROP_ATTR.unit)) };
         return { kind: 'unassigned' };
     }
     return null;
@@ -159,25 +159,25 @@ function targetAt(x: number, y: number): Target | null {
  */
 function paintDropHints(target: Target | null, dropFor: (t: Target) => Drop | null) {
     clearDropHints();
-    document.querySelectorAll('[data-drop-unit]:not([data-member-id])').forEach((group) => {
-        const unitId = Number(group.getAttribute('data-drop-unit'));
+    document.querySelectorAll(`[${DROP_ATTR.unit}]:not([data-member-id])`).forEach((group) => {
+        const unitId = Number(group.getAttribute(DROP_ATTR.unit));
         const ok = dropFor({ kind: 'unit', unitId })?.ok ?? false;
         const hovered = target?.kind === 'unit' && target.unitId === unitId;
         if (!ok && !hovered) return;
         const backdrop = group.querySelector(':scope > rect.edit-backdrop');
-        const boxes = backdrop ? [backdrop] : [...group.querySelectorAll(':scope > rect:not([data-drop-none])')];
-        boxes.forEach((el) => el.setAttribute('data-drop-state', ok ? 'ok' : 'no'));
+        const boxes = backdrop ? [backdrop] : [...group.querySelectorAll(`:scope > rect:not([${DROP_ATTR.none}])`)];
+        boxes.forEach((el) => el.setAttribute(DROP_ATTR.state, ok ? 'ok' : 'no'));
     });
-    const strip = document.querySelector('[data-drop-unassigned]');
+    const strip = document.querySelector(`[${DROP_ATTR.unassigned}]`);
     if (strip) {
         const ok = dropFor({ kind: 'unassigned' })?.ok ?? false;
-        if (ok || target?.kind === 'unassigned') strip.setAttribute('data-drop-state', ok ? 'ok' : 'no');
+        if (ok || target?.kind === 'unassigned') strip.setAttribute(DROP_ATTR.state, ok ? 'ok' : 'no');
     }
-    if (target?.kind === 'blocked') target.el.setAttribute('data-drop-state', 'no');
+    if (target?.kind === 'blocked') target.el.setAttribute(DROP_ATTR.state, 'no');
 }
 
 function clearDropHints() {
-    document.querySelectorAll('[data-drop-state]').forEach((el) => el.removeAttribute('data-drop-state'));
+    document.querySelectorAll(`[${DROP_ATTR.state}]`).forEach((el) => el.removeAttribute(DROP_ATTR.state));
 }
 
 /** Follows a pointer drag with a small label, then runs the drop under the pointer on release. */
@@ -309,7 +309,7 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
 
     function beginDrag(event: PointerEvent, clanId: number): boolean {
         const member = membersByClan.get(clanId);
-        if (!member?.movable || leaderIds.has(member.guid)) return false;
+        if (!member?.movable) return false;
         trackDrag(event, member.name, (x, y) => {
             const target = targetAt(x, y);
             paintDropHints(target, (t) => dropFor(member, t));
@@ -385,10 +385,7 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
             </div>
 
             <div className="mx-auto w-full max-w-7xl px-6 pt-4">
-                <div
-                    data-drop-unassigned=""
-                    className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border bg-card p-3"
-                >
+                <div data-drop-unassigned="" className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border bg-card p-3">
                     <span className="text-sm font-medium">Unassigned ({unassigned.length})</span>
                     {unassigned.map((m) => (
                         <MemberChip key={m.guid} member={m} onPick={(event) => beginDrag(event, m.clanId)} />

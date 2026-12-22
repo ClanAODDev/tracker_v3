@@ -4,9 +4,13 @@ namespace Tests\Feature\Controllers;
 
 use App\Enums\ActivityType;
 use App\Enums\Position;
+use App\Enums\Role;
+use App\Models\Division;
+use App\Models\User;
 use App\Services\DivisionShowService;
 use App\Services\Units\OrgChartEditor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -57,11 +61,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $platoon  = $this->createPlatoon($division);
         $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
 
-        $this->actingAs($officer)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $member->guid, 'unit_id' => $platoon->id]],
-            ])
+        $this->saveMoves($officer, $division, [['guid' => $member->guid, 'unit_id' => $platoon->id]])
             ->assertSessionHasNoErrors();
 
         $this->assertSame($platoon->id, $member->fresh()->unit_id);
@@ -75,11 +75,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $platoon  = $this->createPlatoon($division);
         $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
 
-        $this->actingAs($officer)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $member->guid, 'unit_id' => $platoon->id]],
-            ])
+        $this->saveMoves($officer, $division, [['guid' => $member->guid, 'unit_id' => $platoon->id]])
             ->assertSessionHasNoErrors();
 
         $feed = app(DivisionShowService::class)->getShowData($division)->recentActivity;
@@ -96,11 +92,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $platoon  = $this->createPlatoon($division);
         $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
 
-        $this->actingAs($officer)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $member->guid, 'unit_id' => $platoon->id]],
-            ])
+        $this->saveMoves($officer, $division, [['guid' => $member->guid, 'unit_id' => $platoon->id]])
             ->assertSessionHasNoErrors();
 
         $this->actingAs($officer)
@@ -144,21 +136,12 @@ class DivisionOrgChartUpdateTest extends TestCase
         $leader     = $this->createMemberWithUser(['division_id' => $division->id, 'unit_id' => $mine->id]);
         $this->makeLeader($leader, $mine);
         $grunt = $this->createMember(['division_id' => $division->id, 'unit_id' => $mySquad->id]);
-        $url   = route('division.structure.update', $division->slug);
 
-        $this->actingAs($leader)
-            ->post($url, [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $grunt->guid, 'unit_id' => $theirSquad->id]],
-            ])
+        $this->saveMoves($leader, $division, [['guid' => $grunt->guid, 'unit_id' => $theirSquad->id]])
             ->assertSessionHasErrors('structure');
         $this->assertSame($mySquad->id, $grunt->fresh()->unit_id);
 
-        $this->actingAs($leader)
-            ->post($url, [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $grunt->guid, 'unit_id' => $mine->id]],
-            ])
+        $this->saveMoves($leader, $division, [['guid' => $grunt->guid, 'unit_id' => $mine->id]])
             ->assertSessionHasNoErrors();
         $this->assertSame($mine->id, $grunt->fresh()->unit_id);
     }
@@ -174,11 +157,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->makeLeader($leader, $mine);
         $grunt = $this->createMember(['division_id' => $division->id, 'unit_id' => $mySquad->id]);
 
-        $this->actingAs($leader)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $grunt->guid, 'unit_id' => null]],
-            ])
+        $this->saveMoves($leader, $division, [['guid' => $grunt->guid, 'unit_id' => null]])
             ->assertSessionHasNoErrors();
 
         $this->assertNull($grunt->fresh()->unit_id);
@@ -192,11 +171,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $platoon  = $this->createPlatoon($division);
         $leader   = $this->createPlatoonLeader($platoon, ['division_id' => $division->id]);
 
-        $this->actingAs($officer)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $leader->guid, 'unit_id' => null]],
-            ])
+        $this->saveMoves($officer, $division, [['guid' => $leader->guid, 'unit_id' => null]])
             ->assertSessionHasErrors('structure');
 
         $this->assertSame($platoon->id, $leader->fresh()->unit_id);
@@ -215,18 +190,10 @@ class DivisionOrgChartUpdateTest extends TestCase
         $this->assertNotContains($commander->guid, $listed);
         $this->assertNotContains($clanAdmin->guid, $listed);
 
-        $this->actingAs($officer)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $commander->guid, 'unit_id' => $platoon->id]],
-            ])
+        $this->saveMoves($officer, $division, [['guid' => $commander->guid, 'unit_id' => $platoon->id]])
             ->assertSessionHasErrors('structure');
 
-        $this->actingAs($officer)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $clanAdmin->guid, 'unit_id' => $platoon->id]],
-            ])
+        $this->saveMoves($officer, $division, [['guid' => $clanAdmin->guid, 'unit_id' => $platoon->id]])
             ->assertSessionHasErrors('structure');
 
         $this->assertNull($commander->fresh()->unit_id);
@@ -240,11 +207,7 @@ class DivisionOrgChartUpdateTest extends TestCase
         $division = $officer->member->division;
         $this->createPlatoon($division);
 
-        $this->actingAs($officer)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => array_fill(0, OrgChartEditor::MAX_MOVES + 1, ['guid' => 'unknown', 'unit_id' => null]),
-            ])
+        $this->saveMoves($officer, $division, array_fill(0, OrgChartEditor::MAX_MOVES + 1, ['guid' => 'unknown', 'unit_id' => null]))
             ->assertSessionHasErrors('moves');
     }
 
@@ -256,12 +219,74 @@ class DivisionOrgChartUpdateTest extends TestCase
         $platoon  = $this->createPlatoon($division);
         $member   = $this->createMemberWithUser(['division_id' => $division->id]);
 
-        $this->actingAs($member)
-            ->post(route('division.structure.update', $division->slug), [
-                'version' => $this->version($division),
-                'moves'   => [['guid' => $member->member->guid, 'unit_id' => $platoon->id]],
-            ])
+        $this->saveMoves($member, $division, [['guid' => $member->member->guid, 'unit_id' => $platoon->id]])
             ->assertForbidden();
+    }
+
+    #[Test]
+    public function an_admin_with_manage_all_units_can_move_members_in_any_division(): void
+    {
+        $division = Division::factory()->create();
+        $platoon  = $this->createPlatoon($division);
+        $member   = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
+        $admin    = $this->createOfficer(null, [], ['role' => Role::ADMIN]);
+
+        $this->saveMoves($admin, $division, [['guid' => $member->guid, 'unit_id' => $platoon->id]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($platoon->id, $member->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_save_naming_a_member_outside_the_division_is_refused(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $outsider = $this->createMember(['division_id' => Division::factory()->create()->id, 'unit_id' => null]);
+
+        $this->saveMoves($officer, $division, [['guid' => $outsider->guid, 'unit_id' => $platoon->id]])
+            ->assertSessionHasErrors('structure');
+
+        $this->assertNull($outsider->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_save_naming_a_unit_outside_the_division_is_refused(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $this->createPlatoon($division);
+        $foreignUnit = $this->createPlatoon(Division::factory()->create());
+        $member      = $this->createMember(['division_id' => $division->id, 'unit_id' => null]);
+
+        $this->saveMoves($officer, $division, [['guid' => $member->guid, 'unit_id' => $foreignUnit->id]])
+            ->assertSessionHasErrors('structure');
+
+        $this->assertNull($member->fresh()->unit_id);
+    }
+
+    #[Test]
+    public function a_squad_leader_cannot_be_moved(): void
+    {
+        $officer  = $this->createOfficer();
+        $division = $officer->member->division;
+        $platoon  = $this->createPlatoon($division);
+        $squad    = $this->createSquad($platoon);
+        $leader   = $this->createSquadLeader($squad, ['division_id' => $division->id]);
+
+        $this->saveMoves($officer, $division, [['guid' => $leader->guid, 'unit_id' => null]])
+            ->assertSessionHasErrors('structure');
+
+        $this->assertSame($squad->id, $leader->fresh()->unit_id);
+    }
+
+    private function saveMoves(User $actor, $division, array $moves): TestResponse
+    {
+        return $this->actingAs($actor)->post(route('division.structure.update', $division->slug), [
+            'version' => $this->version($division),
+            'moves'   => $moves,
+        ]);
     }
 
     private function version($division): string

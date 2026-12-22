@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Division\UpdateOrgChartRequest;
 use App\Models\Division;
 use App\Services\Units\OrgChartEditor;
 use App\Transformers\OrgChartTransformer;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,24 +30,9 @@ class DivisionOrgChartController extends Controller
         return response()->json($this->buildTree($division));
     }
 
-    public function update(Request $request, Division $division, OrgChartEditor $editor): RedirectResponse
+    public function update(UpdateOrgChartRequest $request, Division $division, OrgChartEditor $editor): RedirectResponse
     {
-        $validated = $request->validate([
-            'version'         => ['required', 'string'],
-            'moves'           => ['present', 'array', 'max:' . OrgChartEditor::MAX_MOVES],
-            'moves.*.guid'    => ['required', 'string'],
-            'moves.*.unit_id' => ['nullable', 'integer'],
-        ]);
-
-        $editor->save(
-            $request->user(),
-            $division,
-            $validated['version'],
-            array_map(fn (array $move) => [
-                'guid'    => $move['guid'],
-                'unit_id' => $move['unit_id'] === null ? null : (int) $move['unit_id'],
-            ], $validated['moves']),
-        );
+        $editor->save($request->user(), $division, $request->validated('version'), $request->moves());
 
         $this->showSuccessToast('Structure saved.');
 

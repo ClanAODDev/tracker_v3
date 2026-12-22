@@ -30,12 +30,12 @@ class OrgChartEditor
     /**
      * What the user may edit on this division's chart, or null when they may not edit it.
      *
-     * @return array{full: bool, paths: list<string>}|null
+     * @return array{full: bool, unitIds: list<int>}|null
      */
     public function scopeFor(User $user, Division $division): ?array
     {
         if ($user->can(Ability::ManageAllUnits)) {
-            return ['full' => true, 'paths' => []];
+            return ['full' => true, 'unitIds' => []];
         }
 
         $member = $user->member;
@@ -48,12 +48,12 @@ class OrgChartEditor
         $editable = $units->filter(fn (Unit $unit) => $user->can('update', $unit));
 
         if ($units->isNotEmpty() && $editable->count() === $units->count()) {
-            return ['full' => true, 'paths' => []];
+            return ['full' => true, 'unitIds' => []];
         }
 
-        $paths = $editable->pluck('path')->values()->all();
+        $unitIds = $editable->keys()->all();
 
-        return $paths === [] ? null : ['full' => false, 'paths' => $paths];
+        return $unitIds === [] ? null : ['full' => false, 'unitIds' => $unitIds];
     }
 
     /**
@@ -73,7 +73,7 @@ class OrgChartEditor
             return null;
         }
 
-        $leaderIds = $units->pluck('leader_member_id')->filter()->all();
+        $leaderIds = $this->leaderIds($units);
         // Unmovable positions stay out of the roster, but a unit they lead still needs its leader in the payload.
         $members = $division->members()
             ->where(fn ($q) => $q->whereNotIn('position', self::UNMOVABLE_POSITIONS)
@@ -130,7 +130,7 @@ class OrgChartEditor
             }
 
             $units   = $this->unitsOf($division);
-            $leaders = $units->pluck('leader_member_id')->filter()->all();
+            $leaders = $this->leaderIds($units);
             $members = $division->members()->get()->keyBy('guid');
 
             $target = [];
@@ -172,8 +172,8 @@ class OrgChartEditor
 
             foreach ($plan as $entry) {
                 $entry['member']->recordActivity(ActivityType::STRUCTURE_MOVE, [
-                    'from' => $entry['from'] !== null ? $units->get($entry['from'])?->trailLabel() : 'Unassigned',
-                    'to'   => $entry['to'] !== null ? $units->get($entry['to'])?->trailLabel() : 'Unassigned',
+                    'from' => $this->unitLabel($units, $entry['from']),
+                    'to'   => $this->unitLabel($units, $entry['to']),
                 ]);
             }
         });
@@ -199,7 +199,7 @@ class OrgChartEditor
      * Why this member can't be moved, or null when they can.
      *
      * @param  list<int>  $leaderIds
-     * @param  array{full: bool, paths: list<string>}  $scope
+     * @param  array{full: bool, unitIds: list<int>}  $scope
      */
     private function blockedReason(Member $member, array $leaderIds, array $scope, Collection $units): ?string
     {
@@ -233,7 +233,7 @@ class OrgChartEditor
     }
 
     /**
-     * @param  array{full: bool, paths: list<string>}  $scope
+     * @param  array{full: bool, unitIds: list<int>}  $scope
      */
     private function inScope(array $scope, ?Unit $unit): bool
     {
@@ -241,17 +241,20 @@ class OrgChartEditor
             return false;
         }
 
-        if ($scope['full']) {
-            return true;
-        }
+        return $scope['full'] || in_array($unit->id, $scope['unitIds'], true);
+    }
 
-        foreach ($scope['paths'] as $path) {
-            if (str_starts_with($unit->path, $path)) {
-                return true;
-            }
-        }
+    /**
+     * @return list<int>
+     */
+    private function leaderIds(Collection $units): array
+    {
+        return $units->pluck('leader_member_id')->filter()->values()->all();
+    }
 
-        return false;
+    private function unitLabel(Collection $units, ?int $unitId): string
+    {
+        return $unitId === null ? 'Unassigned' : ($units->get($unitId)?->trailLabel() ?? 'Unassigned');
     }
 
     private function assertKnown(string $guid, ?int $unitId, Collection $members, Collection $units): void

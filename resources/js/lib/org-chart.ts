@@ -85,6 +85,18 @@ export interface OrgChartHandle {
     destroy(): void;
 }
 
+export const DROP_ATTR = {
+    none: 'data-drop-none',
+    unit: 'data-drop-unit',
+    unassigned: 'data-drop-unassigned',
+    state: 'data-drop-state',
+} as const;
+
+export function unitIdFromNodeId(id: string, kinds: readonly string[]): number | null {
+    const match = new RegExp(`^(${kinds.join('|')})-(\\d+)$`).exec(id);
+    return match ? Number(match[2]) : null;
+}
+
 function themeColors() {
     const s = getComputedStyle(document.documentElement);
     const v = (name: string, fallback: string) => s.getPropertyValue(name).trim() || fallback;
@@ -414,8 +426,8 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
     /** Nearest platoon, squad or roster ancestor (or self): the unit a node belongs to. */
     function unitOfNode(d: any): number | null {
         for (let node = d; node; node = node.parent) {
-            const match = /^(platoon|squad|roster)-(\d+)$/.exec(node.data.id);
-            if (match) return Number(match[2]);
+            const unitId = unitIdFromNodeId(node.data.id, ['platoon', 'squad', 'roster']);
+            if (unitId !== null) return unitId;
         }
         return null;
     }
@@ -427,9 +439,9 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
         const movable = editing && data.type === 'member' && data.clanId != null;
         const leaderBox = editing && data.type === 'platoon';
         ng.attr('data-member-id', movable ? data.clanId : null)
-            .attr('data-drop-unit', editing && unitId !== null ? unitId : null)
+            .attr(DROP_ATTR.unit, editing && unitId !== null ? unitId : null)
             .style('cursor', movable ? 'grab' : null);
-        ng.select('rect:not(.edit-backdrop)').attr('data-drop-none', leaderBox ? '' : null);
+        ng.select('rect:not(.edit-backdrop)').attr(DROP_ATTR.none, leaderBox ? '' : null);
     }
 
     function renderNode(ng: any, d: any, colors: any) {
@@ -754,8 +766,8 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
     function collapseUnitsOutside(open: ReadonlySet<number>) {
         if (!root) return;
         root.descendants().forEach((d: any) => {
-            const match = /^(platoon|squad)-(\d+)$/.exec(d.data.id);
-            if (match && !open.has(Number(match[2])) && d.data.children?.length > 0) {
+            const unitId = unitIdFromNodeId(d.data.id, ['platoon', 'squad']);
+            if (unitId !== null && !open.has(unitId) && d.data.children?.length > 0) {
                 collapsed.add(d.data.id);
             }
         });

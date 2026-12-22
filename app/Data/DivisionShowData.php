@@ -132,7 +132,7 @@ readonly class DivisionShowData
                                 : ['name' => 'Unknown', 'url' => null];
 
                             return $target + ['detail' => $type === ActivityType::STRUCTURE_MOVE
-                                ? 'From ' . ($event->properties['from'] ?? 'Unassigned') . ' → To ' . ($event->properties['to'] ?? 'Unassigned')
+                                ? ActivityType::structureMoveDetail($event->properties)
                                 : null];
                         })->values(),
                     ];

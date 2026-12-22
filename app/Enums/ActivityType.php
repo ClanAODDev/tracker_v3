@@ -75,6 +75,14 @@ enum ActivityType: int
         };
     }
 
+    /**
+     * @param  array{from?: ?string, to?: ?string}  $properties
+     */
+    public static function structureMoveDetail(array $properties): string
+    {
+        return 'From ' . ($properties['from'] ?? 'Unassigned') . ' → To ' . ($properties['to'] ?? 'Unassigned');
+    }
+
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
