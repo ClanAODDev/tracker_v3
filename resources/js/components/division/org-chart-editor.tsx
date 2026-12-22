@@ -53,15 +53,10 @@ interface Drop {
 const isUnit = (node: OrgNode) => (node.type === 'platoon' || node.type === 'squad') && !node.roster;
 const unitIdOf = (node: OrgNode) => unitIdFromNodeId(node.id, ['platoon', 'squad']) ?? NaN;
 
-/** The member's unit in the draft (moves override the saved unit). */
 function currentUnit(member: EditorMember, moved: Record<string, number | null>) {
     return member.guid in moved ? moved[member.guid] : member.unitId;
 }
 
-/**
- * The chart tree rebuilt from the draft: unit rosters and leaders follow the draft,
- * the unit shape stays the same, and unassigned members appear in a root roster.
- */
 export function draftTree(
     base: OrgNode,
     members: EditorMember[],
@@ -105,8 +100,6 @@ export function draftTree(
         if (isUnit(node)) {
             const id = unitIdOf(node);
             const own = rosters.get(id) ?? [];
-            // A squad's members are its direct children (the chart draws its dashed box around them).
-            // A platoon's own members sit in a roster box above its squads.
             const children: OrgNode[] = node.type === 'squad' ? own.map(asMember) : [];
             if (node.type === 'platoon') {
                 if (own.length > 0) {
@@ -141,7 +134,6 @@ export function draftTree(
     return { ...tree, children: [...(tree.children ?? []), roster] };
 }
 
-/** The drop target under a pointer, from the chart's and strip's data attributes. */
 function targetAt(x: number, y: number): Target | null {
     for (const el of document.elementsFromPoint(x, y)) {
         const hit = el.closest(`[${DROP_ATTR.none}],[${DROP_ATTR.unit}],[${DROP_ATTR.unassigned}]`);
@@ -153,10 +145,6 @@ function targetAt(x: number, y: number): Target | null {
     return null;
 }
 
-/**
- * Green where the dragged member can land; red under the pointer when it can't.
- * Unit boxes are the chart's direct rects that aren't leader boxes (squad backdrops, roster boxes).
- */
 function paintDropHints(target: Target | null, dropFor: (t: Target) => Drop | null) {
     clearDropHints();
     document.querySelectorAll(`[${DROP_ATTR.unit}]:not([data-member-id])`).forEach((group) => {
@@ -180,7 +168,6 @@ function clearDropHints() {
     document.querySelectorAll(`[${DROP_ATTR.state}]`).forEach((el) => el.removeAttribute(DROP_ATTR.state));
 }
 
-/** Follows a pointer drag with a small label, then runs the drop under the pointer on release. */
 function trackDrag(start: PointerEvent, name: string, hover: (x: number, y: number) => Drop | null) {
     const { clientX: x0, clientY: y0 } = start;
     let ghost: HTMLDivElement | null = null;
@@ -237,7 +224,6 @@ function MemberChip({ member, onPick }: { member: EditorMember; onPick: (event: 
 }
 
 export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
-    // Draft state only: nothing is saved until "Save changes".
     const [moved, setMoved] = useState<Record<string, number | null>>({});
     const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -251,7 +237,6 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
     const membersByClan = useMemo(() => new Map(editor.members.map((m) => [m.clanId, m])), [editor.members]);
     const unitsById = useMemo(() => new Map(editor.units.map((u) => [u.id, u])), [editor.units]);
 
-    // Each unit's leader. Leaders are never moved, so this is the saved leader.
     const leaderOf = useMemo(() => {
         const map = new Map<number, string>();
         editor.units.forEach((u) => {
@@ -261,7 +246,6 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
     }, [editor.units]);
     const leaderIds = useMemo(() => new Set(leaderOf.values()), [leaderOf]);
 
-    // Officers with a limited scope only open the units they can move members into, plus the units above them.
     const openUnitIds = useMemo(() => {
         if (editor.full) return undefined;
         const open = new Set<number>();
@@ -289,14 +273,12 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
         [baseTree, editor.members, moved, leaderOf, membersByGuid],
     );
 
-    /** The one drop rule: what a dragged member may do on a given target. */
     function dropFor(member: EditorMember, target: Target): Drop | null {
         if (target.kind === 'blocked') return { label: 'Drop on a squad or the Members box', ok: false };
         const current = currentUnit(member, moved);
         const assign = (unitId: number | null) => setMoved((prev) => ({ ...prev, [member.guid]: unitId }));
 
         if (target.kind === 'unassigned') {
-            // Full-scope users can unassign anyone; unit leaders can unassign members of their own units.
             const ok = member.movable && current !== null && (editor.full || !!unitsById.get(current)?.canReceive);
             return { label: ok ? 'Unassigned' : 'Not allowed', ok, drop: () => assign(null) };
         }
@@ -318,7 +300,6 @@ export function StructureEditor({ editor, baseTree, chart, onDone }: Props) {
         return true;
     }
 
-    // The chart calls the latest beginDrag, so its listeners never hold stale state.
     const beginRef = useRef(beginDrag);
     useEffect(() => {
         beginRef.current = beginDrag;

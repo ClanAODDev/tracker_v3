@@ -24,7 +24,6 @@
 @import './components/tron-spinner.css';
 @import './components/tron-flourishes.css';
 
-/* Org chart edit mode: green where a dragged member can land, red where it can't. */
 [data-drop-state='ok'] {
     --drop-color: #22c55e;
 }

@@ -20,6 +20,8 @@ const LAYOUT = {
     MOBILE_BREAKPOINT: 768,
     MOBILE_NODE_WIDTH: 150,
     MOBILE_LOGO_SIZE: 40,
+    SQUAD_NAME_ROOM: 24,
+    SQUAD_COUNT_ROOM: 22,
 };
 
 const FONT = {
@@ -61,11 +63,8 @@ export interface SearchMatch {
     handle?: string | null;
 }
 
-/** Edit mode: members and drop targets get data attributes, and pressing a member calls onPick. */
 export interface EditConfig {
-    /** Return true to take over the gesture; the chart then stops panning. */
     onPick(event: PointerEvent, clanId: number): boolean;
-    /** Units that open when editing starts; other platoons and squads stay collapsed. Omit to open them all. */
     openUnitIds?: ReadonlySet<number>;
 }
 
@@ -423,7 +422,6 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
         }
     }
 
-    /** Nearest platoon, squad or roster ancestor (or self): the unit a node belongs to. */
     function unitOfNode(d: any): number | null {
         for (let node = d; node; node = node.parent) {
             const unitId = unitIdFromNodeId(node.data.id, ['platoon', 'squad', 'roster']);
@@ -601,12 +599,11 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
             const isCollapsed = collapsed.has(data.id);
             const leaderColor = data.leader ? data.leader.rankColor : null;
             if (editConfig !== null && !data.roster) {
-                // The squad's drop area: its leader box and members, drawn behind them.
                 const pad = 6;
                 let left = -w / 2;
                 let right = w / 2;
-                let top = -height / 2 - 24; // room for the squad name above the box, clear of the platoon leader box
-                let bottom = height / 2 + 22; // room for the collapsed count below it
+                let top = -height / 2 - LAYOUT.SQUAD_NAME_ROOM;
+                let bottom = height / 2 + LAYOUT.SQUAD_COUNT_ROOM;
                 d.descendants().forEach((n: any) => {
                     if (n === d) return;
                     const dx = n.x - d.x;
@@ -762,7 +759,6 @@ export function createOrgChart(svgEl: SVGSVGElement, data: OrgNode): OrgChartHan
         });
     }
 
-    /** Collapses every platoon and squad box whose unit isn't in `open`, so their members stay hidden. */
     function collapseUnitsOutside(open: ReadonlySet<number>) {
         if (!root) return;
         root.descendants().forEach((d: any) => {

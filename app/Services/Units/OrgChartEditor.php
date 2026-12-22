@@ -15,10 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class OrgChartEditor
 {
-    /** Most member moves accepted in one save. */
     public const MAX_MOVES = 50;
 
-    /** Positions that never appear on the editable chart and can never be moved. */
     public const UNMOVABLE_POSITIONS = [
         Position::COMMANDING_OFFICER,
         Position::EXECUTIVE_OFFICER,
@@ -28,8 +26,6 @@ class OrgChartEditor
     public function __construct(private readonly UnitAssignment $units) {}
 
     /**
-     * What the user may edit on this division's chart, or null when they may not edit it.
-     *
      * @return array{full: bool, unitIds: list<int>}|null
      */
     public function scopeFor(User $user, Division $division): ?array
@@ -56,9 +52,6 @@ class OrgChartEditor
         return $unitIds === [] ? null : ['full' => false, 'unitIds' => $unitIds];
     }
 
-    /**
-     * Editor payload for the org chart page, or null when the user cannot edit or the division has no units.
-     */
     public function editorFor(User $user, Division $division): ?array
     {
         $scope = $this->scopeFor($user, $division);
@@ -74,13 +67,7 @@ class OrgChartEditor
         }
 
         $leaderIds = $this->leaderIds($units);
-        // Unmovable positions stay out of the roster, but a unit they lead still needs its leader in the payload.
-        $members = $division->members()
-            ->where(fn ($q) => $q->whereNotIn('position', self::UNMOVABLE_POSITIONS)
-                ->orWhereIn('id', $leaderIds))
-            ->orderByDesc('rank')
-            ->orderBy('name')
-            ->get();
+        $members   = $this->chartMembers($division, $leaderIds);
 
         return [
             'version'  => $this->fingerprint($division),
@@ -110,8 +97,6 @@ class OrgChartEditor
     }
 
     /**
-     * Leaders, CO/XO and clan admins never move and nobody is appointed here: only plain member moves are saved.
-     *
      * @param  list<array{guid: string, unit_id: ?int}>  $moves
      */
     public function save(User $user, Division $division, string $version, array $moves): void
@@ -179,9 +164,6 @@ class OrgChartEditor
         });
     }
 
-    /**
-     * Hash of everything the editor depends on, so a save made against stale data is refused.
-     */
     public function fingerprint(Division $division): string
     {
         $members = $division->members()->orderBy('id')->pluck('unit_id', 'id')->all();
@@ -196,8 +178,6 @@ class OrgChartEditor
     }
 
     /**
-     * Why this member can't be moved, or null when they can.
-     *
      * @param  list<int>  $leaderIds
      * @param  array{full: bool, unitIds: list<int>}  $scope
      */
@@ -250,6 +230,16 @@ class OrgChartEditor
     private function leaderIds(Collection $units): array
     {
         return $units->pluck('leader_member_id')->filter()->values()->all();
+    }
+
+    private function chartMembers(Division $division, array $leaderIds): Collection
+    {
+        return $division->members()
+            ->where(fn ($q) => $q->whereNotIn('position', self::UNMOVABLE_POSITIONS)
+                ->orWhereIn('id', $leaderIds))
+            ->orderByDesc('rank')
+            ->orderBy('name')
+            ->get();
     }
 
     private function unitLabel(Collection $units, ?int $unitId): string
