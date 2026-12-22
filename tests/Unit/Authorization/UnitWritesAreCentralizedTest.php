@@ -14,6 +14,7 @@ class UnitWritesAreCentralizedTest extends TestCase
     private const array ALLOWED = [
         'Http/Controllers/BulkMoveController.php'          => 1,
         'Http/Controllers/DivisionController.php'          => 1,
+        'Http/Controllers/DivisionOrgChartController.php'  => 1,
         'Http/Requests/Unit/AssignMemberToUnitRequest.php' => 1,
         'Jobs/ResetOrphanedUnitAssignments.php'            => 2,
         'Models/Member.php'                                => 2,

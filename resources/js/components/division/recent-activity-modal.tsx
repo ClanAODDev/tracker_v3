@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 interface ActivityTarget {
     name: string;
     url: string | null;
+    detail?: string | null;
 }
 
 export interface RecentActivityGroup {
@@ -112,11 +113,16 @@ function ActivityRow({ group, index }: { group: RecentActivityGroup; index: numb
                     <span className="shrink-0 text-xs text-muted-foreground">{group.timeAgo}</span>
                 </div>
 
+                {!grouped && group.targets[0]?.detail && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{group.targets[0].detail}</p>
+                )}
+
                 {grouped && expanded && (
                     <ul id={`activity-group-${index}`} className="mt-1.5 space-y-1 border-l border-border pl-3 text-sm">
                         {group.targets.map((target, i) => (
                             <li key={i}>
                                 <TargetName target={target} />
+                                {target.detail && <div className="text-xs text-muted-foreground">{target.detail}</div>}
                             </li>
                         ))}
                     </ul>

@@ -87,6 +87,10 @@ class ActivityResource extends Resource
                     })
                     ->wrap()
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('structure_move')
+                    ->label('Move')
+                    ->getStateUsing(fn ($record) => ActivityType::structureMoveDetail($record->properties))
+                    ->visible(fn ($livewire) => $livewire->activeTab === 'structure'),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([

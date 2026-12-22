@@ -1,0 +1,265 @@
+<?php
+
+namespace App\Services\Units;
+
+use App\Enums\Ability;
+use App\Enums\ActivityType;
+use App\Enums\Position;
+use App\Models\Division;
+use App\Models\Member;
+use App\Models\Unit;
+use App\Models\User;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class OrgChartEditor
+{
+    public const MAX_MOVES = 50;
+
+    public const UNMOVABLE_POSITIONS = [
+        Position::COMMANDING_OFFICER,
+        Position::EXECUTIVE_OFFICER,
+        Position::CLAN_ADMIN,
+    ];
+
+    public function __construct(private readonly UnitAssignment $units) {}
+
+    /**
+     * @return array{full: bool, unitIds: list<int>}|null
+     */
+    public function scopeFor(User $user, Division $division): ?array
+    {
+        if ($user->can(Ability::ManageAllUnits)) {
+            return ['full' => true, 'unitIds' => []];
+        }
+
+        $member = $user->member;
+
+        if ($member === null || (int) $member->division_id !== (int) $division->id) {
+            return null;
+        }
+
+        $units    = $this->unitsOf($division);
+        $editable = $units->filter(fn (Unit $unit) => $user->can('update', $unit));
+
+        if ($units->isNotEmpty() && $editable->count() === $units->count()) {
+            return ['full' => true, 'unitIds' => []];
+        }
+
+        $unitIds = $editable->keys()->all();
+
+        return $unitIds === [] ? null : ['full' => false, 'unitIds' => $unitIds];
+    }
+
+    public function editorFor(User $user, Division $division): ?array
+    {
+        $scope = $this->scopeFor($user, $division);
+
+        if ($scope === null) {
+            return null;
+        }
+
+        $units = $this->unitsOf($division);
+
+        if ($units->isEmpty()) {
+            return null;
+        }
+
+        $leaderIds = $this->leaderIds($units);
+        $members   = $this->chartMembers($division, $leaderIds);
+
+        return [
+            'version'  => $this->fingerprint($division),
+            'full'     => $scope['full'],
+            'maxMoves' => self::MAX_MOVES,
+            'saveUrl'  => route('division.structure.update', $division->slug),
+            'units'    => $units->map(fn (Unit $unit) => [
+                'id'          => $unit->id,
+                'parentId'    => $unit->parent_id,
+                'name'        => $unit->name,
+                'levelLabel'  => $unit->levelLabel(),
+                'leaderTitle' => $unit->leaderTitle(),
+                'leaderGuid'  => $members->firstWhere('id', $unit->leader_member_id)?->guid,
+                'canReceive'  => $this->inScope($scope, $unit),
+            ])->values()->all(),
+            'members' => $members->map(fn (Member $member) => [
+                'guid'      => $member->guid,
+                'clanId'    => $member->clan_id,
+                'name'      => $member->name,
+                'handle'    => $division->handleSummaryFor($member),
+                'rankName'  => $member->present()->rankName(),
+                'rankColor' => $member->rank->getColorHex(),
+                'unitId'    => $member->unit_id,
+                'movable'   => $this->blockedReason($member, $leaderIds, $scope, $units) === null,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * @param  list<array{guid: string, unit_id: ?int}>  $moves
+     */
+    public function save(User $user, Division $division, string $version, array $moves): void
+    {
+        DB::transaction(function () use ($user, $division, $version, $moves) {
+            Division::query()->whereKey($division->id)->lockForUpdate()->firstOrFail();
+
+            $scope = $this->scopeFor($user, $division);
+
+            if ($scope === null) {
+                abort(403);
+            }
+
+            if (! hash_equals($version, $this->fingerprint($division))) {
+                $this->fail('The chart changed while you were editing, so nothing was saved. Reload and try again.');
+            }
+
+            $units   = $this->unitsOf($division);
+            $leaders = $this->leaderIds($units);
+            $members = $division->members()->get()->keyBy('guid');
+
+            $target = [];
+
+            foreach ($moves as $move) {
+                $this->assertKnown($move['guid'], $move['unit_id'], $members, $units);
+
+                if (array_key_exists($move['guid'], $target)) {
+                    $this->fail('A member can only be moved once per save.');
+                }
+
+                $target[$move['guid']] = $move['unit_id'];
+            }
+
+            $plan = [];
+
+            foreach ($target as $guid => $unitId) {
+                /** @var Member $member */
+                $member = $members->get($guid);
+
+                if ($reason = $this->blockedReason($member, $leaders, $scope, $units)) {
+                    $this->fail($reason);
+                }
+
+                if ($member->unit_id === $unitId) {
+                    continue;
+                }
+
+                if ($unitId !== null && ! $this->inScope($scope, $units->get($unitId))) {
+                    $this->fail("{$member->name} can't be moved to a unit you don't manage.");
+                }
+
+                $plan[$member->id] = ['member' => $member, 'from' => $member->unit_id, 'to' => $unitId];
+            }
+
+            foreach ($plan as $entry) {
+                $this->units->assignMember($entry['member'], $entry['to'] !== null ? $units->get($entry['to']) : null, recordActivity: false);
+            }
+
+            foreach ($plan as $entry) {
+                $entry['member']->recordActivity(ActivityType::STRUCTURE_MOVE, [
+                    'from' => $this->unitLabel($units, $entry['from']),
+                    'to'   => $this->unitLabel($units, $entry['to']),
+                ]);
+            }
+        });
+    }
+
+    public function fingerprint(Division $division): string
+    {
+        $members = $division->members()->orderBy('id')->pluck('unit_id', 'id')->all();
+        $units   = Unit::query()
+            ->where('division_id', $division->id)
+            ->orderBy('id')
+            ->get(['id', 'parent_id', 'path', 'leader_member_id'])
+            ->map(fn (Unit $unit) => [$unit->id, $unit->parent_id, $unit->path, $unit->leader_member_id])
+            ->all();
+
+        return hash('sha256', json_encode([$members, $units]));
+    }
+
+    /**
+     * @param  list<int>  $leaderIds
+     * @param  array{full: bool, unitIds: list<int>}  $scope
+     */
+    private function blockedReason(Member $member, array $leaderIds, array $scope, Collection $units): ?string
+    {
+        if (in_array($member->id, $leaderIds, true)) {
+            return "{$member->name} leads a unit and can't be moved.";
+        }
+
+        if (in_array($member->position, self::UNMOVABLE_POSITIONS, true)) {
+            return "{$member->name} can't be moved.";
+        }
+
+        if (! $scope['full'] && $member->unit_id !== null && ! $this->inScope($scope, $units->get($member->unit_id))) {
+            return "{$member->name} is outside the units you manage.";
+        }
+
+        return null;
+    }
+
+    /**
+     * @return Collection<int, Unit>
+     */
+    private function unitsOf(Division $division): Collection
+    {
+        return Unit::query()
+            ->where('division_id', $division->id)
+            ->with('division.unitLevels')
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get()
+            ->keyBy('id');
+    }
+
+    /**
+     * @param  array{full: bool, unitIds: list<int>}  $scope
+     */
+    private function inScope(array $scope, ?Unit $unit): bool
+    {
+        if ($unit === null) {
+            return false;
+        }
+
+        return $scope['full'] || in_array($unit->id, $scope['unitIds'], true);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function leaderIds(Collection $units): array
+    {
+        return $units->pluck('leader_member_id')->filter()->values()->all();
+    }
+
+    private function chartMembers(Division $division, array $leaderIds): Collection
+    {
+        return $division->members()
+            ->where(fn ($q) => $q->whereNotIn('position', self::UNMOVABLE_POSITIONS)
+                ->orWhereIn('id', $leaderIds))
+            ->orderByDesc('rank')
+            ->orderBy('name')
+            ->get();
+    }
+
+    private function unitLabel(Collection $units, ?int $unitId): string
+    {
+        return $unitId === null ? 'Unassigned' : ($units->get($unitId)?->trailLabel() ?? 'Unassigned');
+    }
+
+    private function assertKnown(string $guid, ?int $unitId, Collection $members, Collection $units): void
+    {
+        if (! $members->has($guid)) {
+            $this->fail('One of the members is not in this division.');
+        }
+
+        if ($unitId !== null && ! $units->has($unitId)) {
+            $this->fail('One of the units is not in this division.');
+        }
+    }
+
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['structure' => $message]);
+    }
+}
