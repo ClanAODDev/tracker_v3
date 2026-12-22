@@ -279,7 +279,7 @@ class AODForumService
             return null;
         }
 
-        return array_first($results)?->username ?? null;
+        return $results === [] ? null : $results[0]->username;
     }
 
     /**
