@@ -86,7 +86,8 @@ class Member extends Model
         'co_at'                     => 'datetime',
         'last_activity_reminder_at' => 'datetime',
 
-        'discord_id' => 'string',
+        'discord_id'            => 'string',
+        'discord_timeout_until' => 'datetime',
 
         'position'                     => Position::class,
         'rank'                         => Rank::class,

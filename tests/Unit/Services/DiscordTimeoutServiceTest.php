@@ -50,6 +50,38 @@ class DiscordTimeoutServiceTest extends TestCase
     }
 
     #[Test]
+    public function a_timeout_is_mirrored_on_the_member_for_the_bot_sync(): void
+    {
+        $member = Member::factory()->create(['discord_id' => '111']);
+        $other  = Member::factory()->create(['discord_id' => '222']);
+        $until  = now()->addHour()->startOfSecond();
+
+        $this->service->record('111', $until);
+
+        $this->assertTrue($member->fresh()->discord_timeout_until->equalTo($until));
+        $this->assertNull($other->fresh()->discord_timeout_until);
+    }
+
+    #[Test]
+    public function clearing_a_timeout_clears_the_member_mirror(): void
+    {
+        $member = Member::factory()->create(['discord_id' => '111']);
+
+        $this->service->record('111', now()->addHour());
+        $this->service->record('111', null);
+
+        $this->assertNull($member->fresh()->discord_timeout_until);
+    }
+
+    #[Test]
+    public function a_timeout_for_someone_without_a_member_is_still_recorded(): void
+    {
+        $this->service->record('999', now()->addHour());
+
+        $this->assertTrue($this->service->isTimedOut('999'));
+    }
+
+    #[Test]
     public function a_past_until_clears_the_timeout(): void
     {
         $this->service->record('111', now()->addHour());
