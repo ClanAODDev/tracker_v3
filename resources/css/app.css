@@ -10,6 +10,10 @@
  *   components/*.css        — one file per bespoke widget (plain CSS + keyframes)
  * ========================================================================== */
 
+/* Declared first so `xmas` precedes `base` in the cascade: its !important
+   animation timings must beat base.css's reduced-motion clamp. */
+@layer xmas;
+
 @import 'tailwindcss';
 @import 'tw-animate-css';
 

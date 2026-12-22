@@ -118,8 +118,8 @@
 /* --- Reduced motion ---------------------------------------------------------
    Only the in-app "reduce animations" preference (data-reduce-motion) stops the
    effects; the lights stay steadily lit and snow does not fall. The OS setting is
-   deliberately ignored, and the !important timings below stop the global
-   prefers-reduced-motion rule in base.css from shortening these animations. */
+   deliberately ignored: the timings below live in the `xmas` layer (declared first
+   in app.css), so they beat the global reduced-motion clamp in base.css. */
 
 :root[data-reduce-motion='true'] .xmas-bulb,
 :root[data-reduce-motion='true'] .xmas-tree-light,
@@ -131,28 +131,34 @@
     display: none;
 }
 
-.xmas-bulb,
-.xmas-tree-light,
-.xmas-flake {
-    animation-iteration-count: infinite !important;
-}
+@layer xmas {
+    .xmas-bulb,
+    .xmas-tree-light,
+    .xmas-flake {
+        animation-iteration-count: infinite !important;
+    }
 
-.xmas-tree-shake {
-    animation-iteration-count: 1 !important;
-}
+    .xmas-tree-shake {
+        animation-iteration-count: 1 !important;
+    }
 
-.xmas-bulb {
-    animation-duration: 1.8s !important;
-}
+    .xmas-bulb {
+        animation-duration: 1.8s !important;
+    }
 
-.xmas-tree-light {
-    animation-duration: 1.4s !important;
-}
+    .xmas-tree-light {
+        animation-duration: 1.4s !important;
+    }
 
-.xmas-tree-shake {
-    animation-duration: 0.5s !important;
-}
+    .xmas-tree-shake {
+        animation-duration: 0.5s !important;
+    }
 
-.xmas-flake {
-    animation-duration: var(--duration) !important;
+    .xmas-flake {
+        animation-duration: var(--duration) !important;
+    }
+
+    .xmas-tree-snow {
+        transition-duration: 1.8s !important;
+    }
 }
