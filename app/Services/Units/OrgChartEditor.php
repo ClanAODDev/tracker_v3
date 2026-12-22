@@ -44,17 +44,14 @@ class OrgChartEditor
             return null;
         }
 
-        if ($user->can(Ability::ManageUnits) || $user->isDivisionLeader()) {
+        $units    = $this->unitsOf($division);
+        $editable = $units->filter(fn (Unit $unit) => $user->can('update', $unit));
+
+        if ($units->isNotEmpty() && $editable->count() === $units->count()) {
             return ['full' => true, 'paths' => []];
         }
 
-        $paths = Unit::query()
-            ->where('division_id', $division->id)
-            ->where('leader_member_id', $member->id)
-            ->get()
-            ->filter(fn (Unit $unit) => $unit->isPlatoon())
-            ->pluck('path')
-            ->all();
+        $paths = $editable->pluck('path')->values()->all();
 
         return $paths === [] ? null : ['full' => false, 'paths' => $paths];
     }
