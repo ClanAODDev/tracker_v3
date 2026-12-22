@@ -10,9 +10,10 @@ import BlankLayout from '@/layouts/BlankLayout';
 interface LoginProps {
     discordEnabled: boolean;
     expired?: boolean;
+    errors?: { discord?: string };
 }
 
-export default function Login({ discordEnabled, expired }: LoginProps) {
+export default function Login({ discordEnabled, expired, errors }: LoginProps) {
     const form = useForm({ username: '', password: '', remember: false });
 
     function submit(event: FormEvent) {
@@ -42,6 +43,16 @@ export default function Login({ discordEnabled, expired }: LoginProps) {
                     <div className="mb-4 flex items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-3 py-2.5 text-sm text-warning">
                         <Clock className="size-4 shrink-0" />
                         Your session expired. Please sign in again.
+                    </div>
+                )}
+
+                {errors?.discord && (
+                    <div
+                        role="alert"
+                        className="mb-4 flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+                    >
+                        <LockKeyhole className="mt-0.5 size-4 shrink-0" />
+                        {errors.discord}
                     </div>
                 )}
 

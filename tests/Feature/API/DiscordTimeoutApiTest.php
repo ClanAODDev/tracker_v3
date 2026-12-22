@@ -45,6 +45,21 @@ class DiscordTimeoutApiTest extends TestCase
     }
 
     #[Test]
+    public function it_treats_a_utc_until_as_the_same_instant_in_the_app_timezone(): void
+    {
+        $until = now()->addMinutes(5)->startOfSecond();
+
+        $this->report($this->botToken(), ['discord_id' => '123456789012345678', 'until' => $until->copy()->utc()->format('Y-m-d\TH:i:s.v\Z')])
+            ->assertNoContent();
+
+        $stored = DiscordTimeout::where('discord_id', '123456789012345678')->first();
+
+        $this->assertTrue($stored->until->equalTo($until));
+        $this->assertTrue(DiscordTimeout::query()->active()->exists());
+        $this->assertLessThanOrEqual(300, now()->diffInSeconds($stored->until));
+    }
+
+    #[Test]
     public function a_null_until_clears_the_timeout(): void
     {
         DiscordTimeout::create(['discord_id' => '123456789012345678', 'until' => now()->addDay()]);
