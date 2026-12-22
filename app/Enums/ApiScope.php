@@ -10,6 +10,7 @@ enum ApiScope: string
     case DivisionRead         = 'division:read';
     case DivisionReadAdvanced = 'division:read-advanced';
     case DivisionWrite        = 'division:write';
+    case DiscordTimeout       = 'discord:timeout';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum ApiScope: string
             self::DivisionRead         => 'Division: read',
             self::DivisionReadAdvanced => 'Division: read (advanced)',
             self::DivisionWrite        => 'Division: write',
+            self::DiscordTimeout       => 'Discord: timeouts',
         };
     }
 
@@ -28,6 +30,7 @@ enum ApiScope: string
             self::DivisionRead         => 'Division listing and detail, including leadership.',
             self::DivisionReadAdvanced => 'Adds member lists and Discord IDs to division detail.',
             self::DivisionWrite        => 'Update a division\'s officer/member/division channel settings.',
+            self::DiscordTimeout       => 'Report Discord timeouts so they block Discord sign-in on the tracker.',
         };
     }
 
@@ -39,7 +42,7 @@ enum ApiScope: string
         $scopes = [self::ClanRead, self::DivisionRead];
 
         if ($user->can(Ability::UseAdvancedApiScopes)) {
-            array_push($scopes, self::DivisionReadAdvanced, self::DivisionWrite);
+            array_push($scopes, self::DivisionReadAdvanced, self::DivisionWrite, self::DiscordTimeout);
         }
 
         return $scopes;

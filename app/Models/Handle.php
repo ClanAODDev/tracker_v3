@@ -67,6 +67,35 @@ class Handle extends Model
         return @preg_match($this->regex, $value) === 1;
     }
 
+    /**
+     * @return array{source: string, flags: string}|null
+     */
+    public function clientPattern(): ?array
+    {
+        if (! $this->regex || $this->type === self::STEAM_PROFILE) {
+            return null;
+        }
+
+        if (! preg_match('/^([^a-zA-Z0-9\\\\\s])(.*)\1([a-zA-Z]*)$/s', $this->regex, $parts)) {
+            return null;
+        }
+
+        [, , $source, $flags] = $parts;
+
+        if (array_diff(str_split($flags), ['i', 'u'])) {
+            return null;
+        }
+
+        if (preg_match('/\(\?[^:]|\\\\[GKRXhHvVQEBN]|[*+?}]\+/', $source)) {
+            return null;
+        }
+
+        return [
+            'source' => str_replace(['\\z', '\\Z', '\\A'], ['$', '$', '^'], $source),
+            'flags'  => $flags,
+        ];
+    }
+
     public function normalize(?string $value): ?string
     {
         if ($value === null || $this->type !== self::STEAM_PROFILE) {

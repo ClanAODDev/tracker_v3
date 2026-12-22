@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\AOD\ClanForumPermissions;
+use App\Enums\AuthMethod;
 use App\Http\Controllers\Auth\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
@@ -101,6 +102,7 @@ class LoginController extends Controller
     protected function sendLoginResponse(Request $request)
     {
         $request->session()->regenerate();
+        AuthMethod::Forum->remember();
 
         $this->clearLoginAttempts($request);
 

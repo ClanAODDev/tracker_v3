@@ -7,7 +7,9 @@ use App\Http\Requests\Member\SyncDiscordAvatar;
 use App\Http\Requests\Settings\UpdateIngameHandles;
 use App\Models\Division;
 use App\Models\Handle;
+use App\Models\Member;
 use App\Services\MemberHandleService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
@@ -59,11 +61,11 @@ class SettingsController extends Controller
                 ->get(['id', 'name']);
 
             $payload['partTimeDivisions'] = [
-                'available' => Division::active()
-                    ->whereNotIn('id', $excludedIds)
-                    ->when($member->division_id, fn ($q) => $q->where('id', '!=', $member->division_id))
-                    ->orderBy('name')
-                    ->get(['id', 'name']),
+                'available' => $this->partTimeChoices($member)->orderBy('name')->get()->map(fn (Division $division) => [
+                    'id'   => $division->id,
+                    'name' => $division->name,
+                    'logo' => $division->getLogoPath(),
+                ])->values(),
                 'selected' => $member->partTimeDivisions()->pluck('divisions.id')->all(),
             ];
 
@@ -73,7 +75,7 @@ class SettingsController extends Controller
             $payload['handles'] = [
                 'types' => Handle::selectable($usedHandleIds)
                     ->get()
-                    ->map(fn (Handle $h) => ['id' => $h->id, 'label' => $h->selectLabel(), 'hint' => $h->regex_hint]),
+                    ->map(fn (Handle $h) => ['id' => $h->id, 'label' => $h->label, 'enabled' => $h->enabled, 'hint' => $h->regex_hint, 'pattern' => $h->clientPattern()]),
                 'current' => $memberHandles->map(fn ($mh) => [
                     'id'       => $mh->id,
                     'handleId' => $mh->handle_id,
@@ -102,6 +104,13 @@ class SettingsController extends Controller
         return response()->json(['success' => true]);
     }
 
+    private function partTimeChoices(Member $member): Builder
+    {
+        return Division::active()
+            ->whereNotIn('id', Division::whereIn('name', self::EXCLUDED_DIVISIONS)->select('id'))
+            ->when($member->division_id, fn (Builder $query) => $query->where('id', '!=', $member->division_id));
+    }
+
     public function partTimeDivisions(Request $request): JsonResponse
     {
         $member = $request->user()->member;
@@ -110,8 +119,7 @@ class SettingsController extends Controller
             return response()->json(['error' => 'No member record'], 400);
         }
 
-        $activeIds = Division::active()->modelKeys();
-        $validIds  = array_values(array_intersect($request->input('divisions', []), $activeIds));
+        $validIds = array_values(array_intersect($request->input('divisions', []), $this->partTimeChoices($member)->pluck('id')->all()));
         $member->partTimeDivisions()->sync($validIds);
 
         return response()->json(['success' => true, 'count' => count($validIds)]);

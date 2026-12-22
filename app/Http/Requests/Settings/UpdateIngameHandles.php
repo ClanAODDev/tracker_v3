@@ -30,6 +30,7 @@ class UpdateIngameHandles extends FormRequest
         throw new HttpResponseException(response()->json([
             'message' => $validator->errors()->first(),
             'index'   => isset($matches[1]) ? (int) $matches[1] : null,
+            'errors'  => $validator->errors()->messages(),
         ], 422));
     }
 }

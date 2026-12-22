@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 export interface SelectOption {
     value: string;
-    label: string;
+    label: ReactNode;
 }
 
 export function SimpleSelect({

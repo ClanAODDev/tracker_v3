@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\AOD\ClanForumPermissions;
 use App\Enums\Ability;
+use App\Enums\AuthMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\DiscordRegistrationRequest;
 use App\Models\Division;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Notifications\Channel\NotifyDivisionPendingDiscordRegistration;
 use App\Rules\HandleFormat;
 use App\Services\DiscordRegistrationService;
+use App\Services\DiscordTimeoutService;
 use App\Services\ForumProcedureService;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -31,6 +33,7 @@ class DiscordController extends Controller
         protected ClanForumPermissions $forumPermissions,
         protected ForumProcedureService $procedureService,
         protected DiscordRegistrationService $registration,
+        protected DiscordTimeoutService $timeouts,
     ) {}
 
     public function redirect()
@@ -52,6 +55,10 @@ class DiscordController extends Controller
         $discordUsername = $discordUser->getNickname() ?? $discordUser->getName();
         $email           = $discordUser->getEmail();
         $avatarHash      = $discordUser->getRaw()['avatar'] ?? null;
+
+        if ($this->timeouts->isTimedOut($discordId)) {
+            return $this->timeouts->refusal($discordId);
+        }
 
         if ($user = User::where('discord_id', $discordId)->first()) {
             return $this->loginExistingUser($user, $avatarHash);
@@ -251,6 +258,7 @@ class DiscordController extends Controller
     {
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
+        AuthMethod::Discord->remember();
 
         if ($avatarHash !== null && $avatarHash !== $user->discord_avatar) {
             $user->update(['discord_avatar' => $avatarHash]);
@@ -302,6 +310,7 @@ class DiscordController extends Controller
 
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
+        AuthMethod::Discord->remember();
 
         $this->forumPermissions->handleAccountRoles($member->clan_id);
 
@@ -336,6 +345,7 @@ class DiscordController extends Controller
 
         auth()->login(user: $user, remember: true);
         request()->session()->regenerate();
+        AuthMethod::Discord->remember();
 
         if ($avatarHash !== null) {
             session(['discord_avatar_hash' => $avatarHash]);

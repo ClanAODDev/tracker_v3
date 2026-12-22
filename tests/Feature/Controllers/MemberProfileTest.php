@@ -393,11 +393,13 @@ class MemberProfileTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('detailsManagement.availableHandleTypes', function ($types) use ($enabled, $inUse, $unused) {
-                    $labels = collect($types)->pluck('label', 'value');
+                    $types = collect($types)->keyBy('value');
 
-                    return $labels[$enabled->id] === 'Enabled Type'
-                        && $labels[$inUse->id] === 'Retired Type (disabled)'
-                        && ! $labels->has($unused->id);
+                    return $types[$enabled->id]['label'] === 'Enabled Type'
+                        && $types[$enabled->id]['enabled'] === true
+                        && $types[$inUse->id]['label'] === 'Retired Type'
+                        && $types[$inUse->id]['enabled'] === false
+                        && ! $types->has($unused->id);
                 }));
     }
 
