@@ -5,6 +5,7 @@ import { type PropsWithChildren, type ReactNode, useEffect, useState } from 'rea
 
 import { AppTopbar } from '@/components/app-topbar';
 import { FallingSnow } from '@/components/christmas/falling-snow';
+import { SantaSleigh } from '@/components/christmas/santa-sleigh';
 import { ChristmasCandyCane } from '@/components/christmas/christmas-lights';
 import { FlashToaster } from '@/components/flash-toaster';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
@@ -106,6 +107,7 @@ export default function AppLayout({ header, width = 'default', children }: Props
             </Sheet>
 
             {christmas.active && <FallingSnow />}
+            {christmas.active && <SantaSleigh />}
             <FlashToaster />
         </div>
     );

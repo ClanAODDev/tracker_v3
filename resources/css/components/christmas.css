@@ -1,4 +1,4 @@
-/* Christmas theme — string lights, falling snow, and the tree's snow shake.
+/* Christmas theme — string lights, falling snow, Santa's sleigh, and the tree's snow shake.
    Only rendered on 25 December for logged-in users who have not opted out
    (see resources/js/hooks/use-christmas-theme.ts). Every animation has a
    reduced-motion fallback: the lights stay lit, no snow falls, and the tree
@@ -115,6 +115,49 @@
     }
 }
 
+/* --- Santa and sleigh -------------------------------------------------------
+   A fixed sprite that flies across the screen at random times. The keyframes
+   are driven by --x0 / --x1 and --fly, set inline by santa-sleigh.tsx. */
+
+.xmas-santa {
+    position: fixed;
+    left: 0;
+    width: 14rem;
+    z-index: 30;
+    pointer-events: none;
+    animation: xmas-santa-fly var(--fly) linear both;
+}
+
+.xmas-santa svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.xmas-santa-bob {
+    animation: xmas-santa-bob 0.7s ease-in-out infinite;
+}
+
+@keyframes xmas-santa-fly {
+    from {
+        transform: translate3d(var(--x0), 0, 0);
+    }
+    to {
+        transform: translate3d(var(--x1), 0, 0);
+    }
+}
+
+@keyframes xmas-santa-bob {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -4px, 0);
+    }
+}
+
 /* --- Reduced motion ---------------------------------------------------------
    Only the in-app "reduce animations" preference (data-reduce-motion) stops the
    effects; the lights stay steadily lit and snow does not fall. The OS setting is
@@ -127,7 +170,8 @@
     animation: none;
 }
 
-:root[data-reduce-motion='true'] .xmas-snowfall {
+:root[data-reduce-motion='true'] .xmas-snowfall,
+:root[data-reduce-motion='true'] .xmas-santa {
     display: none;
 }
 
@@ -156,6 +200,16 @@
 
     .xmas-flake {
         animation-duration: var(--duration) !important;
+    }
+
+    .xmas-santa {
+        animation-duration: var(--fly) !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .xmas-santa-bob {
+        animation-duration: 0.7s !important;
+        animation-iteration-count: infinite !important;
     }
 
     .xmas-tree-snow {
