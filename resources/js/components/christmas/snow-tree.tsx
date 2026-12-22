@@ -69,7 +69,7 @@ export function SnowTree() {
         >
             {/* Remounting on each knock restarts the shake animation. */}
             <span key={knocks} className={knocks > 0 ? 'xmas-tree-shake block' : 'block'}>
-                <svg aria-hidden viewBox="0 0 40 56" className="h-[17.25rem] w-auto">
+                <svg aria-hidden viewBox="0 0 40 56" className="h-[8.625rem] w-auto sm:h-[17.25rem]">
                     <defs>
                         {TIERS.map((tier, i) => (
                             <clipPath key={i} id={`xmas-tree-tier-${i}`}>

@@ -27,15 +27,17 @@ export function ChristmasLights() {
 }
 
 /** A thick, horizontal red-and-white candy cane resting on the bottom edge of a header. Place it inside a `relative` parent. */
-export function ChristmasCandyCane({ className }: { className?: string }) {
+export function ChristmasCandyCane({ className, onClick }: { className?: string; onClick?: () => void }) {
     const stripeId = `candy-${useId().replace(/:/g, '')}`;
 
     return (
         <button
             type="button"
-            title="Send Santa across the screen"
             aria-label="Send Santa across the screen"
-            onClick={() => window.dispatchEvent(new Event(SANTA_FLY_EVENT))}
+            onClick={() => {
+                onClick?.();
+                window.dispatchEvent(new Event(SANTA_FLY_EVENT));
+            }}
             className={cn(
                 'absolute inset-x-0 -bottom-1.5 cursor-pointer rounded-full bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
                 className,

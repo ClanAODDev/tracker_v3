@@ -6,6 +6,8 @@ const MIN_GAP_MS = 45_000;
 const MAX_GAP_MS = 240_000;
 const MIN_FLIGHT_MS = 8_000;
 const MAX_FLIGHT_MS = 12_000;
+// Testing: a candy cane click flies Santa across in this time.
+const CLICK_FLIGHT_MS = 1_000;
 
 type Flight = { id: number; top: number; leftToRight: boolean; duration: number };
 
@@ -28,7 +30,7 @@ export function SantaSleigh() {
             startTimer = window.setTimeout(launch, randomBetween(MIN_GAP_MS, MAX_GAP_MS));
         };
 
-        const launch = () => {
+        const launch = (flightMs = randomBetween(MIN_FLIGHT_MS, MAX_FLIGHT_MS) * 1000) => {
             // A flight is already crossing the screen; the schedule resumes when it ends.
             if (flying) return;
             window.clearTimeout(startTimer);
@@ -36,7 +38,7 @@ export function SantaSleigh() {
             if (document.documentElement.dataset.reduceMotion === 'true') return scheduleNext();
 
             flying = true;
-            const duration = randomBetween(MIN_FLIGHT_MS, MAX_FLIGHT_MS) * 1000;
+            const duration = flightMs;
             setFlight({ id: ++count, top: randomBetween(5, 40), leftToRight: Math.random() < 0.5, duration });
             endTimer = window.setTimeout(() => {
                 flying = false;
@@ -45,12 +47,17 @@ export function SantaSleigh() {
             }, duration);
         };
 
-        // The sidebar candy cane requests a flight on demand.
-        window.addEventListener(SANTA_FLY_EVENT, launch);
+        // The sidebar candy cane requests a flight on demand. A click cuts short any flight already crossing the screen.
+        const flyNow = () => {
+            window.clearTimeout(endTimer);
+            flying = false;
+            launch(CLICK_FLIGHT_MS);
+        };
+        window.addEventListener(SANTA_FLY_EVENT, flyNow);
         scheduleNext();
 
         return () => {
-            window.removeEventListener(SANTA_FLY_EVENT, launch);
+            window.removeEventListener(SANTA_FLY_EVENT, flyNow);
             window.clearTimeout(startTimer);
             window.clearTimeout(endTimer);
         };

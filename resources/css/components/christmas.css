@@ -39,15 +39,14 @@
     animation: xmas-flash 1.8s ease-in-out infinite;
 }
 
+/* Opacity only: animating `filter` repaints every frame and makes the page lag. */
 @keyframes xmas-flash {
     0%,
     100% {
         opacity: 1;
-        filter: brightness(1.15);
     }
     50% {
         opacity: 0.35;
-        filter: brightness(0.7);
     }
 }
 
@@ -103,6 +102,7 @@
     border-radius: 9999px;
     background: #fff;
     opacity: 0.8;
+    will-change: transform;
     animation: xmas-fall var(--duration) linear var(--delay) infinite;
 }
 
@@ -125,6 +125,7 @@
     width: 14rem;
     z-index: 30;
     pointer-events: none;
+    will-change: transform;
     animation: xmas-santa-fly var(--fly) linear both;
 }
 

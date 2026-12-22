@@ -88,7 +88,9 @@ export default function AppLayout({ header, width = 'default', children }: Props
 
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
                 <SheetContent side={navSide} showCloseButton={false} className="w-72 p-0">
-                    <SheetTitle className="flex h-14 items-center justify-between border-b border-border px-5">
+                    <SheetTitle className={cn('relative flex shrink-0 items-center justify-between border-b border-border px-5', christmas.active ? 'h-[4.5rem] pb-5' : 'h-14')}>
+                        {/* Closing the sheet first keeps Santa above the overlay, which sits over him otherwise. */}
+                        {christmas.active && <ChristmasCandyCane onClick={() => setNavOpen(false)} />}
                         <TrackerHomeLink />
                         <SheetClose className="rounded-xs text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:outline-hidden">
                             <XIcon className="size-4" />
@@ -96,7 +98,7 @@ export default function AppLayout({ header, width = 'default', children }: Props
                         </SheetClose>
                     </SheetTitle>
                     <ScrollArea
-                        className="h-[calc(100vh-3.5rem)]"
+                        className={christmas.active ? 'h-[calc(100vh-4.5rem)]' : 'h-[calc(100vh-3.5rem)]'}
                         onClick={(e) => {
                             if ((e.target as HTMLElement).closest('a')) setNavOpen(false);
                         }}
