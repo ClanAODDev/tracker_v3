@@ -1,11 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { AlertTriangle, Bell, Clock } from 'lucide-react';
+import { AlertTriangle, Clock } from 'lucide-react';
 import { type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, useMemo } from 'react';
 import { toast } from 'sonner';
 
 import type { HandleType, MemberFieldDefinition, MemberRow, UnitLevel } from '@/components/members/types';
-import { Button } from '@/components/ui/button';
+import { ReminderButton } from '@/components/members/reminder-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { postJson } from '@/lib/api';
@@ -204,12 +204,11 @@ export function useMemberColumns({
                     const justReminded = reminded[m.id];
                     const done = m.reminder.remindedToday || !!justReminded;
                     return (
-                        <Button
-                            size="xs"
-                            variant={done ? 'outline' : 'default'}
-                            disabled={done}
+                        <ReminderButton
+                            date={justReminded ?? m.reminder.date}
                             title={justReminded ? 'Reminded just now' : m.reminder.human}
-                            onClick={async () => {
+                            done={done}
+                            onConfirm={async () => {
                                 try {
                                     const res = await postJson<{ date: string }>(`/members/${m.id}/set-activity-reminder`, {});
                                     setReminded((prev) => ({ ...prev, [m.id]: res.date }));
@@ -218,10 +217,7 @@ export function useMemberColumns({
                                     toast.error(e instanceof Error ? e.message : 'Failed');
                                 }
                             }}
-                        >
-                            <Bell />
-                            {(justReminded || m.reminder.date) && <span className="numeric">{justReminded ?? m.reminder.date}</span>}
-                        </Button>
+                        />
                     );
                 },
             },

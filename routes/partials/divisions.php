@@ -36,6 +36,7 @@ Route::prefix('divisions/{division}')->group(function () {
     Route::controller(DivisionOrgChartController::class)->prefix('structure')->group(function () {
         Route::get('/', 'show')->name('division.structure');
         Route::get('data', 'data')->name('division.structure.data');
+        Route::post('/', 'update')->name('division.structure.update');
     });
 
     Route::get('leader-powers', DivisionLeaderPowersController::class)->name('division.leader-powers');

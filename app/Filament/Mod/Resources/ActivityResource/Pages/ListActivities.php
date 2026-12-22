@@ -35,6 +35,10 @@ class ListActivities extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('name', [ActivityType::FLAGGED, ActivityType::UNFLAGGED]))
                 ->badge($baseQuery()->whereIn('name', [ActivityType::FLAGGED, ActivityType::UNFLAGGED])->count())
                 ->badgeColor('warning'),
+            'structure' => Tab::make('Structure')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('name', ActivityType::STRUCTURE_MOVE))
+                ->badge($baseQuery()->where('name', ActivityType::STRUCTURE_MOVE)->count())
+                ->badgeColor('info'),
         ];
     }
 }
