@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+
+import { cn } from '@/lib/utils';
 
 const BULB_COLORS = ['#e11d2e', '#22c55e', '#facc15', '#3b82f6', '#fb923c'];
 const BULB_COUNT = 40;
@@ -20,6 +22,23 @@ export function ChristmasLights() {
                 />
             ))}
         </div>
+    );
+}
+
+/** A red-and-white candy cane hung at the right of a header. Place it inside a `relative` parent. */
+export function ChristmasCandyCane({ className }: { className?: string }) {
+    const stripeId = `candy-${useId().replace(/:/g, '')}`;
+
+    return (
+        <svg aria-hidden viewBox="0 0 24 40" className={cn('pointer-events-none absolute top-1/2 right-4 h-8 w-5 -translate-y-1/2', className)}>
+            <defs>
+                <pattern id={stripeId} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width={4} height={4} fill="#ffffff" />
+                    <rect width={2} height={4} fill="#e11d2e" />
+                </pattern>
+            </defs>
+            <path d="M8 37V13C8 8 11 5 15 5S20 8 20 12" fill="none" stroke={`url(#${stripeId})`} strokeWidth={4.5} strokeLinecap="round" />
+        </svg>
     );
 }
 

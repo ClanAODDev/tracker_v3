@@ -5,7 +5,7 @@ import { type PropsWithChildren, type ReactNode, useEffect, useState } from 'rea
 
 import { AppTopbar } from '@/components/app-topbar';
 import { FallingSnow } from '@/components/christmas/falling-snow';
-import { ChristmasLights } from '@/components/christmas/christmas-lights';
+import { ChristmasCandyCane } from '@/components/christmas/christmas-lights';
 import { FlashToaster } from '@/components/flash-toaster';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
 import { NavSidebar } from '@/components/nav-sidebar';
@@ -69,7 +69,7 @@ export default function AppLayout({ header, width = 'default', children }: Props
             <div className="lg:grid lg:grid-cols-[15rem_1fr]">
                 <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-border bg-card/30 lg:block">
                     <div className="relative flex h-14 items-center border-b border-border px-5">
-                        {christmas.active && <ChristmasLights />}
+                        {christmas.active && <ChristmasCandyCane />}
                         <TrackerHomeLink markClassName="drop-shadow-[0_0_6px_var(--primary-glow)]" />
                     </div>
                     <ScrollArea className="h-[calc(100vh-3.5rem)]">{sidebar}</ScrollArea>
