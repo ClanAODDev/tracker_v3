@@ -28,11 +28,6 @@ class EditMember extends EditRecord
         if (isset($data['division_id']) && (int) $data['division_id'] !== $originalDivisionId) {
             $this->pendingDivisionId = (int) $data['division_id'];
             unset($data['division_id']);
-
-            // Undo the in-memory association Select::relationship() already applied to
-            // $this->record, so the record stays at its original division until the
-            // BulkTransferService transfer below is what actually moves it.
-            $this->record->division_id = $originalDivisionId;
         }
 
         return $data;
