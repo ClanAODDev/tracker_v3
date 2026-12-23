@@ -337,12 +337,6 @@ parameters:
 			path: app/Filament/Admin/Resources/DivisionResource/Pages/EditDivision.php
 
 		-
-			message: '#^Cannot access property \$division_id on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Filament/Admin/Resources/MemberResource/Pages/EditMember.php
-
-		-
 			message: '#^Method App\\Filament\\Admin\\Resources\\PendingDiscordResource\:\:getNavigationBadge\(\) should return string\|null but returns int\<1, max\>\|null\.$#'
 			identifier: return.type
 			count: 1

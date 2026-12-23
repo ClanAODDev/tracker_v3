@@ -80,7 +80,8 @@ class MemberResource extends Resource
                             ->searchable()
                             ->nullable(),
                         Select::make('division_id')
-                            ->relationship('division', 'name')
+                            ->options(fn () => Division::query()->orderBy('name')->pluck('name', 'id'))
+                            ->searchable()
                             ->label('Division')
                             ->required(),
                     ])->columns(),
