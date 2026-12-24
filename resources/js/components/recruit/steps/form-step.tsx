@@ -100,7 +100,7 @@ export function FormStep({ form }: { form: RecruitForm }) {
                 <Section icon={<IdCard className="size-4" />} title="Recruit details" step={2} complete={form.detailsComplete}>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-1.5">
-                            <Label htmlFor="forum_name">Forum name *</Label>
+                            <Label htmlFor="forum_name">Forum/Discord name *</Label>
                             <Input
                                 id="forum_name"
                                 value={form.member.forum_name}
