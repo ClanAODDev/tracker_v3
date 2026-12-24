@@ -15,8 +15,14 @@ trait AuthenticatesWithAOD
 
     protected function validatesCredentials(Request $request): bool
     {
+        $username = $this->resolvedLoginUsername($request);
+
+        if ($username === null) {
+            return false;
+        }
+
         $result = app(AODForumService::class)->authenticate(
-            $request->input('username'),
+            $username,
             $request->input('password')
         );
 
@@ -29,5 +35,17 @@ trait AuthenticatesWithAOD
         $this->roles  = $result['roles'];
 
         return true;
+    }
+
+    protected function resolvedLoginUsername(Request $request): ?string
+    {
+        if (! $request->attributes->has('resolved_login_username')) {
+            $request->attributes->set(
+                'resolved_login_username',
+                app(AODForumService::class)->resolveLoginUsername((string) $request->input('username'), $request->ip())
+            );
+        }
+
+        return $request->attributes->get('resolved_login_username');
     }
 }
