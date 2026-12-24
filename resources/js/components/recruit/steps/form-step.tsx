@@ -108,7 +108,7 @@ export function FormStep({ form }: { form: RecruitForm }) {
                                     form.patchMember({ forum_name: e.target.value });
                                     form.validateForumName(e.target.value, form.member.id);
                                 }}
-                                placeholder="Desired forum name"
+                                placeholder="Desired forum or Discord name"
                             />
                             <ForumNameHint form={form} />
                         </div>
