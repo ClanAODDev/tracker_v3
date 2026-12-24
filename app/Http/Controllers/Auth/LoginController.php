@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Inertia\Inertia;
@@ -63,6 +64,13 @@ class LoginController extends Controller
     public function username(): string
     {
         return 'username';
+    }
+
+    protected function throttleKey(Request $request): string
+    {
+        $identity = $this->resolvedLoginUsername($request) ?? (string) $request->input($this->username());
+
+        return Str::transliterate(Str::lower($identity) . '|' . $request->ip());
     }
 
     public function showLoginForm(): InertiaResponse

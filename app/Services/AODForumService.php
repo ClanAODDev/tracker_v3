@@ -251,23 +251,16 @@ class AODForumService
      */
     public function resolveLoginUsername(string $identifier, ?string $ip = null): ?string
     {
-        $identifier = trim($identifier);
+        $email = trim($identifier);
 
-        if (! filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return $identifier;
         }
 
-        try {
-            $results = DB::connection('aod_forums')
-                ->select('CALL get_user_by_email(:email)', ['email' => $identifier]);
-        } catch (Exception $exception) {
-            Log::error('resolveLoginUsername failed: ' . $exception->getMessage());
-
-            return null;
-        }
+        $results = $this->getUsersByEmail($email);
 
         if (count($results) > 1) {
-            $emailHash = hash('sha256', strtolower($identifier));
+            $emailHash = hash('sha256', strtolower($email));
 
             Log::warning('Forum login rejected: email matches multiple forum accounts', [
                 'email_hash'  => $emailHash,
@@ -300,16 +293,22 @@ class AODForumService
 
     public function getUserByEmail(string $email): ?object
     {
+        return array_first($this->getUsersByEmail($email));
+    }
+
+    /**
+     * @return list<object>
+     */
+    public function getUsersByEmail(string $email): array
+    {
         try {
-            $results = DB::connection('aod_forums')
+            return DB::connection('aod_forums')
                 ->select('CALL get_user_by_email(:email)', ['email' => $email]);
         } catch (Exception $exception) {
-            Log::error('getUserByEmail failed: ' . $exception->getMessage());
+            Log::error('getUsersByEmail failed: ' . $exception->getMessage());
 
-            return null;
+            return [];
         }
-
-        return array_first($results);
     }
 
     public function userExists(string $username, int $adminUserId): bool

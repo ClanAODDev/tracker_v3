@@ -237,6 +237,60 @@ class ForumLoginTest extends TestCase
         );
     }
 
+    #[Test]
+    public function a_username_and_its_email_share_one_login_throttle(): void
+    {
+        User::factory()->create();
+
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')
+                ->andReturnUsing(fn ($identifier) => $identifier === 'jane@example.com' ? 'Jane' : $identifier);
+            $mock->shouldReceive('authenticate')->andReturn(null);
+        });
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->post('/login', ['username' => 'Jane', 'password' => 'wrong']);
+        }
+
+        for ($i = 0; $i < 2; $i++) {
+            $this->post('/login', ['username' => 'jane@example.com', 'password' => 'wrong']);
+        }
+
+        $this->from('/login')
+            ->post('/login', ['username' => 'Jane', 'password' => 'wrong'])
+            ->assertSessionHasErrors('username');
+
+        $this->assertStringContainsString('Too many login attempts', session('errors')->first('username'));
+    }
+
+    #[Test]
+    public function a_plain_username_is_passed_through_untrimmed(): void
+    {
+        DB::shouldReceive('connection')->never();
+
+        $this->assertSame(' Jane ', app(AODForumService::class)->resolveLoginUsername(' Jane '));
+    }
+
+    #[Test]
+    public function an_email_is_trimmed_before_it_is_looked_up(): void
+    {
+        $this->mockForumEmailLookup([(object) ['username' => 'Jane']]);
+
+        $this->assertSame('Jane', app(AODForumService::class)->resolveLoginUsername('  jane@example.com '));
+    }
+
+    #[Test]
+    public function email_lookups_share_one_query_returning_every_row_or_the_first(): void
+    {
+        $rows = [(object) ['username' => 'First'], (object) ['username' => 'Second']];
+        $this->mockForumEmailLookup($rows);
+
+        $service = app(AODForumService::class);
+
+        $this->assertSame($rows, $service->getUsersByEmail('shared@example.com'));
+        $this->assertSame($rows[0], $service->getUserByEmail('shared@example.com'));
+    }
+
     private function mockForumEmailLookup(array $rows): void
     {
         $connection = Mockery::mock();
