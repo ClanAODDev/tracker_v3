@@ -24,7 +24,7 @@ class SubmitRecruitmentRequest extends FormRequest
             'forum_name' => [
                 'required',
                 fn ($attr, $value, $fail) => Member::isValidForumName($value)
-                    ?: $fail('Forum name cannot contain HTML special characters (< > & " \').'),
+                    ?: $fail('Forum/Discord name cannot contain HTML special characters (< > & " \').'),
             ],
         ];
 
@@ -33,6 +33,11 @@ class SubmitRecruitmentRequest extends FormRequest
             'handles' => ['nullable', 'array'],
             ...($this->division() ? HandleRules::forDivision($this->division()) : []),
         ];
+    }
+
+    public function attributes(): array
+    {
+        return ['forum_name' => 'Forum/Discord name'];
     }
 
     public function after(): array
