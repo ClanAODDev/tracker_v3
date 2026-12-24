@@ -127,9 +127,10 @@ class EndTimedOutDiscordSessionsTest extends TestCase
         $member = Member::factory()->create(['clan_id' => 55555]);
         User::factory()->create(['member_id' => $member->id]);
 
-        $this->mock(AODForumService::class)
-            ->shouldReceive('authenticate')
-            ->andReturn(['clan_id' => 55555, 'email' => 'test@example.com', 'roles' => [2]]);
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')->andReturnUsing(fn ($identifier) => $identifier);
+            $mock->shouldReceive('authenticate')->andReturn(['clan_id' => 55555, 'email' => 'test@example.com', 'roles' => [2]]);
+        });
 
         $this->post('/login', ['username' => 'someone', 'password' => 'password']);
 
@@ -143,9 +144,10 @@ class EndTimedOutDiscordSessionsTest extends TestCase
         $user   = User::factory()->create(['member_id' => $member->id, 'discord_id' => '800800801']);
         DiscordTimeout::create(['discord_id' => '800800801', 'until' => now()->addHour()]);
 
-        $this->mock(AODForumService::class)
-            ->shouldReceive('authenticate')
-            ->andReturn(['clan_id' => 66666, 'email' => 'test@example.com', 'roles' => [2]]);
+        $this->mock(AODForumService::class, function ($mock) {
+            $mock->shouldReceive('resolveLoginUsername')->andReturnUsing(fn ($identifier) => $identifier);
+            $mock->shouldReceive('authenticate')->andReturn(['clan_id' => 66666, 'email' => 'test@example.com', 'roles' => [2]]);
+        });
 
         $this->post('/login', ['username' => 'someone', 'password' => 'password']);
 
