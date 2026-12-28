@@ -99,13 +99,13 @@ class RankActionResource extends Resource
                                 ->visible(fn ($record
                                 ) => $record->rank->isAtLeast(Rank::SERGEANT) && $record->awarded_at)
                                 ->label('Awarded At')
-                                ->readOnly(),
+                                ->disabled(),
                             DateTimePicker::make('approved_at')
                                 ->visible(fn ($record) => $record->approved_at)
-                                ->readOnly(),
+                                ->disabled(),
                             DateTimePicker::make('created_at')
                                 ->label('Requested At')
-                                ->readOnly(),
+                                ->disabled(),
                         ])->columns(3),
                         RichEditor::make('justification')
                             ->required()

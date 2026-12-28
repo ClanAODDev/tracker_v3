@@ -27,7 +27,7 @@ class TransfersRelationManager extends RelationManager
                     ->required(),
                 DateTimePicker::make('created_at')
                     ->label('Requested')
-                    ->readOnly()->default(now()),
+                    ->disabled()->default(now()),
             ]);
     }
 

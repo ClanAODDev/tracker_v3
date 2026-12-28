@@ -82,4 +82,25 @@ class AdminMemberDivisionTransferTest extends TestCase
         $this->assertDatabaseCount('transfers', 0);
         Bus::assertNotDispatched(UpdateDivisionForMember::class);
     }
+
+    #[Test]
+    public function a_member_with_forum_groups_can_be_saved_on_the_admin_edit_form(): void
+    {
+        Bus::fake();
+        Notification::fake();
+
+        $member = $this->createMember([
+            'division_id' => $this->createActiveDivision()->id,
+            'groups'      => [79, 136, 66],
+        ]);
+
+        $this->actingAs($this->createAdmin());
+
+        Livewire::test(EditMember::class, ['record' => $member->id])
+            ->assertFormSet(['groups' => '79, 136, 66'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame([79, 136, 66], $member->refresh()->groups);
+    }
 }

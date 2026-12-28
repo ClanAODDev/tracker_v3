@@ -86,7 +86,7 @@ class UserResource extends Resource
                             ->helperText('Get notified about ticket events'),
                     ]),
                 DateTimePicker::make('last_login_at')
-                    ->readOnly(),
+                    ->disabled(),
             ]);
     }
 

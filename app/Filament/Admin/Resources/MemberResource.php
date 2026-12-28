@@ -140,7 +140,8 @@ class MemberResource extends Resource
                                 ->numeric()
                                 ->default(0),
                             Textarea::make('groups')
-                                ->readOnly(),
+                                ->formatStateUsing(fn (?array $state) => implode(', ', $state ?? []))
+                                ->disabled(),
                         ])->columns(),
                     ]),
             ]);
