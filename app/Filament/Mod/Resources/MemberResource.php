@@ -65,7 +65,7 @@ class MemberResource extends Resource
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('clan_id')
-                            ->readOnly()
+                            ->disabled()
                             ->required()
                             ->numeric(),
                         Select::make('recruiter_member_id')
@@ -97,8 +97,8 @@ class MemberResource extends Resource
                 Section::make('Activity')
                     ->columnSpanFull()
                     ->schema([
-                        DateTimePicker::make('last_voice_activity')->readOnly(),
-                        DateTimePicker::make('last_activity')->readOnly(),
+                        DateTimePicker::make('last_voice_activity')->disabled(),
+                        DateTimePicker::make('last_activity')->disabled(),
                     ])->columns(),
 
                 Section::make('Dates')

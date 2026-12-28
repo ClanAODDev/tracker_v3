@@ -83,6 +83,8 @@ class MemberResource extends Resource
                             ->options(fn () => Division::query()->orderBy('name')->pluck('name', 'id'))
                             ->searchable()
                             ->label('Division')
+                            ->disabledOn('edit')
+                            ->helperText('Move members with a transfer in Operations')
                             ->required(),
                     ])->columns(),
 
@@ -140,7 +142,8 @@ class MemberResource extends Resource
                                 ->numeric()
                                 ->default(0),
                             Textarea::make('groups')
-                                ->readOnly(),
+                                ->formatStateUsing(fn (?array $state) => implode(', ', $state ?? []))
+                                ->disabled(),
                         ])->columns(),
                     ]),
             ]);

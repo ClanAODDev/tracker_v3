@@ -10,6 +10,7 @@ use App\Models\Transfer;
 use App\Models\User;
 use App\Models\UserAbility;
 use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
@@ -24,6 +25,12 @@ class ImportTransferHistoryTest extends TestCase
     use CreatesDivisions;
     use CreatesMembers;
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Filament::setCurrentPanel('mod');
+    }
 
     #[Test]
     public function admins_can_access_the_import_page(): void

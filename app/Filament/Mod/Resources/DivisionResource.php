@@ -122,7 +122,7 @@ class DivisionResource extends Resource
                                         TextInput::make('name')
                                             ->label('Division Name')
                                             ->helperText('Consult admin to update')
-                                            ->readOnly(),
+                                            ->disabled(),
                                     ]),
 
                                 Section::make('Welcome Area')

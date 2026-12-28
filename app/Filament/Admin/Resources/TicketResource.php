@@ -113,7 +113,7 @@ class TicketResource extends Resource
                     ->schema([
                         TextInput::make('external_message_id')
                             ->label('Discord Message ID')
-                            ->readOnly()
+                            ->disabled()
                             ->maxLength(36),
                     ])->collapsed(),
             ]);
