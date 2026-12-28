@@ -83,6 +83,8 @@ class MemberResource extends Resource
                             ->options(fn () => Division::query()->orderBy('name')->pluck('name', 'id'))
                             ->searchable()
                             ->label('Division')
+                            ->disabledOn('edit')
+                            ->helperText('Move members with a transfer in Operations')
                             ->required(),
                     ])->columns(),
 
