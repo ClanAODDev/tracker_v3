@@ -49,7 +49,7 @@ interface CurrentMember {
     division: string;
 }
 
-function RequestDialog({ awardId, currentMember }: { awardId: number; currentMember: CurrentMember | null }) {
+function RequestDialog({ awardId, currentMember, alreadyHeld }: { awardId: number; currentMember: CurrentMember | null; alreadyHeld: boolean }) {
     const [selected, setSelected] = useState<MemberPick | null>(null);
     const form = useForm({ member: '', reason: '' });
 
@@ -73,21 +73,23 @@ function RequestDialog({ awardId, currentMember }: { awardId: number; currentMem
         <Dialog>
             <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
-                    Request award
+                    {alreadyHeld ? 'Recommend a member' : 'Request award'}
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <form onSubmit={submit}>
                     <DialogHeader>
-                        <DialogTitle>Request this award</DialogTitle>
-                        <DialogDescription>Request for yourself or someone else.</DialogDescription>
+                        <DialogTitle>{alreadyHeld ? 'Recommend for this award' : 'Request this award'}</DialogTitle>
+                        <DialogDescription>
+                            {alreadyHeld ? 'You already have this award. Recommend someone else.' : 'Request for yourself or someone else.'}
+                        </DialogDescription>
                     </DialogHeader>
                     <div className="mt-4 space-y-3">
                         <div className="grid gap-1.5">
                             <Label>Member</Label>
                             <div className="flex gap-2">
                                 <MemberCombobox value={selected} onSelect={pick} />
-                                {currentMember && (
+                                {currentMember && !alreadyHeld && (
                                     <Button type="button" variant="outline" onClick={() => pick(currentMember)}>
                                         Me
                                     </Button>
@@ -119,6 +121,7 @@ function RequestDialog({ awardId, currentMember }: { awardId: number; currentMem
 
 export default function AwardShow({ award, stats, userHasAward, currentMember, recipients }: AwardShowProps) {
     const [page] = useState(recipients.currentPage);
+    const alreadyHeld = userHasAward && !award.repeatable;
 
     return (
         <AppLayout
@@ -179,14 +182,13 @@ export default function AwardShow({ award, stats, userHasAward, currentMember, r
                             )}
                         </div>
                         {award.description && <p className="mt-2 text-sm text-muted-foreground">{award.description}</p>}
-                        <div className="mt-3">
-                            {userHasAward && !award.repeatable ? (
+                        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                            {alreadyHeld && (
                                 <span className="inline-flex items-center gap-1.5 rounded-md bg-success/15 px-3 py-1.5 text-sm text-success">
                                     <Check className="size-4" /> Already received
                                 </span>
-                            ) : award.canRequest ? (
-                                <RequestDialog awardId={award.id} currentMember={currentMember} />
-                            ) : null}
+                            )}
+                            {award.canRequest && <RequestDialog awardId={award.id} currentMember={currentMember} alreadyHeld={alreadyHeld} />}
                         </div>
                     </div>
                 </div>

@@ -11,9 +11,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
+use Tests\Traits\CreatesDivisions;
+use Tests\Traits\CreatesMembers;
 
 class AwardControllerTest extends TestCase
 {
+    use CreatesDivisions;
+    use CreatesMembers;
     use RefreshDatabase;
 
     #[Test]
@@ -63,6 +67,28 @@ class AwardControllerTest extends TestCase
                 ->where('award.id', $award->id)
                 ->where('stats.total', 1)
                 ->has('recipients.data', 1));
+    }
+
+    #[Test]
+    public function a_holder_of_an_award_can_recommend_another_member_for_it(): void
+    {
+        $division = $this->createActiveDivision();
+        $user     = $this->createMemberWithUser(['division_id' => $division->id]);
+        $target   = $this->createMember(['division_id' => $division->id]);
+        $award    = Award::factory()->create(['division_id' => $division->id, 'allow_request' => true, 'repeatable' => false]);
+        MemberAward::factory()->create(['award_id' => $award->id, 'member_id' => $user->member_id, 'approved' => true]);
+
+        $this->actingAs($user)
+            ->get(route('awards.show', $award))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('userHasAward', true)
+                ->where('award.canRequest', true));
+
+        $this->actingAs($user)
+            ->post(route('awards.store-recommendation', $award), ['member' => $target->guid, 'reason' => 'Carried the op'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas(MemberAward::class, ['member_id' => $target->id, 'award_id' => $award->id]);
     }
 
     #[Test]
