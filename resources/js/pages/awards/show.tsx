@@ -219,7 +219,7 @@ export default function AwardShow({ award, stats, userHasAward, currentMember, r
                                             <TableRow key={i}>
                                                 <TableCell>
                                                     <span className="flex items-center gap-2">
-                                                        {r.avatarUrl && <img src={r.avatarUrl} alt="" className="size-6 rounded-full" />}
+                                                        {r.avatarUrl && <img src={r.avatarUrl} alt="" className="size-6 max-w-none shrink-0 rounded-full" />}
                                                         {r.url ? (
                                                             <a href={r.url} className="font-medium hover:text-primary">
                                                                 {r.name}
