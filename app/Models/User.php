@@ -7,6 +7,7 @@ use App\Authorization\UnitHierarchy;
 use App\Enums\Ability;
 use App\Enums\Accent;
 use App\Enums\ActivityType;
+use App\Enums\ApplicationOutcome;
 use App\Enums\Position;
 use App\Enums\Rank;
 use App\Enums\Role;
@@ -78,6 +79,10 @@ class User extends Authenticatable implements Commenter, FilamentUser, HasAvatar
     {
         static::creating(function (self $user) {
             $user->settings = $user->defaultSettings;
+        });
+
+        static::deleting(function (self $user) {
+            DivisionApplication::where('user_id', $user->id)->get()->each->close(ApplicationOutcome::Removed);
         });
     }
 

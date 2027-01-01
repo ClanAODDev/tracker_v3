@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ApplicationOutcome;
 use App\Enums\ForumGroup;
 use App\Exceptions\RecruitmentFailedException;
 use App\Models\Division;
@@ -60,7 +61,8 @@ class DiscordRecruitmentService
 
         $pendingUser->update(['member_id' => $member->id]);
 
-        DivisionApplication::where('user_id', $pendingUser->id)->get()->each->delete();
+        DivisionApplication::where('user_id', $pendingUser->id)->get()
+            ->each->close(ApplicationOutcome::Recruited, $member->id);
 
         return $member;
     }
