@@ -41,6 +41,10 @@ class DivisionToolbar
             $tools[] = ['key' => 'applications', 'label' => 'Applications', 'icon' => 'clipboard-list', 'href' => route('division', $slug) . '?applications', 'tier' => 'core'];
         }
 
+        $applicationsReport = $canRecruit
+            ? [['label' => 'Applications', 'href' => route('division.applications-report', $slug)]]
+            : [];
+
         $tools[] = [
             'key'   => 'reports',
             'label' => 'Reports',
@@ -53,6 +57,7 @@ class DivisionToolbar
                 ['label' => 'Promotions', 'href' => route('division.promotions', $slug)],
                 ['label' => 'Voice', 'href' => route('division.voice-report', $slug)],
                 ['label' => 'Transfers', 'href' => route('division.transfer-report', $slug)],
+                ...$applicationsReport,
             ],
         ];
 

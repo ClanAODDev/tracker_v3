@@ -55,6 +55,7 @@ Route::prefix('divisions/{division}')->group(function () {
         Route::get('census', 'censusReport')->name('division.census');
         Route::get('promotions/{month?}/{year?}', 'promotionsReport')->middleware('auth')->name('division.promotions');
         Route::get('transfers', 'transferReport')->middleware('auth')->name('division.transfer-report');
+        Route::get('applications-report', 'applicationsReport')->name('division.applications-report');
     });
 
     Route::prefix('units')->scopeBindings()->group(function () {
