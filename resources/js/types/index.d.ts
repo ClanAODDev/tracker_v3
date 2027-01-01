@@ -20,6 +20,7 @@ export type Accent = 'crimson' | 'violet' | 'emerald';
 export interface AuthPermissions {
     canWorkTickets: boolean;
     canUseBulkMode: boolean;
+    canRecruit: boolean;
     isAdmin: boolean;
     canViewAsRole: boolean;
 }

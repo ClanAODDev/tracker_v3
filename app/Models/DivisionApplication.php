@@ -34,9 +34,7 @@ class DivisionApplication extends Model implements Commentable
             ArchivedDivisionApplication::create([
                 'division_id'  => $this->division_id,
                 'member_id'    => $memberId,
-                'handle_id'    => $this->handle_id,
-                'handle_value' => $this->handle_value,
-                'responses'    => array_values($this->responses ?? []),
+                'responses'    => $this->archivableResponses(),
                 'outcome'      => $outcome,
                 'submitted_at' => $this->created_at,
                 'closed_at'    => now(),
@@ -54,6 +52,18 @@ class DivisionApplication extends Model implements Commentable
     public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class);
+    }
+
+    private function archivableResponses(): array
+    {
+        $skipped = DivisionApplicationField::where('division_id', $this->division_id)
+            ->where('skip_archive', true)
+            ->pluck('id');
+
+        return collect($this->responses)
+            ->reject(fn (array $response, int|string $fieldId) => ($response['skip_archive'] ?? false) || $skipped->contains((int) $fieldId))
+            ->values()
+            ->all();
     }
 
     public function handle(): BelongsTo

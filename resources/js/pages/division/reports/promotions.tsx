@@ -3,6 +3,7 @@ import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 
 import { ThemedBarChart } from '@/components/charts';
+import { CsvButton } from '@/components/reports/csv-button';
 import { ReportShell } from '@/components/reports/report-shell';
 import { Button } from '@/components/ui/button';
 import { SimpleSelect } from '@/components/ui/simple-select';
@@ -59,7 +60,14 @@ export default function PromotionsReport({ division, periods, selectedKey, perio
                         <section>
                             <div className="mb-3 flex items-center justify-between">
                                 <h2 className="text-sm font-semibold">{periodLabel}</h2>
-                                <span className="numeric text-xs text-muted-foreground">{total} promotions</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="numeric text-xs text-muted-foreground">{total} promotions</span>
+                                    <CsvButton
+                                        filename={`${division.slug}-promotions-${selectedKey ?? periods[0]?.key}`}
+                                        headers={['Rank', 'Member', 'Date']}
+                                        rows={() => groups.flatMap((g) => g.members.map((m) => [g.rankName, m.name, m.date]))}
+                                    />
+                                </div>
                             </div>
                             <div className="space-y-4">
                                 {groups.map((group) => (

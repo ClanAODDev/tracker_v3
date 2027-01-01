@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Ability;
+use App\Models\Member;
 use App\Models\TicketType;
 use App\Support\Navigation;
 use Illuminate\Http\Request;
@@ -58,6 +59,7 @@ class HandleInertiaRequests extends Middleware
             'permissions' => [
                 'canWorkTickets' => TicketType::get()->contains(fn (TicketType $type) => $type->userCanWork($user)),
                 'canUseBulkMode' => $user->can(Ability::UseBulkMode),
+                'canRecruit'     => $user->can('recruit', Member::class),
                 'isAdmin'        => $user->can(Ability::ViewAdminPages),
                 'canViewAsRole'  => $user->can(Ability::ImpersonateRoles),
             ],

@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { ExternalLink, Search } from 'lucide-react';
 
+import { CsvButton } from '@/components/reports/csv-button';
 import { ReportShell } from '@/components/reports/report-shell';
 import { StatTiles } from '@/components/reports/stat-tiles';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -45,8 +46,8 @@ export default function VoiceReport({ division, stats, members }: VoiceProps) {
 
             {stats.noForumDivision > 0 && (
                 <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
-                    The forum lists {stats.noForumDivision === 1 ? '1 member' : `${stats.noForumDivision} members`} below in no division, so their voice
-                    activity and other forum details stop updating here. Ask a forum administrator to set their division.
+                    The forum lists {stats.noForumDivision === 1 ? '1 member' : `${stats.noForumDivision} members`} below in no division, so their
+                    voice activity and other forum details stop updating here. Ask a forum administrator to set their division.
                 </p>
             )}
 
@@ -55,46 +56,57 @@ export default function VoiceReport({ division, stats, members }: VoiceProps) {
                     All members in {division.name} have properly configured Discord.
                 </p>
             ) : (
-                <div className="overflow-x-auto rounded-md border border-border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Member</TableHead>
-                                <TableHead>Status</TableHead>
-                                {division.hasUnits && <TableHead>{division.topLevelLabel}</TableHead>}
-                                <TableHead>Discord</TableHead>
-                                <TableHead>Last activity</TableHead>
-                                <TableHead className="text-right">Forum</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {members.map((member, i) => (
-                                <TableRow key={i}>
-                                    <TableCell>
-                                        <a href={member.url} className="flex items-center gap-1.5 font-medium hover:text-primary">
-                                            <Search className="size-3 text-muted-foreground" />
-                                            {member.rankName}
-                                        </a>
-                                    </TableCell>
-                                    <TableCell className={cn('text-sm', STATUS_TONE[member.status])}>{member.statusLabel}</TableCell>
-                                    {division.hasUnits && <TableCell className="text-muted-foreground">{member.platoon ?? '—'}</TableCell>}
-                                    <TableCell className="numeric text-muted-foreground">{member.discord ?? '—'}</TableCell>
-                                    <TableCell className="text-muted-foreground">{member.lastActive}</TableCell>
-                                    <TableCell className="text-right">
-                                        <a
-                                            href={member.forumUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="inline-flex text-muted-foreground hover:text-foreground"
-                                        >
-                                            <ExternalLink className="size-4" />
-                                        </a>
-                                    </TableCell>
+                <section className="space-y-3">
+                    <div className="flex justify-end">
+                        <CsvButton
+                            filename={`${division.slug}-voice-issues`}
+                            headers={['Member', 'Status', ...(division.hasUnits ? [division.topLevelLabel] : []), 'Discord', 'Last activity']}
+                            rows={() =>
+                                members.map((m) => [m.rankName, m.statusLabel, ...(division.hasUnits ? [m.platoon] : []), m.discord, m.lastActive])
+                            }
+                        />
+                    </div>
+                    <div className="overflow-x-auto rounded-md border border-border">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Member</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    {division.hasUnits && <TableHead>{division.topLevelLabel}</TableHead>}
+                                    <TableHead>Discord</TableHead>
+                                    <TableHead>Last activity</TableHead>
+                                    <TableHead className="text-right">Forum</TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
+                            </TableHeader>
+                            <TableBody>
+                                {members.map((member, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell>
+                                            <a href={member.url} className="flex items-center gap-1.5 font-medium hover:text-primary">
+                                                <Search className="size-3 text-muted-foreground" />
+                                                {member.rankName}
+                                            </a>
+                                        </TableCell>
+                                        <TableCell className={cn('text-sm', STATUS_TONE[member.status])}>{member.statusLabel}</TableCell>
+                                        {division.hasUnits && <TableCell className="text-muted-foreground">{member.platoon ?? '—'}</TableCell>}
+                                        <TableCell className="numeric text-muted-foreground">{member.discord ?? '—'}</TableCell>
+                                        <TableCell className="text-muted-foreground">{member.lastActive}</TableCell>
+                                        <TableCell className="text-right">
+                                            <a
+                                                href={member.forumUrl}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex text-muted-foreground hover:text-foreground"
+                                            >
+                                                <ExternalLink className="size-4" />
+                                            </a>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </section>
             )}
         </ReportShell>
     );

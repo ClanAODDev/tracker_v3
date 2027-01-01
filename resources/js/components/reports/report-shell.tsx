@@ -3,6 +3,7 @@ import type { PropsWithChildren, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 import AppLayout from '@/layouts/AppLayout';
+import type { SharedProps } from '@/types';
 
 const REPORTS = [
     { key: 'census', label: 'Census', path: 'census' },
@@ -10,6 +11,7 @@ const REPORTS = [
     { key: 'promotions', label: 'Promotions', path: 'promotions' },
     { key: 'voice', label: 'Voice', path: 'voice-report' },
     { key: 'transfers', label: 'Transfers', path: 'transfers' },
+    { key: 'applications', label: 'Applications', path: 'applications-report' },
 ] as const;
 
 interface ReportShellProps {
@@ -21,7 +23,8 @@ interface ReportShellProps {
 }
 
 export function ReportShell({ divisionName, divisionSlug, title, active, actions, children }: PropsWithChildren<ReportShellProps>) {
-    const currentUrl = usePage().url;
+    const { url: currentUrl, props } = usePage<SharedProps>();
+    const reports = REPORTS.filter((report) => report.key !== 'applications' || props.auth.permissions?.canRecruit);
 
     return (
         <AppLayout
@@ -35,7 +38,7 @@ export function ReportShell({ divisionName, divisionSlug, title, active, actions
         >
             <div className="space-y-6">
                 <nav className="flex flex-wrap gap-1 border-b border-border pb-1">
-                    {REPORTS.map((report) => {
+                    {reports.map((report) => {
                         const href = `/divisions/${divisionSlug}/${report.path}`;
                         const isActive = report.key === active || currentUrl.startsWith(href);
                         return (

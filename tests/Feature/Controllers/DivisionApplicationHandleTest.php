@@ -150,4 +150,37 @@ class DivisionApplicationHandleTest extends TestCase
             ->assertOk()
             ->assertJsonPath('pending_discord.0.application_handle', $expected);
     }
+
+    #[Test]
+    public function an_other_answer_is_stored_with_what_the_applicant_wrote(): void
+    {
+        $division = $this->applyingDivision();
+        $radio    = $division->applicationFields()->create(['type' => 'radio', 'label' => 'Region', 'options' => [['label' => 'NA']], 'allow_other' => true]);
+        $boxes    = $division->applicationFields()->create(['type' => 'checkbox', 'label' => 'Days', 'options' => [['label' => 'Weekends']], 'allow_other' => true]);
+        $user     = $this->applicant();
+
+        $this->submit($user, $division->fresh(), [
+            "field_{$radio->id}"       => '__other__',
+            "field_{$radio->id}_other" => ' Brazil ',
+            "field_{$boxes->id}"       => ['Weekends', '__other__'],
+            "field_{$boxes->id}_other" => 'Holidays',
+        ])->assertSessionHasNoErrors();
+
+        $responses = DivisionApplication::where('user_id', $user->id)->firstOrFail()->responses;
+        $this->assertSame(['label' => 'Region', 'value' => 'Other: Brazil', 'other' => 'Brazil'], $responses[$radio->id]);
+        $this->assertSame(['Weekends', 'Other: Holidays'], $responses[$boxes->id]['value']);
+    }
+
+    #[Test]
+    public function choosing_other_requires_an_answer_and_is_refused_unless_allowed(): void
+    {
+        $division = $this->applyingDivision();
+        $open     = $division->applicationFields()->create(['type' => 'radio', 'label' => 'Region', 'options' => [['label' => 'NA']], 'allow_other' => true]);
+        $closed   = $division->applicationFields()->create(['type' => 'radio', 'label' => 'Adult', 'options' => [['label' => 'Yes']]]);
+
+        $this->submit($this->applicant(), $division->fresh(), [
+            "field_{$open->id}"   => '__other__',
+            "field_{$closed->id}" => '__other__',
+        ])->assertSessionHasErrors(["field_{$open->id}_other", "field_{$closed->id}"]);
+    }
 }

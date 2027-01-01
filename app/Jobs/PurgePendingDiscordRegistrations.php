@@ -32,25 +32,22 @@ class PurgePendingDiscordRegistrations implements ShouldQueue
             ->whereIn('discord_id', $recruitedMemberIds->keys())
             ->get();
 
-        $applicationCount = 0;
+        $recruitedApplications = DivisionApplication::whereIn('user_id', $matchedUsers->pluck('id'))->with('user')->get();
 
-        DivisionApplication::whereIn('user_id', $matchedUsers->pluck('id'))->with('user')->get()
-            ->each(function (DivisionApplication $application) use ($recruitedMemberIds, &$applicationCount) {
-                $application->close(ApplicationOutcome::Recruited, $recruitedMemberIds->get($application->user->discord_id));
-                $applicationCount++;
-            });
+        $recruitedApplications->each(fn (DivisionApplication $application) => $application->close(
+            ApplicationOutcome::Recruited,
+            $recruitedMemberIds->get($application->user->discord_id),
+        ));
 
         $matchedUsers->each->delete();
 
         $staleUsers = User::pendingDiscord()->where('created_at', '<', $cutoff)->get();
 
-        DivisionApplication::where('created_at', '<', $cutoff)
+        $expiredApplications = DivisionApplication::where('created_at', '<', $cutoff)
             ->orWhereIn('user_id', $staleUsers->pluck('id'))
-            ->get()
-            ->each(function (DivisionApplication $application) use (&$applicationCount) {
-                $application->close(ApplicationOutcome::Expired);
-                $applicationCount++;
-            });
+            ->get();
+
+        $expiredApplications->each(fn (DivisionApplication $application) => $application->close(ApplicationOutcome::Expired));
 
         $staleUsers->each->delete();
 
@@ -58,7 +55,7 @@ class PurgePendingDiscordRegistrations implements ShouldQueue
 
         Log::info('Purged old pending Discord registrations', [
             'stale_users'   => $staleUsers->count(),
-            'applications'  => $applicationCount,
+            'applications'  => $recruitedApplications->count() + $expiredApplications->count(),
             'matched_users' => $matchedUsers->count(),
             'days_old'      => $this->daysOld,
             'pruned'        => $prunedArchives,

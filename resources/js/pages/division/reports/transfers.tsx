@@ -3,6 +3,7 @@ import { Home } from 'lucide-react';
 
 import { ThemedBarChart } from '@/components/charts';
 import { DateRangeFilter } from '@/components/reports/date-range-filter';
+import { CsvButton } from '@/components/reports/csv-button';
 import { ReportShell } from '@/components/reports/report-shell';
 import { StatTiles } from '@/components/reports/stat-tiles';
 import { cn } from '@/lib/utils';
@@ -51,7 +52,14 @@ export default function TransfersReport({ division, range, stats, sources }: Tra
                     <section>
                         <div className="mb-3 flex items-center justify-between">
                             <h2 className="text-sm font-semibold">Breakdown</h2>
-                            <span className="numeric text-xs text-muted-foreground">{stats.total} total</span>
+                            <div className="flex items-center gap-2">
+                                <span className="numeric text-xs text-muted-foreground">{stats.total} total</span>
+                                <CsvButton
+                                    filename={`${division.slug}-transfers`}
+                                    headers={['Source', 'Members', 'Percent']}
+                                    rows={() => sources.map((s) => [s.name, s.count, s.percentage])}
+                                />
+                            </div>
                         </div>
                         <div className="divide-y divide-border overflow-hidden rounded-md border border-border">
                             {sources.map((source, i) => (

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Division;
 
+use App\Data\DivisionApplicationsReportData;
 use App\Data\DivisionCensusReportData;
 use App\Data\DivisionPromotionsReportData;
 use App\Data\DivisionRetentionReportData;
@@ -9,8 +10,10 @@ use App\Data\DivisionTransferReportData;
 use App\Data\DivisionVoiceReportData;
 use App\Http\Controllers\Controller;
 use App\Models\Division;
+use App\Models\Member;
 use App\Repositories\DivisionRepository;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -51,6 +54,17 @@ class ReportController extends Controller
         }
 
         return Inertia::render('division/reports/promotions', DivisionPromotionsReportData::for($division, $month, $year)->toArray());
+    }
+
+    #[Authorize('recruit', Member::class)]
+    public function applicationsReport(Request $request, Division $division): Response
+    {
+        $request->validate([
+            'start' => ['nullable', 'date'],
+            'end'   => ['nullable', 'date', 'after_or_equal:start'],
+        ]);
+
+        return Inertia::render('division/reports/applications', DivisionApplicationsReportData::for($division)->toArray());
     }
 
     public function transferReport(Division $division): Response

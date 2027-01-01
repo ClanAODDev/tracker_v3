@@ -11,6 +11,7 @@ use App\Filament\Mod\Resources\DivisionResource\RelationManagers\MemberFieldsRel
 use App\Filament\Mod\Resources\DivisionResource\RelationManagers\PlatoonsRelationManager;
 use App\Filament\Mod\Resources\DivisionResource\Schemas\StructureSection;
 use App\Models\Division;
+use App\Models\DivisionApplicationField;
 use App\Models\Handle;
 use App\Support\HeroImageOptimizer;
 use App\Support\ImageUploads;
@@ -216,8 +217,17 @@ class DivisionResource extends Resource
                                                             ->hiddenLabel()
                                                             ->live(onBlur: true),
                                                     ])
-                                                    ->visible(fn ($get) => in_array($get('type'), ['checkbox', 'radio']))
+                                                    ->visible(fn ($get) => in_array($get('type'), DivisionApplicationField::CHOICE_TYPES))
                                                     ->live()
+                                                    ->columnSpanFull(),
+                                                Toggle::make('allow_other')
+                                                    ->label('Allow "Other"')
+                                                    ->helperText('Adds an Other choice with a box for the applicant to write their own answer')
+                                                    ->visible(fn ($get) => in_array($get('type'), DivisionApplicationField::CHOICE_TYPES))
+                                                    ->columnSpanFull(),
+                                                Toggle::make('skip_archive')
+                                                    ->label('Leave out of the archive')
+                                                    ->helperText('Answers are not kept after the application closes. Use for names and other identifying details')
                                                     ->columnSpanFull(),
                                             ])
                                             ->columns(3)
