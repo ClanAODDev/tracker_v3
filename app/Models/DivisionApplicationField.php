@@ -12,8 +12,14 @@ class DivisionApplicationField extends Model
     protected $casts = [
         'options'       => 'array',
         'required'      => 'boolean',
+        'allow_other'   => 'boolean',
+        'skip_archive'  => 'boolean',
         'display_order' => 'integer',
     ];
+
+    public const string OTHER = '__other__';
+
+    public const array CHOICE_TYPES = ['radio', 'checkbox'];
 
     public const array DEFAULTS = [
         [
@@ -34,6 +40,7 @@ class DivisionApplicationField extends Model
             'label'         => 'What is your ingame name?',
             'required'      => true,
             'display_order' => 4,
+            'skip_archive'  => true,
         ],
         [
             'type'          => 'radio',
@@ -46,6 +53,11 @@ class DivisionApplicationField extends Model
             ],
         ],
     ];
+
+    public function acceptsOther(): bool
+    {
+        return $this->allow_other && in_array($this->type, self::CHOICE_TYPES, true);
+    }
 
     public function division(): BelongsTo
     {

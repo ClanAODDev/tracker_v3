@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowRight, MessageSquare } from 'lucide-react';
 import { type FormEvent } from 'react';
 
+import { ChoiceInputs } from '@/components/choice-inputs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +17,7 @@ interface ApplicationField {
     type: 'text' | 'textarea' | 'radio' | 'checkbox';
     required: boolean;
     options: string[];
+    allowOther: boolean;
 }
 
 interface ApplicationHandle {
@@ -141,7 +143,11 @@ function RegisterForm({ divisions, email, defaultUsername, preview, previewDivis
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Forum username *" error={form.errors.username} hint="At least 4 characters. Letters, numbers, and underscores only.">
+                        <Field
+                            label="Forum username *"
+                            error={form.errors.username}
+                            hint="At least 4 characters. Letters, numbers, and underscores only."
+                        >
                             <Input value={form.data.username} onChange={(e) => form.setData('username', e.target.value)} maxLength={50} required />
                         </Field>
                         <Field label="Email" hint="From your Discord account.">
@@ -189,9 +195,12 @@ function RegisterForm({ divisions, email, defaultUsername, preview, previewDivis
     );
 }
 
+const OTHER = '__other__';
+
 function ApplicationForm({ fields, handles, disabled }: { fields: ApplicationField[]; handles: ApplicationHandle[]; disabled: boolean }) {
     const initial = {
         ...Object.fromEntries(fields.map((f) => [`field_${f.id}`, f.type === 'checkbox' ? [] : ''])),
+        ...Object.fromEntries(fields.filter((f) => f.allowOther).map((f) => [`field_${f.id}_other`, ''])),
         handle_id: handles.length === 1 ? String(handles[0].id) : '',
         handle_value: '',
     };
@@ -241,7 +250,15 @@ function ApplicationForm({ fields, handles, disabled }: { fields: ApplicationFie
                     )}
                     {fields.map((field) => {
                         const key = `field_${field.id}`;
-                        const error = form.errors[key as keyof typeof form.errors] as string | undefined;
+                        const errors = form.errors as Record<string, string | undefined>;
+                        const error = errors[key] ?? errors[`${key}_other`];
+                        const choices = field.options.map((option) => ({ value: option, label: option }));
+
+                        if (field.allowOther) {
+                            choices.push({ value: OTHER, label: 'Other' });
+                        }
+
+                        const otherChosen = field.allowOther && [form.data[key]].flat().includes(OTHER);
                         return (
                             <Field
                                 key={field.id}
@@ -272,34 +289,26 @@ function ApplicationForm({ fields, handles, disabled }: { fields: ApplicationFie
                                         className="w-full rounded-md border border-input bg-transparent p-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/40"
                                     />
                                 )}
-                                {field.type === 'radio' &&
-                                    field.options.map((opt) => (
-                                        <label key={opt} className="flex items-center gap-2 text-sm">
-                                            <input
-                                                type="radio"
-                                                name={key}
-                                                checked={form.data[key] === opt}
-                                                onChange={() => form.setData(key, opt)}
-                                                required={field.required}
-                                            />
-                                            {opt}
-                                        </label>
-                                    ))}
-                                {field.type === 'checkbox' &&
-                                    field.options.map((opt) => (
-                                        <label key={opt} className="flex items-center gap-2 text-sm">
-                                            <input
-                                                type="checkbox"
-                                                checked={(form.data[key] as string[]).includes(opt)}
-                                                onChange={(e) => {
-                                                    const cur = form.data[key] as string[];
-                                                    form.setData(key, e.target.checked ? [...cur, opt] : cur.filter((v) => v !== opt));
-                                                }}
-                                                className="accent-primary"
-                                            />
-                                            {opt}
-                                        </label>
-                                    ))}
+                                {(field.type === 'radio' || field.type === 'checkbox') && (
+                                    <ChoiceInputs
+                                        type={field.type}
+                                        name={key}
+                                        options={choices}
+                                        selected={[form.data[key]].flat().filter(Boolean)}
+                                        onChange={(next) => form.setData(key, field.type === 'radio' ? next[0] : next)}
+                                        required={field.required}
+                                    />
+                                )}
+                                {otherChosen && (
+                                    <Input
+                                        aria-label="Your answer for Other"
+                                        placeholder="Your answer"
+                                        value={form.data[`${key}_other`] as string}
+                                        onChange={(e) => form.setData(`${key}_other`, e.target.value)}
+                                        maxLength={500}
+                                        required
+                                    />
+                                )}
                             </Field>
                         );
                     })}

@@ -9,6 +9,7 @@ use App\Models\Division;
 use App\Models\DivisionApplication;
 use App\Models\Member;
 use App\Models\User;
+use App\Support\ApplicationResponses;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,12 +40,7 @@ class DivisionApplicationApiController extends Controller
                 'created_at'       => $app->created_at->toIso8601String(),
                 'comments_count'   => $app->comments_count,
                 'handle'           => $app->handleSummary(),
-                'responses'        => collect($app->responses)->map(fn ($response) => [
-                    'label' => $response['label'] ?? 'Unknown',
-                    'value' => is_array($response['value'] ?? null)
-                        ? implode(', ', $response['value'])
-                        : ($response['value'] ?: '—'),
-                ])->values(),
+                'responses'        => ApplicationResponses::forDisplay($app->responses),
             ]);
 
         return response()->json(['applications' => $applications]);
@@ -69,13 +65,8 @@ class DivisionApplicationApiController extends Controller
                 'avatar'           => $application->discordAvatarUrl(),
                 'created_at'       => $application->created_at->toIso8601String(),
                 'handle'           => $application->handleSummary(),
-                'responses'        => collect($application->responses)->map(fn ($response) => [
-                    'label' => $response['label'] ?? 'Unknown',
-                    'value' => is_array($response['value'] ?? null)
-                        ? implode(', ', $response['value'])
-                        : ($response['value'] ?: '—'),
-                ])->values(),
-                'comments' => $application->comments->map(fn ($comment) => [
+                'responses'        => ApplicationResponses::forDisplay($application->responses),
+                'comments'         => $application->comments->map(fn ($comment) => [
                     'id'   => $comment->id,
                     'body' => $comment->body,
                     'user' => $comment->author ? [

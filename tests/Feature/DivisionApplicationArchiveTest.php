@@ -33,9 +33,25 @@ class DivisionApplicationArchiveTest extends TestCase
         $this->assertSame(ApplicationOutcome::Removed, $archived->outcome);
         $this->assertSame(3, (int) $archived->submitted_at->diffInDays($archived->closed_at));
         $this->assertEqualsCanonicalizing(
-            ['id', 'division_id', 'member_id', 'handle_id', 'handle_value', 'responses', 'outcome', 'submitted_at', 'closed_at'],
+            ['id', 'division_id', 'member_id', 'responses', 'outcome', 'submitted_at', 'closed_at'],
             array_keys($archived->getAttributes()),
         );
+    }
+
+    #[Test]
+    public function answers_to_questions_left_out_of_the_archive_are_not_kept(): void
+    {
+        $application = $this->application();
+        $field       = $application->division->applicationFields()->create(['type' => 'text', 'label' => 'Name', 'skip_archive' => true]);
+        $application->update(['responses' => [
+            $field->id     => ['label' => 'Name', 'value' => 'Nightowl'],
+            $field->id + 1 => ['label' => 'Removed question', 'value' => 'Kestrel', 'skip_archive' => true],
+            $field->id + 2 => ['label' => 'Why join?', 'value' => 'Friends play'],
+        ]]);
+
+        $application->close(ApplicationOutcome::Removed);
+
+        $this->assertSame([['label' => 'Why join?', 'value' => 'Friends play']], ArchivedDivisionApplication::sole()->responses);
     }
 
     #[Test]

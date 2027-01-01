@@ -19,6 +19,11 @@ class ArchivedDivisionApplication extends Model
         'closed_at'    => 'datetime',
     ];
 
+    public function daysOpen(): float
+    {
+        return $this->submitted_at->diffInDays($this->closed_at);
+    }
+
     public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class);
@@ -27,10 +32,5 @@ class ArchivedDivisionApplication extends Model
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
-    }
-
-    public function handle(): BelongsTo
-    {
-        return $this->belongsTo(Handle::class);
     }
 }

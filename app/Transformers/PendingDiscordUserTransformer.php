@@ -3,6 +3,7 @@
 namespace App\Transformers;
 
 use App\Models\User;
+use App\Support\ApplicationResponses;
 use Illuminate\Support\Collection;
 
 class PendingDiscordUserTransformer extends Transformer
@@ -30,10 +31,7 @@ class PendingDiscordUserTransformer extends Transformer
             return null;
         }
 
-        return collect($user->divisionApplication->responses)->map(fn ($response) => [
-            'label' => $response['label'] ?? 'Unknown',
-            'value' => is_array($response['value'] ?? null) ? implode(', ', $response['value']) : ($response['value'] ?? '—'),
-        ])->values();
+        return ApplicationResponses::forDisplay($user->divisionApplication->responses);
     }
 
     private function obfuscateEmail(?string $email): ?string
