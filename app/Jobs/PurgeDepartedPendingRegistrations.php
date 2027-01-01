@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Enums\ApplicationOutcome;
 use App\Models\DivisionApplication;
 use App\Models\User;
 use App\Services\AODBotService;
@@ -9,7 +10,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Kirschbaum\Commentions\Comment;
 
 class PurgeDepartedPendingRegistrations implements ShouldQueue
 {
@@ -49,13 +49,8 @@ class PurgeDepartedPendingRegistrations implements ShouldQueue
 
         if ($departed->isNotEmpty()) {
             DB::transaction(function () use ($departed) {
-                $applicationIds = DivisionApplication::whereIn('user_id', $departed->pluck('id'))->pluck('id');
-
-                Comment::where('commentable_type', (new DivisionApplication)->getMorphClass())
-                    ->whereIn('commentable_id', $applicationIds)
-                    ->delete();
-
-                DivisionApplication::whereIn('id', $applicationIds)->delete();
+                DivisionApplication::whereIn('user_id', $departed->pluck('id'))->get()
+                    ->each->close(ApplicationOutcome::Left);
 
                 User::pendingDiscord()->whereIn('id', $departed->pluck('id'))->delete();
             });

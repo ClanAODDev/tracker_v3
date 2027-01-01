@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Enums\Ability;
+use App\Enums\ApplicationOutcome;
 use App\Http\Controllers\Controller;
 use App\Models\Division;
 use App\Models\DivisionApplication;
@@ -96,7 +97,7 @@ class DivisionApplicationApiController extends Controller
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $application->delete();
+        $application->close(ApplicationOutcome::Removed);
 
         return response()->json(['message' => 'Application deleted']);
     }

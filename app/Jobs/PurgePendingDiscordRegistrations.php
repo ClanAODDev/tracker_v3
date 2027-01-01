@@ -2,13 +2,14 @@
 
 namespace App\Jobs;
 
+use App\Enums\ApplicationOutcome;
+use App\Models\ArchivedDivisionApplication;
 use App\Models\DivisionApplication;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
-use Kirschbaum\Commentions\Comment;
 
 class PurgePendingDiscordRegistrations implements ShouldQueue
 {
@@ -22,46 +23,56 @@ class PurgePendingDiscordRegistrations implements ShouldQueue
     {
         $cutoff = now()->subDays($this->daysOld);
 
-        $staleApplicationIds = DivisionApplication::where('created_at', '<', $cutoff)
-            ->pluck('id');
-
-        Comment::where('commentable_type', (new DivisionApplication)->getMorphClass())
-            ->whereIn('commentable_id', $staleApplicationIds)
-            ->delete();
-
-        $applicationCount = $staleApplicationIds->count();
-        DivisionApplication::whereIn('id', $staleApplicationIds)->delete();
-
-        $staleUserCount = User::pendingDiscord()
-            ->where('created_at', '<', $cutoff)
-            ->delete();
-
-        $recruitedMemberDiscordIds = Member::where('division_id', '!=', 0)
+        $recruitedMemberIds = Member::where('division_id', '!=', 0)
             ->whereNotNull('discord_id')
             ->whereHas('memberRequest', fn ($q) => $q->whereNotNull('approved_at'))
-            ->pluck('discord_id');
+            ->pluck('id', 'discord_id');
 
         $matchedUsers = User::pendingDiscord()
-            ->whereIn('discord_id', $recruitedMemberDiscordIds)
+            ->whereIn('discord_id', $recruitedMemberIds->keys())
             ->get();
 
-        $matchedUserIds = $matchedUsers->pluck('id');
+        $applicationCount = 0;
 
-        $matchedApplicationIds = DivisionApplication::whereIn('user_id', $matchedUserIds)->pluck('id');
+        DivisionApplication::whereIn('user_id', $matchedUsers->pluck('id'))->with('user')->get()
+            ->each(function (DivisionApplication $application) use ($recruitedMemberIds, &$applicationCount) {
+                $application->close(ApplicationOutcome::Recruited, $recruitedMemberIds->get($application->user->discord_id));
+                $applicationCount++;
+            });
 
-        Comment::where('commentable_type', (new DivisionApplication)->getMorphClass())
-            ->whereIn('commentable_id', $matchedApplicationIds)
-            ->delete();
+        $matchedUsers->each->delete();
 
-        DivisionApplication::whereIn('id', $matchedApplicationIds)->delete();
+        $staleUsers = User::pendingDiscord()->where('created_at', '<', $cutoff)->get();
 
-        $matchedUserCount = User::whereIn('id', $matchedUserIds)->delete();
+        DivisionApplication::where('created_at', '<', $cutoff)
+            ->orWhereIn('user_id', $staleUsers->pluck('id'))
+            ->get()
+            ->each(function (DivisionApplication $application) use (&$applicationCount) {
+                $application->close(ApplicationOutcome::Expired);
+                $applicationCount++;
+            });
+
+        $staleUsers->each->delete();
+
+        $prunedArchives = $this->pruneArchive();
 
         Log::info('Purged old pending Discord registrations', [
-            'stale_users'        => $staleUserCount,
-            'stale_applications' => $applicationCount,
-            'matched_users'      => $matchedUserCount,
-            'days_old'           => $this->daysOld,
+            'stale_users'   => $staleUsers->count(),
+            'applications'  => $applicationCount,
+            'matched_users' => $matchedUsers->count(),
+            'days_old'      => $this->daysOld,
+            'pruned'        => $prunedArchives,
         ]);
+    }
+
+    private function pruneArchive(): int
+    {
+        $months = (int) config('aod.application_archive_months');
+
+        if ($months < 1) {
+            return 0;
+        }
+
+        return ArchivedDivisionApplication::where('closed_at', '<', now()->subMonthsNoOverflow($months))->delete();
     }
 }
