@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 
 import { ThemedAreaChart } from '@/components/charts';
 import { CountUp } from '@/components/count-up';
+import { CsvButton } from '@/components/reports/csv-button';
 import { ClanReportShell } from '@/components/reports/clan-report-shell';
 import { DateRangeFilter } from '@/components/reports/date-range-filter';
 import { StatTiles } from '@/components/reports/stat-tiles';
@@ -110,9 +111,17 @@ export default function ClanCensus({ stats, chart, censusTable, divisionPopulati
                     <section>
                         <div className="mb-3 flex items-center justify-between">
                             <h2 className="text-sm font-semibold">Weekly data</h2>
-                            <span className="text-xs text-muted-foreground">
-                                {censusTable.length} weeks{hasDateFilter ? ' (filtered)' : ''}
-                            </span>
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs text-muted-foreground">
+                                    {censusTable.length} weeks{hasDateFilter ? ' (filtered)' : ''}
+                                </span>
+                                <CsvButton
+                                    filename="clan-census"
+                                    headers={['Date', 'Population', 'Change', 'Voice active', 'Voice %']}
+                                    rows={() => censusTable.map((r) => [r.date, r.population, r.change, r.voiceActive, r.voicePercent])}
+                                    disabled={censusTable.length === 0}
+                                />
+                            </div>
                         </div>
                         <div className="overflow-x-auto rounded-md border border-border">
                             <Table>
@@ -162,7 +171,14 @@ export default function ClanCensus({ stats, chart, censusTable, divisionPopulati
                     </section>
 
                     <section>
-                        <h2 className="mb-3 text-sm font-semibold">Division populations</h2>
+                        <div className="mb-3 flex items-center justify-between">
+                            <h2 className="text-sm font-semibold">Division populations</h2>
+                            <CsvButton
+                                filename="clan-division-populations"
+                                headers={['Division', 'Population', 'Voice active', 'Voice %']}
+                                rows={() => divisionPopulations.rows.map((d) => [d.name, d.population, d.voiceActive, d.voicePercent])}
+                            />
+                        </div>
                         <div className="overflow-x-auto rounded-md border border-border">
                             <Table>
                                 <TableHeader>
@@ -198,7 +214,14 @@ export default function ClanCensus({ stats, chart, censusTable, divisionPopulati
                 </div>
 
                 <section>
-                    <h2 className="mb-3 text-sm font-semibold">Rank distribution</h2>
+                    <div className="mb-3 flex items-center justify-between">
+                        <h2 className="text-sm font-semibold">Rank distribution</h2>
+                        <CsvButton
+                            filename="clan-rank-distribution"
+                            headers={['Rank', 'Members', 'Percent']}
+                            rows={() => rankDemographic.map((r) => [r.abbreviation, r.count, r.percent])}
+                        />
+                    </div>
                     <div className="rounded-md border border-border bg-card p-2 text-xs">
                         {rankDemographic.map((rank) => (
                             <div key={rank.abbreviation} className="flex items-center gap-3 px-2 py-2">

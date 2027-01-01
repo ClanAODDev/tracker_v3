@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react';
 
 import { ThemedBarChart } from '@/components/charts';
 import { DateRangeFilter } from '@/components/reports/date-range-filter';
+import { CsvButton } from '@/components/reports/csv-button';
 import { ReportShell } from '@/components/reports/report-shell';
 import { StatTiles } from '@/components/reports/stat-tiles';
 import { cn } from '@/lib/utils';
@@ -36,7 +37,15 @@ export default function RetentionReport({ division, range, stats, totalRecruitCo
             <DateRangeFilter start={range.start} end={range.end} baseUrl={`/divisions/${division.slug}/retention`} />
 
             <section>
-                <h2 className="mb-3 text-sm font-semibold">Retention trends</h2>
+                <div className="mb-3 flex items-center justify-between">
+                    <h2 className="text-sm font-semibold">Retention trends</h2>
+                    <CsvButton
+                        filename={`${division.slug}-retention-${range.start}-${range.end}`}
+                        headers={['Month', 'Recruited', 'Removed']}
+                        rows={() => series.map((row) => [row.month, row.recruits, row.removals])}
+                        disabled={series.length === 0}
+                    />
+                </div>
                 <div className="rounded-md border border-border bg-card p-4">
                     <ThemedBarChart
                         data={series}
@@ -53,7 +62,15 @@ export default function RetentionReport({ division, range, stats, totalRecruitCo
             <section>
                 <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-sm font-semibold">Top recruiters</h2>
-                    <span className="numeric text-xs text-muted-foreground">{totalRecruitCount} total</span>
+                    <div className="flex items-center gap-2">
+                        <span className="numeric text-xs text-muted-foreground">{totalRecruitCount} total</span>
+                        <CsvButton
+                            filename={`${division.slug}-recruiters-${range.start}-${range.end}`}
+                            headers={['Recruiter', 'Recruits']}
+                            rows={() => topRecruiters.map((r) => [r.rankName, r.recruits])}
+                            disabled={topRecruiters.length === 0}
+                        />
+                    </div>
                 </div>
                 {topRecruiters.length === 0 ? (
                     <p className="rounded-md border border-border bg-card p-6 text-center text-sm text-muted-foreground">

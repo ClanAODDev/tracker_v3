@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ListChecks } from 'lucide-react';
 
+import { CsvButton } from '@/components/reports/csv-button';
 import { ClanReportShell } from '@/components/reports/clan-report-shell';
 import { StatTiles } from '@/components/reports/stat-tiles';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -47,7 +48,19 @@ function HealthBar({ pctInactive, pctOutstanding }: { pctInactive: number; pctOu
 
 export default function Outstanding({ clanMax, divisions, totals }: Props) {
     return (
-        <ClanReportShell title="Outstanding Inactives" active="outstanding">
+        <ClanReportShell
+            title="Outstanding Inactives"
+            active="outstanding"
+            actions={
+                <CsvButton
+                    filename="clan-outstanding-inactives"
+                    headers={['Division', 'Population', 'Outstanding', 'Outstanding %', 'Inactive', 'Inactive %', 'Threshold days']}
+                    rows={() =>
+                        divisions.map((d) => [d.name, d.population, d.outstanding, d.pctOutstanding, d.inactive, d.pctInactive, d.divisionMax])
+                    }
+                />
+            }
+        >
             <Head title="Outstanding Inactives" />
 
             <StatTiles

@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 
 import { ThemedLineChart } from '@/components/charts';
+import { CsvButton } from '@/components/reports/csv-button';
 import { ReportShell } from '@/components/reports/report-shell';
 import { StatTiles } from '@/components/reports/stat-tiles';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -78,7 +79,15 @@ export default function CensusReport({ division, stats, series, weeks }: CensusP
             <section>
                 <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-sm font-semibold">Weekly data</h2>
-                    <span className="text-xs text-muted-foreground">{weeks.length} weeks</span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">{weeks.length} weeks</span>
+                        <CsvButton
+                            filename={`${division.slug}-census`}
+                            headers={['Date', 'Population', 'Change', 'Voice %', 'Voice count']}
+                            rows={() => weeks.map((w) => [w.date, w.population, w.change, w.voicePercent, w.voiceCount])}
+                            disabled={weeks.length === 0}
+                        />
+                    </div>
                 </div>
                 <div className="overflow-x-auto rounded-md border border-border">
                     <Table>

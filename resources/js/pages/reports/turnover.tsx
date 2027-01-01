@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 
+import { CsvButton } from '@/components/reports/csv-button';
 import { ClanReportShell } from '@/components/reports/clan-report-shell';
 import { StatTiles } from '@/components/reports/stat-tiles';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -30,7 +31,17 @@ function Meter({ pct, tone }: { pct: number; tone: string }) {
 
 export default function Turnover({ divisions, totals }: Props) {
     return (
-        <ClanReportShell title="Division Turnover" active="turnover">
+        <ClanReportShell
+            title="Division Turnover"
+            active="turnover"
+            actions={
+                <CsvButton
+                    filename="clan-turnover"
+                    headers={['Division', 'Population', '30 days', '30 days %', '60 days', '60 days %', '90 days', '90 days %']}
+                    rows={() => divisions.map((d) => [d.name, d.population, d.last30, d.pct30, d.last60, d.pct60, d.last90, d.pct90])}
+                />
+            }
+        >
             <Head title="Division Turnover" />
 
             <StatTiles

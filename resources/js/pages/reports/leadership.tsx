@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
+import { CsvButton } from '@/components/reports/csv-button';
 import { ClanReportShell } from '@/components/reports/clan-report-shell';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
@@ -127,7 +128,21 @@ export default function Leadership({ clanLeadership, divisions }: Props) {
     );
 
     return (
-        <ClanReportShell title="Leadership Structure" active="leadership">
+        <ClanReportShell
+            title="Leadership Structure"
+            active="leadership"
+            actions={
+                <CsvButton
+                    filename="clan-leadership"
+                    headers={['Group', 'Member', 'Position', 'Last promoted', 'Last trained']}
+                    rows={() =>
+                        [{ name: 'Clan Leadership', sergeants: clanLeadership }, ...divisions].flatMap((group) =>
+                            group.sergeants.map((m) => [group.name, m.name, m.position, m.lastPromoted, m.lastTrained]),
+                        )
+                    }
+                />
+            }
+        >
             <Head title="Leadership Structure" />
 
             <div className="grid gap-6 xl:grid-cols-[1fr_16rem]">
