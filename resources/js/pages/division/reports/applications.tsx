@@ -45,6 +45,8 @@ export default function ApplicationsReport({ division, range, stats, series, out
         <ReportShell divisionName={division.name} divisionSlug={division.slug} title="Applications" active="applications">
             <Head title={`Applications · ${division.name}`} />
 
+            <p className="text-sm text-muted-foreground">Only applications closed on or after January 1, 2027 are included.</p>
+
             <StatTiles
                 stats={[
                     { value: stats.total, label: 'Closed applications' },
